@@ -87,7 +87,7 @@ export default async function PilgrimagePage({
     eventStatus: "https://schema.org/EventRescheduled",
     offers: { "@type": "Offer", price: "3859", priceCurrency: "USD", availability: "https://schema.org/InStock", url: `${SITE_URL}/events/pilgrimage-2026` },
     eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
-    image: `${SITE_URL}/images/pilgrimage-2026-flyer.jpg`,
+    image: `${SITE_URL}/images/pilgrimage-2027-flyer-portrait.jpg`,
     url: `${SITE_URL}/events/pilgrimage-2026`,
     location: { "@type": "Place", name: "Israel (departing JFK)", address: { "@type": "PostalAddress", addressCountry: "IL" } },
     organizer: { "@type": "Church", name: SITE.name, url: SITE_URL },
@@ -162,15 +162,21 @@ export default async function PilgrimagePage({
           </div>
 
           <Reveal delay={160}>
-            <div style={{ position: "relative", borderRadius: 24, overflow: "hidden", boxShadow: "0 30px 70px rgba(0,0,0,.45)", border: "1px solid rgba(245,246,250,.12)" }}>
-              <Image
-                src="/images/pilgrimage-2026-flyer.jpg"
-                alt="Christ Apostolic Church North America Latunde Region Pilgrimage — original 2026 flyer for a Special Pilgrimage to Israel and Egypt. Dates, route and price on this flyer have changed: the pilgrimage now runs May 24 to June 1, 2027 at $3,859"
-                width={1600}
-                height={1035}
-                style={{ width: "100%", height: "auto", display: "block" }}
-                preload
-              />
+            <div style={{ maxWidth: 540, marginLeft: "auto", marginRight: "auto" }}>
+              <div style={{ position: "relative", borderRadius: 24, overflow: "hidden", boxShadow: "0 30px 70px rgba(0,0,0,.45)", border: "1px solid rgba(245,246,250,.12)" }}>
+                <Image
+                  src="/images/pilgrimage-2027-flyer-portrait.jpg"
+                  alt="Flyer for the CACNA Latunde Region Holy Land Pilgrimage 2027: May 24 to June 1, 2027, departing New York (JFK), $3,859 per person with a $500 deposit due now. Led by Pastor Dr. H.O. Ilufoye and L/Evang. Bola Mustapha."
+                  width={1080}
+                  height={1350}
+                  sizes="(max-width: 900px) 100vw, 540px"
+                  style={{ width: "100%", height: "auto", display: "block" }}
+                  preload
+                />
+              </div>
+              <p style={{ margin: "10px 4px 0", fontSize: 12, lineHeight: 1.5, color: "rgba(245,246,250,.62)" }}>
+                Flyer photos: Mount of Olives skyline by Middle East Minorities (CC BY 4.0) and Sea of Galilee sunrise by Grant Barclay (CC BY 2.0), both via Wikimedia Commons; Garden Tomb by Gary Todd and Dead Sea shore by Mustang Joe (CC0). <a href="https://github.com/ezekielologunde/cacnorthamerica/blob/master/public/images/pilgrimage/CREDITS.md" target="_blank" rel="noopener noreferrer" style={{ color: "inherit", textDecoration: "underline" }}>Full credits</a>.
+              </p>
             </div>
           </Reveal>
         </div>
