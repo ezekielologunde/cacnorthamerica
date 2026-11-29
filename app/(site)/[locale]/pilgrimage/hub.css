@@ -1,0 +1,112 @@
+/* The pilgrimage hub (/pilgrimage) and past pilgrimages (/pilgrimage/past),
+   on top of components/pilgrimage/journey/journey.css. Everything is scoped
+   to .pjh so the shared pj-* classes stay as the edition page uses them.
+   WCAG 2.2 AA pass: stronger photo overlay, 2px button borders with a visible
+   hover fill, 3:1 control borders, gold focus on dark, focus never hidden
+   under the sticky bar. */
+
+/* Focused controls scroll clear of the fixed nav and the phone sticky bar. */
+.pjh a, .pjh button { scroll-margin-block: 104px 104px; }
+
+/* ---------- Buttons ---------- */
+.pjh .pj-btn { border: 2px solid transparent; transition: background-color .2s, color .2s, border-color .2s, box-shadow .2s; }
+.pjh .pj-btn--gold { border-color: var(--ink); }
+.pjh .pj-btn--gold:hover { background: #FFE08A; box-shadow: 0 0 0 4px rgba(253, 200, 65, .45), 0 16px 40px rgba(253, 200, 65, .35); }
+.pjh .pj-btn--gold:active { background: #E9B22A; }
+.pjh .pj-btn--ghost { background: rgba(255, 255, 255, .08); border-color: #fff; color: #fff; }
+.pjh .pj-btn--ghost:hover { background: #fff; color: var(--ink); }
+.pjh .pj-btn--ghost:active { background: #E2E6F1; color: var(--ink); }
+.pjh .pj-btn--line { border-color: var(--ink); }
+.pjh .pj-btn--line:hover { background: var(--ink); color: #fff; }
+.pjh .pj-copy__btn { border: 2px solid var(--ink-soft); }
+.pjh .pj-copy__btn:hover { background: var(--ink); color: #fff; border-color: var(--ink); }
+.pjh .pj-hero :focus-visible, .pjh .pj-dark :focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+
+/* Body-text links are underlined, never colour alone. */
+.pjh-prose a { color: var(--red); font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.pjh-prose a:hover { color: var(--red-deep); }
+.pj-dark .pjh-prose a { color: var(--gold); }
+.pj-dark .pjh-prose a:hover { color: #fff; }
+
+/* ---------- Hero ---------- */
+.pjh .pj-hero__shade { background: linear-gradient(100deg, rgba(10, 11, 18, .94) 0%, rgba(10, 11, 18, .82) 50%, rgba(10, 11, 18, .58) 100%); }
+.pjh .pj-hero__back { color: rgba(255, 255, 255, .92); text-decoration: underline; text-underline-offset: 3px; }
+.pjh .pj-hero__lead { color: rgba(255, 255, 255, .92); }
+.pjh-hero--sub { min-height: min(600px, 84svh); }
+
+/* ---------- The open edition ---------- */
+.pjh-now__head { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(16px, 4vw, 56px); align-items: end; margin-bottom: clamp(24px, 4vw, 36px); }
+.pjh-now__more { margin: clamp(20px, 3vw, 28px) 0 0; max-width: 760px; font-size: 16px; line-height: 1.75; color: var(--ink); }
+.pjh-status { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 14px; font-size: 14px; font-weight: 800; color: #1C6B3E; }
+.pjh-status::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: #1C7A45; box-shadow: 0 0 0 4px rgba(28, 122, 69, .18); }
+
+/* ---------- Places we walk: photo cards in a staggered mosaic ---------- */
+.pjh-places { list-style: none; margin: clamp(28px, 5vw, 52px) 0 0; padding: 0; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: clamp(20px, 3vw, 32px); align-items: start; }
+.pjh-place { margin: 0; background: var(--paper); border: 1px solid var(--line); border-radius: 24px; overflow: hidden; box-shadow: 0 14px 34px rgba(18, 20, 30, .08); }
+.pjh-place__img { position: relative; aspect-ratio: var(--ar, 4 / 3); background: var(--cream-2); }
+.pjh-place__img img { object-fit: cover; }
+.pjh-place__body { padding: clamp(18px, 2.4vw, 26px); }
+.pjh-place__body p { margin: 0; font-size: 15.5px; line-height: 1.7; color: var(--ink-soft); }
+.pjh-place figcaption { display: flex; gap: 8px; align-items: flex-start; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 14px; line-height: 1.5; color: var(--ink-soft); }
+.pjh-place figcaption svg { flex-shrink: 0; margin-top: 2px; color: #8A5F00; }
+.pjh-places > li:nth-child(1) { grid-column: 1 / span 7; }
+.pjh-places > li:nth-child(1) .pjh-place__img { --ar: 16 / 10; }
+.pjh-places > li:nth-child(2) { grid-column: 8 / span 5; margin-top: clamp(40px, 7vw, 96px); }
+.pjh-places > li:nth-child(2) .pjh-place__img { --ar: 4 / 4.4; }
+.pjh-places > li:nth-child(3) { grid-column: 1 / span 5; }
+.pjh-places > li:nth-child(3) .pjh-place__img { --ar: 1 / 1; }
+.pjh-places > li:nth-child(4) { grid-column: 6 / span 7; margin-top: clamp(24px, 5vw, 64px); }
+.pjh-places > li:nth-child(4) .pjh-place__img { --ar: 3 / 2; }
+
+/* ---------- What groups brought home (dark) ---------- */
+.pjh .pj-sec.pj-dark { overflow: hidden; }
+.pjh-home { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(28px, 5vw, 64px); align-items: center; }
+.pjh-home .pjh-prose p { margin: 0; font-size: clamp(16px, 1.7vw, 18.5px); line-height: 1.75; color: rgba(255, 255, 255, .88); }
+.pjh-home .pjh-prose p + p { margin-top: 18px; }
+.pjh-home__photo { position: relative; aspect-ratio: 3 / 2; border-radius: 24px; overflow: hidden; border: 1px solid rgba(245, 246, 250, .16); box-shadow: 0 24px 60px rgba(0, 0, 0, .4); }
+.pjh-home__photo img { object-fit: cover; }
+
+/* ---------- Past pilgrimages: the year list ---------- */
+.pjh-years { list-style: none; margin: 0; padding: 0 clamp(8px, 2vw, 16px); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(20px, 4vw, 48px); background: var(--paper); border: 1px solid var(--line); border-radius: 28px; box-shadow: 0 24px 60px rgba(18, 20, 30, .08); }
+.pjh-years li { border-bottom: 1px solid var(--line); }
+.pjh-years li:nth-last-child(-n+2) { border-bottom: 0; }
+.pjh-year { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 18px; min-height: 88px; padding: 14px 12px; color: var(--ink); text-decoration: none; border-radius: 16px; }
+.pjh-year__num { font-family: var(--font-display); font-weight: 800; font-size: clamp(34px, 4.4vw, 48px); letter-spacing: -0.03em; line-height: 1; font-variant-numeric: tabular-nums; }
+.pjh-year__label { font-size: 15px; font-weight: 700; color: var(--ink-soft); text-decoration: underline; text-decoration-color: rgba(86, 90, 104, .6); text-underline-offset: 3px; }
+.pjh-year__go { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--ink); color: var(--ink); transition: background-color .2s, color .2s; }
+.pjh-year:hover { background: var(--cream); }
+.pjh-year:hover .pjh-year__go { background: var(--ink); color: var(--gold); }
+.pjh-year:hover .pjh-year__label { color: var(--ink); }
+.pjh-years-head { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(16px, 4vw, 56px); align-items: end; margin-bottom: clamp(24px, 4vw, 40px); }
+
+/* ---------- Notes and the closing link list ---------- */
+.pjh-notes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(16px, 2.4vw, 24px); }
+.pjh-notes .pj-box p { margin: 0; line-height: 1.7; color: var(--ink); }
+.pjh-notes .pj-box p + p { margin-top: 12px; }
+.pjh-more__list { list-style: none; margin: clamp(20px, 3vw, 28px) 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 clamp(16px, 3vw, 32px); border-top: 2px solid var(--ink); }
+.pjh-more__list li { border-bottom: 1px solid var(--line); }
+.pjh-more__list a { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 56px; padding: 6px 2px; color: var(--ink); font-weight: 800; font-size: 16px; text-decoration: underline; text-decoration-color: rgba(18, 20, 30, .35); text-underline-offset: 4px; }
+.pjh-more__list a svg { color: var(--red); flex-shrink: 0; transition: transform .2s; }
+.pjh-more__list a:hover { color: var(--red); text-decoration-color: currentColor; }
+.pjh-more__list a:hover svg { transform: translateX(3px); }
+
+@media (max-width: 960px) {
+  .pjh-now__head, .pjh-years-head, .pjh-home { grid-template-columns: 1fr; }
+  .pjh-more__list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  .pjh-places { grid-template-columns: 1fr; }
+  .pjh-places > li:nth-child(n) { grid-column: 1; margin-top: 0; }
+  .pjh-places > li:nth-child(2), .pjh-places > li:nth-child(3) { width: 88%; }
+  .pjh-places > li:nth-child(2) { justify-self: end; }
+  .pjh-places > li:nth-child(2) .pjh-place__img { --ar: 4 / 4.6; }
+  .pjh-years { grid-template-columns: 1fr; }
+  .pjh-years li:nth-last-child(2) { border-bottom: 1px solid var(--line); }
+  .pjh-year { min-height: 76px; gap: 14px; padding: 12px 4px; }
+  .pjh-notes { grid-template-columns: 1fr; }
+  .pjh-more__list { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pjh .pj-btn, .pjh-year__go, .pjh-more__list a svg { transition: none; }
+  .pjh-more__list a:hover svg { transform: none; }
+}

@@ -19,3 +19,7 @@ the compressed JPGs (quality about 86). `scripts/flyer/out/` is not tracked.
 
 If the date, price, contacts or leaders change, edit the HTML and re-render. Do not add
 bank or Zelle details to the flyer.
+
+## Minister portraits
+
+The four ministers' portraits are in `public/images/pilgrimage/ministers/`. L/Evang. Bola Mustapha's `mustapha.jpg` is a crop from the old 2026 flyer: overwrite it with a better square photo and re-render. (If the file is missing, a BM monogram shows instead.) The four `pilgrims-*` photos are real CACNA pilgrim photos (supporting imagery); sources are in `CREDITS.md`.

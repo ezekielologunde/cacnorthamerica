@@ -764,6 +764,7 @@ export type Database = {
           consent: boolean
           created_at: string
           deposit_ack: boolean
+          edition: number
           email: string
           emergency_name: string
           emergency_phone: string
@@ -785,6 +786,7 @@ export type Database = {
           consent: boolean
           created_at?: string
           deposit_ack: boolean
+          edition?: number
           email: string
           emergency_name: string
           emergency_phone: string
@@ -806,6 +808,7 @@ export type Database = {
           consent?: boolean
           created_at?: string
           deposit_ack?: boolean
+          edition?: number
           email?: string
           emergency_name?: string
           emergency_phone?: string

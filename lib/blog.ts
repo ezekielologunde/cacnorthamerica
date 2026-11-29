@@ -2,7 +2,7 @@ export type PostCategory = "Event Spotlight" | "Devotional" | "Ministry Update" 
 
 /** Category badges use a range of accent colors (some light/warm, some dark/cool) —
  *  pick readable ink-vs-white text per swatch rather than assuming one text color fits all. */
-const DARK_BADGE_COLORS = new Set(["#EB6342", "#2D42C9", "#FDC841"]);
+const DARK_BADGE_COLORS = new Set(["#EB6342", "#FDC841"]);
 export function badgeTextColor(hex: string): string {
   return DARK_BADGE_COLORS.has(hex.toUpperCase()) ? "var(--ink)" : "#fff";
 }

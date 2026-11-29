@@ -6,7 +6,8 @@ import { MonthCalendar } from "@/components/calendar/MonthCalendar";
 import { IconBadge } from "@/components/ui/IconBadge";
 import Link from "next/link";
 import { CalendarPlus, Download, Circle, ArrowDown, Users, BookOpen, GraduationCap, HeartHandshake } from "lucide-react";
-import { specialEvents, annualMoments, googleCalUrl, icsDataUri, splitByDate, type ChurchEvent } from "@/lib/events";
+import { specialEvents, annualMoments, googleCalUrl, icsDataUri, splitByDate, PILGRIMAGE_EVENT_ID, type ChurchEvent } from "@/lib/events";
+import { currentEdition } from "@/lib/pilgrimages";
 import { getPublishedDbEvents } from "@/lib/dbEvents";
 import { SITE, SITE_URL } from "@/lib/site";
 import { conventionYears, currentOrNextConvention, dateRangeLabel, CONVENTION_VENUE_SHORT } from "@/lib/conventions";
@@ -40,14 +41,14 @@ function toIso(s: string): string {
 function evPlace(id: string) {
   if (id.startsWith("cacna-convention-"))
     return { "@type": "Place", name: "CAC Village", address: { "@type": "PostalAddress", streetAddress: "14051 Stahley Rd", addressLocality: "Blue Ridge Summit", addressRegion: "PA", postalCode: "17214", addressCountry: "US" } };
-  if (id === "holy-land-pilgrimage-2026")
+  if (id === PILGRIMAGE_EVENT_ID)
     return { "@type": "Place", name: "Israel (departing JFK)", address: { "@type": "PostalAddress", addressCountry: "IL" } };
   return { "@type": "Place", name: SITE.name, address: { "@type": "PostalAddress", streetAddress: SITE.address.street, addressLocality: SITE.address.city, addressRegion: SITE.address.region, postalCode: SITE.address.postalCode, addressCountry: SITE.address.country } };
 }
 
 function evOffers(id: string) {
-  if (id === "holy-land-pilgrimage-2026")
-    return { "@type": "Offer", price: "3859", priceCurrency: "USD", availability: "https://schema.org/InStock" };
+  if (id === PILGRIMAGE_EVENT_ID)
+    return { "@type": "Offer", price: String(currentEdition()?.price ?? 0), priceCurrency: "USD", availability: "https://schema.org/InStock" };
   return { "@type": "Offer", price: "0", priceCurrency: "USD", availability: "https://schema.org/InStock" };
 }
 
@@ -82,9 +83,9 @@ export default async function CalendarPage({
   const activeYear = currentOrNextConvention().year;
   const futureConventions = conventionYears.filter((cy) => cy.year !== activeYear);
 
-  const eventsJsonLd = upcomingSpecial.filter((e) => e.id !== "holy-land-pilgrimage-2026").length > 0 ? {
+  const eventsJsonLd = upcomingSpecial.filter((e) => e.id !== PILGRIMAGE_EVENT_ID).length > 0 ? {
     "@context": "https://schema.org",
-    "@graph": upcomingSpecial.filter((e) => e.id !== "holy-land-pilgrimage-2026").map((ev) => ({
+    "@graph": upcomingSpecial.filter((e) => e.id !== PILGRIMAGE_EVENT_ID).map((ev) => ({
       "@type": "Event",
       name: ev.title,
       description: ev.desc,
@@ -223,13 +224,13 @@ export default async function CalendarPage({
             <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
               {past.map((ev, i) => (
                 <Reveal key={ev.id} delay={i * 70}>
-                  <div style={{ display: "flex", flexWrap: "wrap", gap: "clamp(16px,2.5vw,28px)", alignItems: "center", background: "var(--paper)", borderRadius: 22, padding: "clamp(18px,2.5vw,26px)", border: "1px solid var(--line)", opacity: 0.82 }}>
+                  <div style={{ display: "flex", flexWrap: "wrap", gap: "clamp(16px,2.5vw,28px)", alignItems: "center", background: "var(--paper)", borderRadius: 22, padding: "clamp(18px,2.5vw,26px)", border: "1px solid var(--line)", opacity: 0.92 }}>
                     <div style={{ flexShrink: 0, width: 88, height: 88, borderRadius: 18, background: "linear-gradient(150deg,#8a8480,#6b6560)", color: "#fff", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", lineHeight: 1 }}>
                       <span style={{ fontSize: 12, fontWeight: 700, letterSpacing: "1.5px" }}>{ev.month}</span>
                       <span style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: 38 }}>{ev.day}</span>
                     </div>
                     <div style={{ flex: "1 1 240px", minWidth: 0 }}>
-                      <div style={{ display: "inline-block", fontSize: 10, fontWeight: 800, letterSpacing: "1.5px", textTransform: "uppercase", background: "#edeae6", color: "#888780", padding: "3px 10px", borderRadius: 999, marginBottom: 8 }}>Archived</div>
+                      <div style={{ display: "inline-block", fontSize: 10, fontWeight: 800, letterSpacing: "1.5px", textTransform: "uppercase", background: "#edeae6", color: "#55544f", padding: "3px 10px", borderRadius: 999, marginBottom: 8 }}>Archived</div>
                       <h3 style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: "clamp(18px,2.2vw,26px)", letterSpacing: "-.5px", color: "var(--ink-soft)", margin: "0 0 5px" }}>{ev.title}</h3>
                       <div style={{ fontSize: 13, fontWeight: 700, color: "var(--ink-soft)", marginBottom: 8 }}>{ev.dateLabel} · {ev.timeLabel}</div>
                       {ev.href && (

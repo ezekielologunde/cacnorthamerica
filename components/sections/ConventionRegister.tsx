@@ -127,10 +127,10 @@ export function ConventionRegister() {
                       {p.ages}
                     </span>
                     {p.href && p.fee && (
-                      <span style={{ display: "block", fontSize: 14, marginTop: 4, color: "rgba(255,255,255,.82)" }}>{p.fee}</span>
+                      <span style={{ display: "block", fontSize: 14, marginTop: 4, color: "rgba(255,255,255,.94)" }}>{p.fee}</span>
                     )}
                     {!p.href && (
-                      <span style={{ display: "block", fontSize: 14, marginTop: 4, color: "rgba(255,255,255,.82)" }}>Registration opens soon</span>
+                      <span style={{ display: "block", fontSize: 14, marginTop: 4, color: "rgba(255,255,255,.94)" }}>Registration opens soon</span>
                     )}
                   </span>
                   {p.href && (

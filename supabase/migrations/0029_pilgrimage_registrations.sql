@@ -41,6 +41,8 @@ create table cacna.pilgrimage_registrations (
   needs_note text,
   deposit_ack boolean not null,
   consent boolean not null,
+  -- The edition year (lib/pilgrimages.ts); the route validates it.
+  edition integer not null default 2027,
   created_at timestamptz not null default now()
 );
 

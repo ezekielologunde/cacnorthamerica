@@ -58,7 +58,7 @@ export default async function BusinessGroupPage({
             { time: "12:15–12:25pm", event: "Kingdom Partners", speaker: "Evangelist Abikoye" },
             { time: "12:25–12:40pm", event: "Raffle Tickets / Prizes", speaker: "Evangelist Janet Olajide" },
             { time: "12:45pm", event: "Introduction of the Regional Superintendent", speaker: "Pastor Gabriel Idowu" },
-            { event: "Closing Prayer and Benediction", speaker: "Pastor (Dr.) T.O.A. Agbeja" },
+            { event: "Closing Prayer and Benediction", speaker: "Pastor (Dr.) T.A.O. Agbeja" },
           ],
         },
       ]}

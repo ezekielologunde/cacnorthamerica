@@ -4,6 +4,10 @@
 
 .hm-only-sm { display: none; }
 
+/* Slideshow dots: at least a 24px tap target on every viewport (WCAG 2.2 target size); the visible dot is drawn by ::after. */
+.hm-dot { min-width: 24px !important; min-height: 24px !important; background: transparent !important; position: relative; }
+.hm-dot::after { content: ""; position: absolute; left: 50%; top: 50%; height: 8px; width: var(--w, 8px); transform: translate(-50%, -50%); border-radius: 999px; background: var(--bg, rgba(255,255,255,.45)); transition: width .3s ease; }
+
 @media (max-width: 640px) {
   .hm-only-sm { display: inline-flex; }
   .hm-hide-sm { display: none !important; }
