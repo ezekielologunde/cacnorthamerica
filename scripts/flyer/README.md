@@ -19,3 +19,7 @@ the compressed JPGs (quality about 86). `scripts/flyer/out/` is not tracked.
 
 If the date, price, contacts or leaders change, edit the HTML and re-render. Do not add
 bank or Zelle details to the flyer.
+
+## Minister portraits
+
+The four ministers' portraits are in `public/images/pilgrimage/ministers/`. L/Evang. Bola Mustapha has no photo yet: save one as `public/images/pilgrimage/ministers/mustapha.jpg` and re-render, and it replaces the BM monogram automatically.

@@ -18,6 +18,17 @@ Related: [[Project]] · [[Decisions]] · [[Features]] · [[Payments]] · [[Secur
   1097-1099 South Orange Ave (was "Mountain of Blessings", 169B Clinton Ave).
   Both now link to their branch pages.
 
+## 2026-11-29 -- pilgrimage flyer: ministers' portraits added
+
+- The 2027 flyer now carries the four ministers from the old 2026 flyer, as circular
+  portraits with captions: Led by Pastor Dr. H.O. Ilufoye and L/Evang. Bola Mustapha,
+  Directed by Pastor S.O. Oladele and Pastor Dr. T.A.O. Agbeja. Portraits are the
+  church's own site photos (see `public/images/pilgrimage/CREDITS.md`).
+- L/Evang. Bola Mustapha has no photo in the repo, so her slot is a BM monogram until
+  `public/images/pilgrimage/ministers/mustapha.jpg` is supplied and the flyer re-rendered.
+- The optional inclusions line was dropped from the flyer to make room; the page still lists
+  the inclusions. Portrait and square PNG/JPG regenerated; page alt text updated.
+
 ## 2026-11-29 -- pilgrimage: new 2027 flyer replaces the old Nov 2026 / Egypt flyer
 
 - `/events/pilgrimage-2026` now shows a redesigned flyer
