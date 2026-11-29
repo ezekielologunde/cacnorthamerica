@@ -1,0 +1,59 @@
+/*
+ * RoadIndex: a thin olive rule, a Cormorant title, and the pilgrimage pages
+ * as a plain list. One column, two once its container is 36rem wide.
+ */
+
+.road-index {
+  container-type: inline-size;
+  padding-top: clamp(1.25rem, 1rem + 1.5vw, 2rem);
+  border-top: 1px solid var(--road-olive);
+}
+
+.road-index__title {
+  margin-bottom: 0.75rem;
+  font-size: var(--road-step-2);
+}
+
+.road-index__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.road-index__list > li {
+  break-inside: avoid;
+}
+
+@container (min-width: 36rem) {
+  .road-index__list {
+    columns: 2;
+    column-gap: clamp(2rem, 1rem + 4cqi, 4rem);
+  }
+}
+
+.road-index__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-family: var(--road-display);
+  font-size: var(--road-step-1);
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--road-ink);
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: var(--road-olive);
+  text-underline-offset: 0.22em;
+  transition: text-decoration-color 160ms ease-out;
+}
+
+a.road-index__link:hover {
+  text-decoration-color: var(--road-ink);
+  text-decoration-thickness: 2px;
+}
+
+.road-index__link--current {
+  font-weight: 700;
+  text-decoration-thickness: 3px;
+  cursor: default;
+}
