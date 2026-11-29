@@ -144,6 +144,14 @@ Related: [[Project]] · [[Decisions]] · [[Features]] · [[Payments]] · [[Secur
   `public/images/pilgrimage/` (or change the matching `<img src>`), re-render, and
   re-export the JPG/PNG.
 
+## 2026-11-28 -- blog: Bible Study Manual Studies 38 and 39
+
+- Added Bible Study 38 "Aaron's Staff Blossoms" (Numbers 17) and Study 39 "The Red Heifer
+  and Purification Laws" (Numbers 18–19) as Reflection posts in `lib/blog.ts`, same shape
+  as Studies 31–37: an opening KJV verse the study cites (Numbers 17:8; Hebrews 9:14),
+  plain-language prose, the study's own reflection questions and prayer points. Dated
+  November 28, 2026 (publish date); no images; byline falls back to "CACNA".
+
 ## 2026-11-28 -- pilgrimage travel tips and FAQ page
 
 - New page `/events/pilgrimage-2026/travel-tips`: a 7-question FAQ (with FAQPage structured data)
