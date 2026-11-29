@@ -142,7 +142,7 @@ export default async function PilgrimageVideosPage({
                       <article className="pv-card" aria-labelledby={`pv-v-${v.youtubeId}`}>
                         <PilgrimageVideoEmbed youtubeId={v.youtubeId} title={v.title} />
                         <div className="pv-card__body">
-                          <p className="pv-card__year">Pilgrimage {v.year}</p>
+                          <p className="pv-card__year">{v.year ? `Pilgrimage ${v.year}` : "Past pilgrimage"}</p>
                           <h3 id={`pv-v-${v.youtubeId}`} className="pj-h3">{v.title}</h3>
                           {v.description && <p>{v.description}</p>}
                         </div>
