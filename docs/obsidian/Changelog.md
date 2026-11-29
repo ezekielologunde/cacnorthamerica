@@ -10,6 +10,23 @@ tags: [project/cacnorthamerica]
 
 Related: [[Project]] · [[Decisions]] · [[Features]] · [[Payments]] · [[Security]]
 
+## 2026-11-29 -- pilgrimage: Previous Pilgrimages photo gallery
+
+- New page `/events/pilgrimage-2026/gallery` ("Previous Pilgrimages", "Photos from the
+  Holy Land"): 22 photos from past CACNA pilgrimages (including the 2023 trip) in five
+  groups (At the Jordan River, Galilee and the churches, Jerusalem, Across the land,
+  Together as a group), with a CTA to the register page and the photo-removal line
+  (cacnapilgrimage@gmail.com).
+- Photos come from the old pilgrimage site backup, reviewed one by one: flier with
+  payment details, stock-looking shots, near-duplicates and text-overlay images left out.
+  Saved to `public/images/pilgrimage/past/` with metadata stripped, longest side at most
+  1600px, JPEG quality 80 (about 3.7 MB total); camera watermarks cropped off three.
+  Captions describe only what the photo or a sign in it shows; no one is named.
+- New client component `components/pilgrimage/PhotoLightbox.tsx`: grid of `next/image`
+  tiles (fixed 4:3 frames, lazy) and a modal lightbox (Esc closes, arrow keys move,
+  Tab stays inside, focus returns to the photo that opened it).
+- `PilgrimageNav` gains a Gallery tab; the page is in the sitemap.
+
 ## 2026-11-29 -- pilgrimage: online registration, sample itinerary, sub-navigation
 
 - New page `/events/pilgrimage-2026/register`: three steps (fill in the form, Zelle the

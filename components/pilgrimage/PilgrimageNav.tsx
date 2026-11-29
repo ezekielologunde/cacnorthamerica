@@ -3,12 +3,13 @@ import Link from "next/link";
 // Sub-navigation shared by the Holy Land Pilgrimage pages. Sits directly under
 // the dark hero; scrolls sideways on narrow phones instead of wrapping.
 
-export type PilgrimageSection = "overview" | "itinerary" | "travel-tips" | "register";
+export type PilgrimageSection = "overview" | "itinerary" | "travel-tips" | "gallery" | "register";
 
 const LINKS: { id: PilgrimageSection; label: string; href: string }[] = [
   { id: "overview", label: "Overview", href: "/events/pilgrimage-2026" },
   { id: "itinerary", label: "Itinerary", href: "/events/pilgrimage-2026/itinerary" },
   { id: "travel-tips", label: "Travel Tips", href: "/events/pilgrimage-2026/travel-tips" },
+  { id: "gallery", label: "Gallery", href: "/events/pilgrimage-2026/gallery" },
   { id: "register", label: "Register", href: "/events/pilgrimage-2026/register" },
 ];
 
