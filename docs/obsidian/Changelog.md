@@ -2,13 +2,25 @@
 project: cacnorthamerica
 type: changelog
 status: active
-last_updated: 2026-11-11
+last_updated: 2026-11-28
 tags: [project/cacnorthamerica]
 ---
 
 # Changelog
 
 Related: [[Project]] · [[Decisions]] · [[Features]] · [[Payments]] · [[Security]]
+
+## 2026-11-28 -- pilgrimage rescheduled: May 24 – June 1, 2027, $3,859
+
+- Replaced the "postponed / price to be confirmed" placeholders on
+  `/events/pilgrimage-2026`, `lib/events.ts`, the homepage hero slide and the
+  calendar's Offer data with the confirmed details: May 24 – June 1, 2027,
+  $3,859 per person from JFK, $500 deposit due now.
+- Restored the Zelle and bank wire/transfer block on the page; dropped the old
+  $2,000 second payment (Oct 31, no longer applies). Event JSON-LD now has
+  start/end dates, status `EventRescheduled` and an Offer. See [[Payments]].
+- Not changed: the page still describes Israel and Egypt and the old
+  inclusions; the travel agent's quote is Israel-only.
 
 ## 2026-11-12 -- more Owoseni messages with embedded Spotify players
 
