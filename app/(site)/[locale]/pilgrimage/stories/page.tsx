@@ -1,19 +1,32 @@
 import { Nav } from "@/components/navigation/Nav";
 import "@/app/(site)/[locale]/mobile-events-media.css";
+import "@/components/pilgrimage/journey/journey.css";
+import "./stories.css";
 import { FooterExperience } from "@/components/sections/FooterExperience";
 import { StoryForm } from "@/components/pilgrimage/StoryForm";
 import { Reveal } from "@/components/ui/Reveal";
+import { RevealText } from "@/components/ui/RevealText";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check } from "lucide-react";
 import { SITE_URL, breadcrumbJsonLd } from "@/lib/site";
 import { approvedStories } from "@/lib/pilgrimageStories";
+import { currentEdition, editionPath, openEdition } from "@/lib/pilgrimages";
 import { setRequestLocale } from "next-intl/server";
 import type { Metadata } from "next";
 
 export const revalidate = 3600;
 
 const PAGE_PATH = "/pilgrimage/stories";
+
+const HERO = {
+  src: "/images/pilgrimage/past/guide-teaching-the-group.jpg",
+  alt: "A tour guide points to a sign as pilgrims in white shirts, caps and face masks listen",
+};
+const EMPTY_PHOTO = {
+  src: "/images/pilgrimage/past/group-resting-on-stone-steps.jpg",
+  alt: "Pilgrims in yellow shirts and white caps resting on pale stone steps",
+};
 
 export async function generateMetadata(): Promise<Metadata> {
   return {
@@ -22,6 +35,40 @@ export async function generateMetadata(): Promise<Metadata> {
       "Stories from pilgrims on the yearly CACNA Holy Land Pilgrimage, shared in their own words. Been on a CACNA pilgrimage? Share yours.",
     alternates: { canonical: `${SITE_URL}${PAGE_PATH}` },
   };
+}
+
+function MoreOnThePilgrimage() {
+  const current = currentEdition();
+  const links = [
+    ...(current
+      ? [
+          { href: editionPath(current.year), label: "The journey" },
+          { href: editionPath(current.year, "itinerary"), label: "Itinerary" },
+          { href: editionPath(current.year, "travel-tips"), label: "Travel tips & FAQ" },
+          ...(openEdition(current.year) ? [{ href: editionPath(current.year, "register"), label: "Register" }] : []),
+        ]
+      : []),
+    { href: "/pilgrimage/gallery", label: "Photo gallery" },
+    { href: "/pilgrimage/videos", label: "Videos" },
+    { href: "/pilgrimage/past", label: "Past pilgrimages" },
+  ];
+  return (
+    <section className="pj-sec pj-cream" aria-labelledby="ps-more-title">
+      <div className="pj-wrap">
+        <h2 id="ps-more-title" className="pj-h3">More on the pilgrimage</h2>
+        <ul className="ps-more">
+          {links.map((l) => (
+            <li key={l.href}>
+              <Link href={l.href}>
+                {l.label}
+                <ArrowRight size={18} strokeWidth={2.4} aria-hidden />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
 }
 
 export default async function PilgrimageStoriesPage({
@@ -34,7 +81,7 @@ export default async function PilgrimageStoriesPage({
   const stories = approvedStories();
 
   return (
-    <main id="main-content">
+    <main id="main-content" className="ps-page">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -50,68 +97,82 @@ export default async function PilgrimageStoriesPage({
       />
       <Nav heroDark />
 
-      {/* Header */}
-      <section className="mm-hero" style={{ background: "var(--ink)", padding: "150px clamp(20px,5vw,64px) clamp(48px,7vw,80px)", position: "relative", overflow: "hidden" }}>
-        <div aria-hidden style={{ position: "absolute", top: -100, right: -80, width: 640, height: 520, maxWidth: "100%", background: "radial-gradient(circle,rgba(253,200,65,.22),transparent 65%)", pointerEvents: "none" }} />
-        <div style={{ maxWidth: 860, margin: "0 auto", position: "relative", zIndex: 2 }}>
-          <Reveal>
-            <nav aria-label="Breadcrumb" style={{ marginBottom: 28 }}>
-              <Link href="/pilgrimage" className="mm-tap" style={{ display: "inline-flex", alignItems: "center", gap: 7, fontSize: 13, fontWeight: 700, color: "rgba(245,246,250,.6)", textDecoration: "none" }}>
-                <ArrowLeft size={14} strokeWidth={2.5} aria-hidden /> Holy Land Pilgrimage
-              </Link>
-            </nav>
-          </Reveal>
-          <Reveal>
-            <div style={{ fontSize: 13, fontWeight: 800, letterSpacing: "2px", textTransform: "uppercase", color: "var(--gold)", marginBottom: 14 }}>
-              A CACNA tradition since 2019
-            </div>
-            <h1 style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: "clamp(38px,6vw,76px)", letterSpacing: "-0.035em", color: "#fff", margin: "0 0 20px", lineHeight: 0.96, textWrap: "balance" }}>
-              Pilgrim stories
+      {/* Hero: pilgrims listening to the guide, under the site's ink overlay */}
+      <section className="pj-hero ps-hero" aria-labelledby="ps-title">
+        <Image src={HERO.src} alt={HERO.alt} fill preload sizes="100vw" quality={80} className="pj-hero__img" />
+        <div className="pj-hero__shade" aria-hidden />
+        <div className="pj-hero__fade" aria-hidden />
+        <div className="pj-hero__glow pj-hero__glow--gold" aria-hidden />
+        <div className="pj-hero__grid">
+          <div>
+            <Link href="/pilgrimage" className="pj-hero__back">
+              <ArrowLeft size={14} strokeWidth={2.5} aria-hidden /> The pilgrimage
+            </Link>
+            <h1 id="ps-title">
+              <RevealText immediate>Pilgrim</RevealText>
+              <br />
+              <RevealText immediate delay={0.12} style={{ color: "var(--red)" }}>stories</RevealText>
             </h1>
-            <p style={{ fontSize: "clamp(16px,1.9vw,20px)", color: "rgba(245,246,250,.72)", lineHeight: 1.7, maxWidth: 640, margin: 0, textWrap: "pretty" }}>
-              What the Holy Land meant to the people who went, in their own words.
-            </p>
-          </Reveal>
+            <Reveal delay={160}>
+              <p className="pj-hero__lead">
+                What the Holy Land meant to the people who went, in their own words. Every year since 2019 we have gone together; these are the moments pilgrims carried home.
+              </p>
+            </Reveal>
+            <Reveal delay={240}>
+              <div className="pj-hero__actions">
+                <a href="#share" className="pj-btn pj-btn--gold ps-btn-gold press">Share your story</a>
+              </div>
+            </Reveal>
+          </div>
         </div>
       </section>
 
       {/* Stories, or the honest empty state */}
-      <section className="mm-sec" style={{ background: "var(--cream)", padding: "clamp(56px,7vw,90px) clamp(20px,5vw,64px)" }}>
-        <div style={{ maxWidth: 860, margin: "0 auto" }}>
+      <section className="pj-sec pj-cream" aria-labelledby="ps-stories-title">
+        <div className="pj-wrap">
           {stories.length > 0 ? (
-            <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
-              {stories.map((s, i) => (
-                <Reveal key={`${s.name}-${s.year}-${i}`} delay={Math.min(i, 4) * 40}>
-                  <figure style={{ margin: 0, background: "var(--paper)", border: "1px solid var(--line)", borderRadius: 22, padding: "clamp(24px,4vw,40px)", display: "flex", gap: 24, flexWrap: "wrap", alignItems: "flex-start" }}>
-                    {s.photo && (
-                      <Image src={s.photo} alt={s.name} width={96} height={96} style={{ borderRadius: "50%", objectFit: "cover", flexShrink: 0 }} />
-                    )}
-                    <div style={{ flex: "1 1 260px", minWidth: 0 }}>
-                      <blockquote style={{ margin: 0, fontFamily: "var(--font-display)", fontWeight: 700, fontSize: "clamp(20px,2.6vw,28px)", lineHeight: 1.4, color: "var(--ink)", letterSpacing: "-.3px", whiteSpace: "pre-line", overflowWrap: "anywhere" }}>
-                        <span aria-hidden style={{ color: "var(--gold)" }}>&ldquo;</span>{s.quote}<span aria-hidden style={{ color: "var(--gold)" }}>&rdquo;</span>
-                      </blockquote>
-                      <figcaption style={{ marginTop: 18, fontSize: 14, fontWeight: 700, color: "var(--ink-soft)" }}>
-                        {s.name}
-                        {s.place ? `, ${s.place}` : ""}
-                        <span style={{ color: "var(--red)" }}> · Pilgrimage {s.year}</span>
-                      </figcaption>
-                    </div>
-                  </figure>
-                </Reveal>
-              ))}
-            </div>
+            <>
+              <Reveal>
+                <h2 id="ps-stories-title" className="pj-h2">In their <em>own words.</em></h2>
+                <p className="pj-lead" style={{ marginBottom: "clamp(28px,4vw,44px)" }}>
+                  Shared by pilgrims who said yes to publishing them, and read by the pilgrimage team first.
+                </p>
+              </Reveal>
+              <ul className="ps-stories">
+                {stories.map((s, i) => (
+                  <li key={`${s.name}-${s.year}-${i}`}>
+                    <Reveal delay={Math.min(i, 4) * 40}>
+                      <figure className={s.photo ? "ps-story ps-story--photo" : "ps-story"}>
+                        {s.photo && (
+                          <div className="ps-story__photo">
+                            <Image src={s.photo} alt={s.name} fill sizes="112px" />
+                          </div>
+                        )}
+                        <div>
+                          <blockquote>{s.quote}</blockquote>
+                          <figcaption>
+                            <strong>{s.name}</strong>
+                            {s.place && <span>{s.place}</span>}
+                            <span className="ps-story__year">Pilgrimage {s.year}</span>
+                          </figcaption>
+                        </div>
+                      </figure>
+                    </Reveal>
+                  </li>
+                ))}
+              </ul>
+            </>
           ) : (
             <Reveal>
-              <div style={{ background: "var(--paper)", border: "1px dashed var(--line)", borderRadius: 22, padding: "clamp(28px,5vw,48px)", textAlign: "center" }}>
-                <p style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: "clamp(22px,3vw,32px)", color: "var(--ink)", margin: "0 0 10px", lineHeight: 1.2, textWrap: "balance" }}>
-                  Stories from our pilgrims are coming.
-                </p>
-                <p style={{ fontSize: 16, color: "var(--ink-soft)", margin: "0 0 22px", lineHeight: 1.7 }}>
-                  Been on a CACNA pilgrimage? Share yours.
-                </p>
-                <a href="#share" className="btn-sheen press" style={{ display: "inline-flex", alignItems: "center", minHeight: 48, background: "var(--gold)", color: "var(--ink)", fontWeight: 800, fontSize: 15, padding: "0 26px", borderRadius: 999, textDecoration: "none" }}>
-                  Share your story
-                </a>
+              <div className="ps-empty">
+                <div className="ps-empty__img">
+                  <Image src={EMPTY_PHOTO.src} alt={EMPTY_PHOTO.alt} fill sizes="(max-width: 720px) 100vw, 460px" />
+                </div>
+                <div className="ps-empty__body">
+                  <h2 id="ps-stories-title" className="ps-empty__title">Stories from our pilgrims are coming.</h2>
+                  <p>Been on a CACNA pilgrimage? Share yours.</p>
+                  <a href="#share" className="pj-btn pj-btn--gold ps-btn-gold press">Share your story</a>
+                </div>
               </div>
             </Reveal>
           )}
@@ -119,16 +180,24 @@ export default async function PilgrimageStoriesPage({
       </section>
 
       {/* Share your story */}
-      <section id="share" className="mm-sec" style={{ background: "var(--cream-2)", padding: "clamp(56px,7vw,90px) clamp(20px,5vw,64px)", scrollMarginTop: 80 }}>
-        <div style={{ maxWidth: 720, margin: "0 auto" }}>
-          <p style={{ fontSize: 15, color: "var(--ink-soft)", lineHeight: 1.7, margin: "0 0 20px" }}>
-            The pilgrimage team reads every story before anything goes on the site, and only publishes the ones you say yes to.
-          </p>
-          <div style={{ background: "var(--paper)", border: "1px solid var(--line)", borderRadius: 22, padding: "clamp(22px,4vw,36px)" }}>
+      <section id="share" className="pj-sec pj-sand" aria-labelledby="ps-share-title" style={{ scrollMarginTop: 72 }}>
+        <div className="pj-wrap ps-share">
+          <Reveal className="ps-share__intro">
+            <h2 id="ps-share-title" className="pj-h2">Share your <em>story.</em></h2>
+            <p className="pj-lead">A place, a moment, a prayer: tell us what the pilgrimage meant to you.</p>
+            <ul className="ps-share__points">
+              <li><Check size={20} strokeWidth={2.6} aria-hidden /><span>The pilgrimage team reads every story before anything goes on the site.</span></li>
+              <li><Check size={20} strokeWidth={2.6} aria-hidden /><span>We only publish the ones you say yes to.</span></li>
+              <li><Check size={20} strokeWidth={2.6} aria-hidden /><span>Only your first name, city or church and year appear with it; never your email.</span></li>
+            </ul>
+          </Reveal>
+          <div className="ps-sheet">
             <StoryForm />
           </div>
         </div>
       </section>
+
+      <MoreOnThePilgrimage />
 
       <FooterExperience />
     </main>
