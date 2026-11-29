@@ -121,6 +121,15 @@ export const specialEvents: ChurchEvent[] = [
     navLabel: "Singles Game Night",
   },
   {
+    id: "singles-gala-night-2026",
+    title: "A Chosen Affair: 4th Annual Gala Night",
+    desc: "The Love, Earnestly, & Devoted Singles Ministry invites you to an evening of elegance, meaningful fellowship, uplifting conversations, music, and celebration. Dinner and fellowship, music and entertainment, inspiring talks, and games. \"You are a chosen people, a royal priesthood\" (1 Peter 2:9). Come dressed in elegance. RSVP: https://partiful.com/e/QumRp73G61vSr7PrJ2iv?c=lnztsJ0z",
+    dateLabel: "December 5, 2026", timeLabel: "6:00 PM – 10:00 PM ET · Hyattsville, MD", month: "DEC", day: "05",
+    startLocal: "20261205T180000", endLocal: "20261205T220000",
+    location: "4909 Edmonston Rd, Hyattsville, MD",
+    navLabel: "Singles Gala Night",
+  },
+  {
     id: "operation-impact-brazil-2026",
     title: "Operation Impact Brazil: Preparing the Ground",
     desc: "A 3-day encounter and Zoom prayer meeting hosted by the CAC North America Empowerment Department. \"For a great and effective door has opened to me, and there are many adversaries\" (1 Corinthians 16:9). With Pastor Dr. T.A.O. Agbeja, Regional Superintendent, CAC Latunde Region; Pastor S.O. Oladele, President, CAC Nigeria & Overseas; and Pastor Z.O. Oloba, Regional Revivalist.",
