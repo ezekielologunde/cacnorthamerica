@@ -162,6 +162,7 @@ html:has(main.pjc) { scroll-padding-top: 88px; scroll-padding-bottom: 104px; }
 }
 @media (min-width: 900px) {
   .pjc-hero { padding: 132px clamp(20px, 5vw, 64px) 136px; }
+  .pjc-hero h1 { font-size: clamp(46px, 7vw, 100px); }
   .pjc-hero__grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(28px, 4vw, 56px); align-items: center; }
   .pjc-hero__media { height: clamp(520px, 70vh, 640px); }
   .pjc-mq--cols { height: 100%; }
