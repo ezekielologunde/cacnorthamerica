@@ -1,12 +1,16 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { CheckCircle2 } from "lucide-react";
+import { AlertCircle, CheckCircle2 } from "lucide-react";
 import { submitPilgrimageStory } from "@/lib/forms";
 import { HONEYPOT_FIELD, TURNSTILE_FIELD } from "@/lib/spam";
 import { TurnstileField, resetTurnstile } from "@/components/TurnstileField";
 import { PILGRIMAGE_INBOX } from "@/lib/pilgrimageRegistration";
 import { STORY_LIMITS, STORY_MIN, STORY_YEARS, STORY_YEAR_UNSURE, validatePilgrimageStory, type StoryField } from "@/lib/pilgrimageStory";
+
+// Styles: app/(site)/[locale]/pilgrimage/stories/stories.css (ps-*), on top
+// of the site's registration field classes (.reg-input, .reg-check) in
+// app/globals.css, so this form reads like the other site forms.
 
 const FIELD_IDS: Record<StoryField, string> = {
   firstName: "st-name",
@@ -17,18 +21,13 @@ const FIELD_IDS: Record<StoryField, string> = {
   consent: "st-consent",
 };
 
-const inputStyle: React.CSSProperties = {
-  width: "100%", boxSizing: "border-box",
-  padding: "12px 14px", minHeight: 48, borderRadius: 12,
-  border: "1.5px solid var(--line)", background: "var(--cream)",
-  fontSize: 16, color: "var(--ink)",
-  fontFamily: "var(--font-body)",
-};
-const labelStyle: React.CSSProperties = { display: "block", fontSize: 14, fontWeight: 600, color: "var(--ink-soft)", marginBottom: 6 };
-const optional = <span style={{ fontWeight: 400, opacity: .6 }}>(optional)</span>;
-const required = <span style={{ color: "var(--red)" }}>*</span>;
-const checkRow: React.CSSProperties = { display: "flex", alignItems: "flex-start", gap: 10, fontSize: 15, color: "var(--ink)", lineHeight: 1.5, cursor: "pointer", minHeight: 44, paddingTop: 10 };
-const checkbox: React.CSSProperties = { width: 20, height: 20, flexShrink: 0, marginTop: 1, accentColor: "var(--red)", cursor: "pointer" };
+const optional = <span className="ps-optional">(optional)</span>;
+const required = (
+  <span className="ps-required">
+    <span aria-hidden="true">*</span>
+    <span className="sr-only">required</span>
+  </span>
+);
 
 export function StoryForm() {
   const [firstName, setFirstName] = useState("");
@@ -50,10 +49,23 @@ export function StoryForm() {
     if (done) doneRef.current?.focus();
   }, [done]);
 
-  const errorProps = (field: StoryField) => ({
-    "aria-invalid": errField === field || undefined,
-    "aria-describedby": errField === field ? "st-error" : undefined,
-  });
+  const errorProps = (field: StoryField, describedBy?: string) => {
+    const ids = [errField === field ? "st-error" : "", describedBy ?? ""].filter(Boolean).join(" ");
+    return {
+      "aria-invalid": errField === field || undefined,
+      "aria-describedby": ids || undefined,
+    };
+  };
+
+  // The message sits right under the field it belongs to; the live region at
+  // the foot of the form announces it (and shows it when no field is named).
+  const fieldError = (field: StoryField) =>
+    errMsg && errField === field ? (
+      <p id="st-error" className="ps-error">
+        <AlertCircle size={18} strokeWidth={2.4} aria-hidden />
+        <span>{errMsg}</span>
+      </p>
+    ) : null;
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -85,10 +97,10 @@ export function StoryForm() {
 
   if (done) {
     return (
-      <div role="status" style={{ textAlign: "center", padding: "28px 0" }}>
-        <CheckCircle2 size={44} strokeWidth={2} aria-hidden style={{ color: "var(--red)", marginBottom: 14 }} />
-        <h2 ref={doneRef} tabIndex={-1} style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: 24, color: "var(--ink)", margin: "0 0 10px", outline: "none" }}>Thank you for sharing</h2>
-        <p style={{ color: "var(--ink-soft)", fontSize: 15, lineHeight: 1.6, margin: 0 }}>
+      <div role="status" className="ps-done">
+        <span className="ps-done__icon" aria-hidden><CheckCircle2 size={34} strokeWidth={2.2} /></span>
+        <h3 ref={doneRef} tabIndex={-1} className="ps-done__title">Thank you for sharing</h3>
+        <p>
           {status === "sent"
             ? "The pilgrimage team has your story. They read every one before anything is published."
             : `Your email app should now open with your story ready to send to ${PILGRIMAGE_INBOX}. Please press send there to finish.`}
@@ -98,67 +110,75 @@ export function StoryForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate>
+    <form onSubmit={handleSubmit} noValidate aria-busy={status === "loading" || undefined}>
       {/* Honeypot: bots fill every input, people never see this one. */}
       <input type="text" name={HONEYPOT_FIELD} value={honeypot} onChange={(e) => setHoneypot(e.target.value)} tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: "absolute", left: "-9999px", width: 1, height: 1, opacity: 0 }} />
-      <h2 style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: "clamp(19px,2.5vw,26px)", color: "var(--ink)", margin: "0 0 20px", letterSpacing: "-0.4px" }}>
-        Share your story
-      </h2>
+      <p className="ps-form__hint">Fields marked {required} are required.</p>
 
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,200px),1fr))", gap: 12, marginBottom: 12 }}>
-        <div>
-          <label htmlFor="st-name" style={labelStyle}>First name {required}</label>
-          <input id="st-name" className="field-input" style={inputStyle} required aria-required="true" {...errorProps("firstName")} type="text" maxLength={STORY_LIMITS.firstName} enterKeyHint="next" autoComplete="given-name" value={firstName} onChange={(e) => setFirstName(e.target.value)} />
+      <div className="ps-pair">
+        <div className="ps-field">
+          <label htmlFor="st-name" className="ps-label">First name {required}</label>
+          <input id="st-name" className="reg-input" required aria-required="true" {...errorProps("firstName")} type="text" maxLength={STORY_LIMITS.firstName} enterKeyHint="next" autoComplete="given-name" value={firstName} onChange={(e) => setFirstName(e.target.value)} />
+          {fieldError("firstName")}
         </div>
-        <div>
-          <label htmlFor="st-place" style={labelStyle}>City or church {optional}</label>
-          <input id="st-place" className="field-input" style={inputStyle} {...errorProps("place")} type="text" maxLength={STORY_LIMITS.place} enterKeyHint="next" value={place} onChange={(e) => setPlace(e.target.value)} />
+        <div className="ps-field">
+          <label htmlFor="st-place" className="ps-label">City or church {optional}</label>
+          <input id="st-place" className="reg-input" {...errorProps("place")} type="text" maxLength={STORY_LIMITS.place} enterKeyHint="next" value={place} onChange={(e) => setPlace(e.target.value)} />
+          {fieldError("place")}
         </div>
       </div>
 
-      <div style={{ marginBottom: 12 }}>
-        <label htmlFor="st-year" style={labelStyle}>Year you went {required}</label>
-        <select id="st-year" className="field-input" style={inputStyle} required aria-required="true" {...errorProps("year")} value={year} onChange={(e) => setYear(e.target.value)}>
+      <div className="ps-field">
+        <label htmlFor="st-year" className="ps-label">Year you went {required}</label>
+        <select id="st-year" className="reg-input" required aria-required="true" {...errorProps("year")} value={year} onChange={(e) => setYear(e.target.value)}>
           <option value="">Choose a year</option>
           {STORY_YEARS.map((y) => <option key={y} value={String(y)}>{y}</option>)}
           <option value={STORY_YEAR_UNSURE}>Not sure</option>
         </select>
+        {fieldError("year")}
       </div>
 
-      <div style={{ marginBottom: 12 }}>
-        <label htmlFor="st-story" style={labelStyle}>Your story {required}</label>
-        <textarea id="st-story" className="field-input" style={{ ...inputStyle, minHeight: 160, resize: "vertical", lineHeight: 1.6 }} required aria-required="true" {...errorProps("story")} minLength={STORY_MIN} maxLength={STORY_LIMITS.story} placeholder="What did the pilgrimage mean to you? A place, a moment, a prayer." value={story} onChange={(e) => setStory(e.target.value)} />
-        <p style={{ fontSize: 13, color: "var(--ink-soft)", margin: "6px 0 0", textAlign: "right" }} aria-live="polite">{story.length} / {STORY_LIMITS.story}</p>
+      <div className="ps-field">
+        <label htmlFor="st-story" className="ps-label">Your story {required}</label>
+        <textarea id="st-story" className="reg-input" required aria-required="true" {...errorProps("story", "st-story-count")} minLength={STORY_MIN} maxLength={STORY_LIMITS.story} placeholder="What did the pilgrimage mean to you? A place, a moment, a prayer." value={story} onChange={(e) => setStory(e.target.value)} />
+        {fieldError("story")}
+        <p id="st-story-count" className="ps-count">{story.length} / {STORY_LIMITS.story} characters</p>
       </div>
 
-      <div style={{ marginBottom: 6 }}>
-        <label htmlFor="st-email" style={labelStyle}>Email {optional} <span style={{ fontWeight: 400, opacity: .6 }}>Only if you would like a reply.</span></label>
-        <input id="st-email" className="field-input" style={inputStyle} {...errorProps("email")} type="email" inputMode="email" autoCapitalize="none" autoCorrect="off" spellCheck={false} maxLength={STORY_LIMITS.email} autoComplete="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} />
+      <div className="ps-field">
+        <label htmlFor="st-email" className="ps-label">Email {optional}</label>
+        <p id="st-email-help" className="ps-help">Only if you would like a reply.</p>
+        <input id="st-email" className="reg-input" {...errorProps("email", "st-email-help")} type="email" inputMode="email" autoCapitalize="none" autoCorrect="off" spellCheck={false} maxLength={STORY_LIMITS.email} autoComplete="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} />
+        {fieldError("email")}
       </div>
 
-      <label htmlFor="st-consent" style={{ ...checkRow, marginBottom: 18 }}>
-        <input id="st-consent" type="checkbox" required aria-required="true" {...errorProps("consent")} checked={consent} onChange={(e) => setConsent(e.target.checked)} style={checkbox} />
-        <span>
-          You may publish my words on cacna.org. {required}{" "}
-          <span style={{ color: "var(--ink-soft)", fontSize: 14 }}>
-            Only your first name, city or church and year appear with it; never your email (see the{" "}
-            <Link href="/privacy" style={{ color: "var(--red)", fontWeight: 700 }}>privacy policy</Link>).
+      <div className="ps-field">
+        <label htmlFor="st-consent" className="reg-check">
+          <input id="st-consent" type="checkbox" required aria-required="true" {...errorProps("consent")} checked={consent} onChange={(e) => setConsent(e.target.checked)} />
+          <span>
+            You may publish my words on cacna.org. {required}
+            <span className="ps-check__small">
+              Only your first name, city or church and year appear with it; never your email (see the{" "}
+              <Link href="/privacy">privacy policy</Link>).
+            </span>
           </span>
-        </span>
-      </label>
+        </label>
+        {fieldError("consent")}
+      </div>
 
       <TurnstileField />
 
-      {errMsg && (
-        <p id="st-error" role="alert" style={{ color: "var(--red)", fontSize: 15, fontWeight: 600, margin: "0 0 14px" }}>{errMsg}</p>
-      )}
+      <div aria-live="assertive">
+        {errMsg && (
+          errField ? (
+            <p className="sr-only">{errMsg}</p>
+          ) : (
+            <p id="st-error" role="alert" className="ps-error ps-error--form"><AlertCircle size={18} strokeWidth={2.4} aria-hidden /><span>{errMsg}</span></p>
+          )
+        )}
+      </div>
 
-      <button
-        type="submit"
-        disabled={status === "loading"}
-        className="press"
-        style={{ width: "100%", minHeight: 52, padding: "0 32px", borderRadius: 999, background: status === "loading" ? "var(--line)" : "linear-gradient(100deg,var(--blue),var(--red))", color: "#fff", fontWeight: 700, fontSize: 16, border: "none", cursor: status === "loading" ? "not-allowed" : "pointer" }}
-      >
+      <button type="submit" disabled={status === "loading"} className="pj-btn pj-btn--gold ps-btn-gold ps-submit press">
         {status === "loading" ? "Sending…" : "Send my story"}
       </button>
     </form>
