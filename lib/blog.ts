@@ -814,6 +814,44 @@ const RAW_POSTS: Omit<BlogPost, "categoryColor" | "accent">[] = [
       "**What happened to On?** He is named in verse 1 and never mentioned again. Scripture does not say why. Some Jewish and Christian commentators suggest he withdrew from the conspiracy before the confrontation, but that is tradition, not something the text states.",
     ],
   },
+  {
+    slug: "aarons-staff-blossoms",
+    title: "Aaron's Staff Blossoms",
+    excerpt:
+      "Study 38 of the CAC Unified Bible Study Manual, on Numbers 17 — twelve rods laid before the Lord overnight, and the one that budded: how God makes His choice of a leader plain.",
+    date: "November 28, 2026",
+    dateIso: "2026-11-28",
+    category: "Reflection",
+    readTime: "3 min read",
+    body: [
+      '_"And it came to pass, that on the morrow Moses went into the tabernacle of witness; and, behold, the rod of Aaron for the house of Levi was budded, and brought forth buds, and bloomed blossoms, and yielded almonds."_ — Numbers 17:8',
+      "Leadership among God's people has never rested on human systems or on a vote. Study 38 of the Unified Bible Study Manual reads Numbers 17 as a picture of **God's sovereign choice**: He named Aaron as High Priest, and in doing so showed that choosing leaders is His business. And whoever God chooses, He also equips — there is always provision for His purpose (Romans 8:30). The study follows three threads through the chapter: divine selection, leadership, and service.",
+      "**Twelve rods before the Lord.** God told Moses to collect a rod from the leader of every tribe (vv. 1–2), and Aaron's name was written on the rod for the Levites (v. 3). Moses laid the rods in the tabernacle before God, where no one could tamper with the outcome (v. 4). The test answered a complaint going round the camp, that Moses and Aaron were leading on their own (v. 5). By the next morning Aaron's rod had blossomed (vv. 6–8). Moses handed the other rods back, and God had Aaron's rod kept as a memorial (vv. 10–13).",
+      "**A choice no one could argue with.** God had appointed Aaron as Israel's priest, to offer the sacrifices and carry out the other religious duties (vv. 1–5). Others challenged his place, feeling they were just as qualified (vv. 12–13). God answered by causing Aaron's rod to blossom, which marked His decision off from mere human opinion (vv. 10–11). The study's lesson: **when God confirms a decision, He does it unmistakably** — so we can trust His plan, even when others think they deserve the same role.",
+      "The study's questions for reflection: _What is the significance of Aaron's rod in God's appointment of a leader, and how does this apply to believers today? Aaron was a type of Christ — how does this relate to Christ's role in the New Testament? What are the spiritual implications of almonds in the Bible, and can trusting God's Word truly give us hope and life? Why did the other rods not blossom like Aaron's, and what lesson can we learn from this? What lessons have you learned about the desire for leadership positions?_",
+      "**What the blossoming rod says.** It speaks of God's favour, of life, and of His watchfulness, and it points to Christ, the Chosen One (John 15:16). What God chooses bears good fruit (Matthew 7:17). He chooses and empowers the people He calls, so we can be thankful and trust His plan when things do not go the way we expected (Romans 8:29–30). Nor should we try to bend His plans to our own ends (Acts 5:1–11; Leviticus 10:1–2); the leaders He appoints deserve our respect (Hebrews 5:4).",
+      "God's ways are often hard to fathom. He picks the weak and makes them strong, and when He appoints someone, the fit is right (Exodus 7:9–12). Our choices are never as good as His, and we are lost without Christ (Ephesians 2:1), so trust His timing and be patient. Be grateful for what God has given you and for who you are, and do not let insecurity rob you of peace while you wait on God. **Trust God's choices, support His leaders, and wait for His timing — when He calls, He equips us for the work.** Pray with the study: _Lord, give me a sign that I am Your chosen vessel, and let it be known to the world; help me choose to be different for You in this corrupt world, and strengthen my resolve; I trust You to silence all my antagonists; and as Aaron's rod blossomed and bore fruit, let my life blossom and be fruitful for You, in Jesus' name._",
+    ],
+  },
+  {
+    slug: "the-red-heifer-and-purification-laws",
+    title: "The Red Heifer and Purification Laws",
+    excerpt:
+      "Study 39 of the CAC Unified Bible Study Manual, on Numbers 18–19 — the work of the priests and Levites, the ashes of a spotless red heifer, and what Israel's purification laws point to in Christ.",
+    date: "November 28, 2026",
+    dateIso: "2026-11-28",
+    category: "Reflection",
+    readTime: "3 min read",
+    body: [
+      '_"How much more shall the blood of Christ, who through the eternal Spirit offered himself without spot to God, purge your conscience from dead works to serve the living God?"_ — Hebrews 9:14',
+      "Numbers 18 and 19 set out laws God gave Israel to keep His people clean, spiritually and physically. Chapter 18 describes how the priests and Levites were to handle the offerings and tithes and guard the purity of worship. Chapter 19 describes the ritual of the red heifer: a spotless red cow whose ashes cleansed people and things defiled by death. Study 39 of the Unified Bible Study Manual reads the ritual as a picture of **our need to be cleansed from sin and uncleanness**, and the two chapters together as a lesson in spiritual purity, right leadership, and the holiness that sets God's people apart as His own.",
+      "**Chapter 18: the priests and the Levites.** The priests looked after the sanctuary and made atonement for Israel (18:1–7), and the Levites served alongside Aaron and his sons (18:2–4). Aaron's family were given the priests' portion of the offerings — among them the most holy offerings and the heave offerings (18:8–19). The people's tithes and offerings, in turn, supported the priests and Levites (18:21–32).",
+      "**Chapter 19: the red heifer.** A red cow with no spot or blemish, never yoked, was to be sacrificed, and its ashes kept for purification — above all for anyone made ritually unclean by contact with the dead (19:1–10). Mixed with water, the ashes cleansed people and objects defiled by death (19:11–22). The law took cleanliness after touching the dead seriously (19:11–13): **anyone who would not be purified was cut off from the community** (19:20).",
+      "The study's questions for reflection: _How do I seek purification or cleansing in my life, and how has the blood of Jesus washed me clean? How does my community support or challenge people in their spiritual growth? How can I be more mindful of the impact of my actions on my community, and work to build stronger relationships?_",
+      "**The spotless offering is Christ.** The study sees in the red heifer a picture of Jesus Christ — spotless, unblemished, and without sin, who became human to save us (Hebrews 9:14). The purification laws remind us that we need forgiveness and cleansing (1 John 1:9), while rituals and traditions help a community keep its identity and its link to its heritage. And believers are to live as God's priests, giving our lives to Him as holy sacrifices (Romans 12:1).",
+      "**Purity is lived out together.** The study also stresses guidance, leadership, and mentoring, which shape how we grow and make our communities stronger (Proverbs 27:17). What we do touches our relationships, so treat others with care and build connections that hold people up (Matthew 7:12). Stay in God's Word, stay close to Him in prayer, and take part in practices like Holy Communion that purify us and build up our faith (John 15:3; 1 Corinthians 11:23–26). **Leadership, purification, community, and tradition, held together, help us grow and live faithfully to God's calling.** Pray with the study: _Lord Jesus, thank You for the spiritual leaders and mentors who have guided my faith; Father, forgive and cleanse me, and let the Holy Spirit guide me in keeping pure; guide my spiritual journey and give me Your wisdom through the Holy Spirit; help me use Your Word and Your Blood to gain sanctification and wholeness; and bless and protect spiritual leaders and mentors, in Jesus' name._",
+    ],
+  },
   // Imported from the CACNA newsletter blog (cacnewsletter.blogspot.com, May 6, 2015).
   {
     slug: "cac-village-ready-for-use-2015",
