@@ -1,0 +1,55 @@
+/*
+ * Portrait: a plain 3:4 rectangle cropped from the top, name and role set
+ * beneath it. No circle, no overlay, no shadow. The lead portrait is about
+ * 1.4x the standard width; neither grows past its source width (--portrait-cap).
+ */
+
+.road-portrait {
+  --portrait-width: 13rem;
+  margin: 0;
+  width: min(100%, var(--portrait-width), var(--portrait-cap, 100%));
+}
+
+.road-portrait--lead {
+  --portrait-width: 18.25rem;
+}
+
+.road-portrait__photo {
+  position: relative;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  background: var(--road-panel);
+  border-radius: 2px;
+}
+
+.road-portrait__photo img {
+  object-fit: cover;
+  object-position: top;
+}
+
+.road-portrait__caption {
+  display: grid;
+  gap: 0.125rem;
+  margin-top: 0.75rem;
+}
+
+.road-portrait__name {
+  font-family: var(--road-display);
+  font-size: var(--road-step-1);
+  font-weight: 600;
+  line-height: 1.15;
+  color: var(--road-ink);
+  text-wrap: balance;
+}
+
+.road-portrait--lead .road-portrait__name {
+  font-size: var(--road-step-2);
+  line-height: 1.1;
+}
+
+.road-portrait__role {
+  font-size: var(--road-step--1);
+  font-style: italic;
+  line-height: 1.4;
+  color: var(--road-ink-soft);
+}
