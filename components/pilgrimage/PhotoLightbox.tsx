@@ -1,19 +1,46 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import type { CSSProperties } from "react";
 import Image from "next/image";
-import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import { Reveal } from "@/components/ui/Reveal";
 
-// Photo grid plus an accessible lightbox for the pilgrimage gallery. Each
-// group renders as its own section; the lightbox steps through every photo on
-// the page in order. Keyboard: Esc closes, Left/Right arrows move, Tab stays
-// inside the dialog, and focus returns to the photo that opened it.
+// The pilgrimage gallery: one light band per group, photos laid out in
+// justified rows (every photo keeps its own shape, each row shares one
+// height), captions under the photos, and an accessible lightbox that steps
+// through every photo on the page in order. Keyboard: Esc closes, Left/Right
+// arrows move, Tab stays inside the dialog, and focus returns to the photo
+// that opened it. Styles live in app/(site)/[locale]/pilgrimage/gallery/gallery.css.
 
-export type GalleryPhoto = { src: string; alt: string; caption: string; width: number; height: number };
-export type GalleryGroup = { id: string; title: string; blurb: string; photos: GalleryPhoto[] };
+export type GalleryPhoto = { src: string; alt: string; caption: string; width: number; height: number; position?: string };
+export type GalleryGroup = {
+  id: string;
+  title: string;
+  blurb: string;
+  /** "place" shows a map pin beside the heading, "people" a group glyph. */
+  kind: "place" | "people";
+  /** Band background, in page order. */
+  tone: "cream" | "paper" | "sand";
+  /** Index of a photo shown as a wide banner above the rows. */
+  feature?: number;
+  photos: GalleryPhoto[];
+};
+
+/** One stroke weight, drawn inline (no icon font). */
+function Glyph({ d, size = 22 }: { d: string; size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+      <path d={d} />
+    </svg>
+  );
+}
+
+const PIN = "M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21zM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z";
+const PEOPLE = "M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 18.5V20M10 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM20 20v-1.5a3.5 3.5 0 0 0-2.5-3.35M15.5 4.15a3.5 3.5 0 0 1 0 6.7";
+const EXPAND = "M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7";
 
 export function PhotoLightbox({ groups }: { groups: GalleryGroup[] }) {
-  const all = groups.flatMap((g) => g.photos);
+  const all = groups.flatMap((g) => g.photos.map((p) => ({ ...p, group: g.title })));
   const [open, setOpen] = useState<number | null>(null);
   const triggers = useRef<(HTMLButtonElement | null)[]>([]);
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -40,9 +67,9 @@ export function PhotoLightbox({ groups }: { groups: GalleryGroup[] }) {
         const f = Array.from(dialogRef.current.querySelectorAll<HTMLElement>("button"));
         if (f.length === 0) return;
         const first = f[0], last = f[f.length - 1];
-        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        if (!dialogRef.current.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
+        else if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
         else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
-        else if (!dialogRef.current.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
       }
     }
     document.addEventListener("keydown", onKey);
@@ -54,47 +81,55 @@ export function PhotoLightbox({ groups }: { groups: GalleryGroup[] }) {
 
   const offsets = groups.map((_, gi) => groups.slice(0, gi).reduce((n, g) => n + g.photos.length, 0));
   const current = open === null ? null : all[open];
-  const navBtn = { width: 48, height: 48, borderRadius: 999, background: "rgba(255,255,255,.12)", border: "1px solid rgba(255,255,255,.22)", display: "grid", placeItems: "center", cursor: "pointer", flexShrink: 0 } as const;
+
+  function tile(p: GalleryPhoto, i: number, feature: boolean) {
+    const ar = p.width / p.height;
+    return (
+      <li key={p.src} className={feature ? "gal-item gal-item--feature" : "gal-item"} style={{ "--ar": ar.toFixed(4) } as CSSProperties}>
+        <figure className="gal-fig">
+          <button
+            type="button"
+            ref={(el) => { triggers.current[i] = el; }}
+            onClick={() => { lastOpened.current = i; setOpen(i); }}
+            className="gal-open"
+            aria-haspopup="dialog"
+          >
+            <span className="gal-photo">
+              <Image
+                src={p.src}
+                alt={p.alt}
+                fill
+                sizes={feature ? "(min-width: 1220px) 1140px, 92vw" : "(min-width: 761px) 420px, 60vw"}
+                style={p.position ? { objectPosition: p.position } : undefined}
+              />
+            </span>
+            <span className="gal-zoom" aria-hidden><Glyph d={EXPAND} size={16} /></span>
+            <span className="sr-only">, open larger</span>
+          </button>
+          <figcaption className="gal-cap">{p.caption}</figcaption>
+        </figure>
+      </li>
+    );
+  }
 
   return (
     <>
-      <style>{`
-        .pil-gal-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 14px; margin: 0; padding: 0; list-style: none; }
-        .pil-gal-tile { display: block; width: 100%; padding: 0; border: 0; background: var(--paper); border-radius: 16px; overflow: hidden; cursor: zoom-in; text-align: left; box-shadow: 0 1px 0 var(--line); }
-        .pil-gal-tile:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
-        .pil-gal-img { position: relative; aspect-ratio: 4 / 3; background: var(--cream-2); }
-        .pil-gal-img img { transition: transform .35s ease; }
-        .pil-gal-tile:hover .pil-gal-img img { transform: scale(1.03); }
-        @media (prefers-reduced-motion: reduce) { .pil-gal-img img { transition: none; } .pil-gal-tile:hover .pil-gal-img img { transform: none; } }
-      `}</style>
-
       {groups.map((g, gi) => (
-        <section key={g.id} aria-labelledby={`gal-${g.id}`} className="mm-sec" style={{ background: gi % 2 === 0 ? "var(--cream)" : "var(--cream-2)", padding: "clamp(48px,6vw,80px) clamp(20px,5vw,64px)" }}>
-          <div style={{ maxWidth: 1140, margin: "0 auto" }}>
-            <h2 id={`gal-${g.id}`} style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: "clamp(28px,4vw,44px)", letterSpacing: "-.8px", color: "var(--ink)", margin: "0 0 10px", lineHeight: 1 }}>
-              {g.title}
-            </h2>
-            <p style={{ fontSize: 15.5, color: "var(--ink-soft)", lineHeight: 1.7, margin: "0 0 26px", maxWidth: 640 }}>{g.blurb}</p>
-            <ul className="pil-gal-grid">
-              {g.photos.map((p, pi) => {
-                const i = offsets[gi] + pi;
-                return (
-                  <li key={p.src}>
-                    <button
-                      type="button"
-                      ref={(el) => { triggers.current[i] = el; }}
-                      onClick={() => { lastOpened.current = i; setOpen(i); }}
-                      className="pil-gal-tile"
-                      aria-haspopup="dialog"
-                    >
-                      <span className="pil-gal-img" style={{ display: "block" }}>
-                        <Image src={p.src} alt={p.alt} fill sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 370px" style={{ objectFit: "cover" }} />
-                      </span>
-                      <span style={{ display: "block", padding: "12px 16px 14px", fontSize: 14, fontWeight: 700, color: "var(--ink)", lineHeight: 1.45 }}>{p.caption}</span>
-                    </button>
-                  </li>
-                );
-              })}
+        <section key={g.id} id={g.id} aria-labelledby={`gal-${g.id}`} className={`pj-sec gal-band gal-band--${g.tone}`}>
+          <div className="pj-wrap">
+            <Reveal>
+              <div className="gal-head">
+                <h2 id={`gal-${g.id}`} className="pj-h2 gal-head__title">
+                  <span className="gal-head__pin" aria-hidden><Glyph d={g.kind === "people" ? PEOPLE : PIN} /></span>
+                  {g.title}
+                </h2>
+                <p className="gal-head__blurb">
+                  {g.blurb} <span className="gal-head__count">{g.photos.length} photos</span>
+                </p>
+              </div>
+            </Reveal>
+            <ul className="gal-rows">
+              {g.photos.map((p, pi) => tile(p, offsets[gi] + pi, pi === g.feature))}
             </ul>
           </div>
         </section>
@@ -105,37 +140,28 @@ export function PhotoLightbox({ groups }: { groups: GalleryGroup[] }) {
           ref={dialogRef}
           role="dialog"
           aria-modal="true"
-          aria-labelledby="pil-lightbox-caption"
+          aria-labelledby="gal-box-caption"
           onClick={close}
-          style={{ position: "fixed", inset: 0, zIndex: 1000, background: "rgba(12,14,19,.94)", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 14, padding: "64px clamp(12px,4vw,48px) 20px" }}
+          className="gal-box"
         >
-          <button ref={closeRef} type="button" onClick={close} aria-label="Close photo" className="press" style={{ ...navBtn, position: "absolute", top: 12, right: 12 }}>
-            <X size={22} strokeWidth={2} color="#fff" aria-hidden />
+          <button ref={closeRef} type="button" onClick={close} aria-label="Close photo" className="gal-box__btn gal-box__close">
+            <Glyph d="M6 6l12 12M18 6L6 18" />
           </button>
-          <div onClick={(e) => e.stopPropagation()} style={{ display: "flex", alignItems: "center", justifyContent: "center", maxWidth: "100%", minHeight: 0, flex: "0 1 auto" }}>
-            <Image
-              key={current.src}
-              src={current.src}
-              alt={current.alt}
-              width={current.width}
-              height={current.height}
-              sizes="92vw"
-              loading="eager"
-              style={{ width: "auto", height: "auto", maxWidth: "100%", maxHeight: "calc(100dvh - 190px)", objectFit: "contain", borderRadius: 12, display: "block" }}
-            />
+          <div className="gal-box__photo" onClick={(e) => e.stopPropagation()}>
+            <Image key={current.src} src={current.src} alt={current.alt} width={current.width} height={current.height} sizes="92vw" loading="eager" />
           </div>
-          <div onClick={(e) => e.stopPropagation()} style={{ display: "flex", alignItems: "center", gap: 14, maxWidth: 760, width: "100%", justifyContent: "space-between" }}>
-            <button type="button" onClick={() => step(-1)} aria-label="Previous photo" className="press" style={navBtn}>
-              <ChevronLeft size={24} strokeWidth={2} color="#fff" aria-hidden />
+          <div className="gal-box__bar" onClick={(e) => e.stopPropagation()}>
+            <button type="button" onClick={() => step(-1)} aria-label="Previous photo" className="gal-box__btn">
+              <Glyph d="M15 5l-7 7 7 7" />
             </button>
-            <p id="pil-lightbox-caption" aria-live="polite" style={{ margin: 0, textAlign: "center", color: "rgba(245,246,250,.85)", fontSize: 14.5, lineHeight: 1.5 }}>
+            <p id="gal-box-caption" aria-live="polite" className="gal-box__cap">
               {current.caption}
-              <span style={{ display: "block", fontSize: 12.5, color: "rgba(245,246,250,.55)", marginTop: 2 }}>
-                {open + 1} of {all.length}
+              <span className="gal-box__count">
+                {current.group} · {open + 1} of {all.length}
               </span>
             </p>
-            <button type="button" onClick={() => step(1)} aria-label="Next photo" className="press" style={navBtn}>
-              <ChevronRight size={24} strokeWidth={2} color="#fff" aria-hidden />
+            <button type="button" onClick={() => step(1)} aria-label="Next photo" className="gal-box__btn">
+              <Glyph d="M9 5l7 7-7 7" />
             </button>
           </div>
         </div>
