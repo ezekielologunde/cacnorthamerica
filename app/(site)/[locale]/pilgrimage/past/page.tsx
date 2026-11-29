@@ -9,6 +9,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { SITE_URL, breadcrumbJsonLd } from "@/lib/site";
+import { REGION_NAME } from "@/lib/region";
 import { editionPath, pastEditions } from "@/lib/pilgrimages";
 import { setRequestLocale } from "next-intl/server";
 import type { Metadata } from "next";
@@ -23,8 +24,8 @@ const PAGE_PATH = "/pilgrimage/past";
 
 export async function generateMetadata(): Promise<Metadata> {
   return {
-    title: "Past Pilgrimages | CACNA Latunde Region Holy Land Pilgrimage",
-    description: "The CACNA Latunde Region has made a pilgrimage to the Holy Land every year since 2019. Browse the past years.",
+    title: `Past Pilgrimages | CACNA ${REGION_NAME} Holy Land Pilgrimage`,
+    description: `The CACNA ${REGION_NAME} has made a pilgrimage to the Holy Land every year since 2019. Browse the past years.`,
     alternates: { canonical: `${SITE_URL}${PAGE_PATH}` },
   };
 }

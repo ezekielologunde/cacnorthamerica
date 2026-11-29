@@ -11,6 +11,7 @@ import type { LucideIcon } from "lucide-react";
 import { setRequestLocale } from "next-intl/server";
 import type { Metadata } from "next";
 import { SITE_URL } from "@/lib/site";
+import { REGION_NAME } from "@/lib/region";
 
 export async function generateMetadata(): Promise<Metadata> {
   return {
@@ -51,7 +52,7 @@ const departments: Department[] = [
       "The Annual Sunday School Rally was started in April 1978, continuing since then with the Holy Spirit-inspired additions and modifications that furthered Sunday School work across the Church. In 1982, the General Christian Education Committee (GCEC) was inaugurated to oversee the affairs of Christian Education in the church, including Sunday School's development. The Church later established its own Printing Press in 1987, at the Odubanjo Memorial Hall in Lagos, seeing the need to handle the production of its Sunday School materials and other publications by itself.",
     ],
     team: [
-      { name: "Pastor Dr. Timothy A.O. Agbeja", title: "CACNA/Latunde Region Superintendent", photo: "/images/pastor-agbeja-portrait.jpg" },
+      { name: "Pastor Dr. Timothy A.O. Agbeja", title: `CACNA/${REGION_NAME} Superintendent`, photo: "/images/pastor-agbeja-portrait.jpg" },
       { name: "Pastor Dr. Timothy O. Famojuro", title: "Chairman, Christian Education Dept.", photo: "/images/pastor-timothy-famojuro-portrait.jpg" },
       { name: "Pastor Samuel Tunji Ayeni", title: "Secretary; CAC Vineyard of Comfort Representative", photo: "/images/pastor-ayeni-portrait.jpg" },
       { name: "Pastor Stephen O. Aluko", title: "Director of Sunday School, CAC Worldwide", photo: "/images/pastor-aluko-portrait.jpg" },

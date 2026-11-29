@@ -10,6 +10,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { ArrowLeft, ArrowRight, ChevronDown, FileText, Luggage, Mail, MapPin, Phone } from "lucide-react";
 import { SITE_URL, breadcrumbJsonLd } from "@/lib/site";
+import { REGION_NAME, regionTitle } from "@/lib/region";
 import { editionPath, editionWithFacts, formatUsd, openEdition } from "@/lib/pilgrimages";
 import { notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
@@ -21,9 +22,9 @@ export async function generateMetadata({ params }: { params: Promise<{ year: str
   const e = editionWithFacts((await params).year);
   if (!e) return {};
   return {
-    title: `Holy Land Pilgrimage ${e.year}: Travel Tips & FAQ | CACNA Latunde Region`,
+    title: regionTitle(`Holy Land Pilgrimage ${e.year}: Travel Tips & FAQ`),
     description:
-      `Passports, packing, weather, tipping, travel insurance, safety and answers to common questions for the CACNA Latunde Region Holy Land Pilgrimage, ${e.dates.label}.`,
+      `Passports, packing, weather, tipping, travel insurance, safety and answers to common questions for the CACNA ${REGION_NAME} Holy Land Pilgrimage, ${e.dates.label}.`,
     alternates: { canonical: `${SITE_URL}${editionPath(e.year, "travel-tips")}` },
   };
 }

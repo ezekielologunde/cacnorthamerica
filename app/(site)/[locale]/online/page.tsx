@@ -13,6 +13,7 @@ import { currentOrNextConvention, getConventionState } from "@/lib/conventions";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { Metadata } from "next";
 import { SITE_URL, breadcrumbJsonLd } from "@/lib/site";
+import { REGION_NAME } from "@/lib/region";
 
 const YOUTUBE_URL = "https://youtube.com/@cacnorthamerica";
 const YOUTUBE_LIVE_URL = "https://www.youtube.com/@cacnorthamerica/live";
@@ -114,7 +115,7 @@ export default async function OnlinePage({
               <div style={{ display: "inline-flex", alignItems: "center", gap: 8, fontSize: 12, fontWeight: 800, letterSpacing: "1.5px", textTransform: "uppercase", color: "rgba(255,255,255,.9)", marginBottom: 8 }}>
                 <span style={{ width: 8, height: 8, borderRadius: "50%", background: "#fff", animation: "pulse-red 1.8s infinite", display: "inline-block" }} /> Watch on YouTube
               </div>
-              <h2 style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: "clamp(26px,3.4vw,40px)", letterSpacing: "-1px", color: "#fff", margin: "0 0 6px" }}>CAC North America (Latunde Region)</h2>
+              <h2 style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: "clamp(26px,3.4vw,40px)", letterSpacing: "-1px", color: "#fff", margin: "0 0 6px" }}>CAC North America ({REGION_NAME})</h2>
               <p style={{ fontSize: 15, color: "rgba(255,255,255,.88)", margin: 0 }}>Zoom is also available during convention week.</p>
             </div>
             <span style={{ flexShrink: 0, display: "inline-flex", alignItems: "center", gap: 8, background: "#fff", color: "var(--red-deep)", fontWeight: 800, fontSize: 16, padding: "15px 28px", borderRadius: 999 }}>

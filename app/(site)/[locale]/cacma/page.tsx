@@ -3,12 +3,13 @@ import { mainGalleryPhotos } from "@/lib/mainGalleryPhotos";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { Metadata } from "next";
 import { SITE_URL } from "@/lib/site";
+import { REGION_NAME } from "@/lib/region";
 
 export async function generateMetadata(): Promise<Metadata> {
   return {
     title: "CACMA — Christ Apostolic Church North America (CACNA)",
     description:
-      "CAC Latunde Region Men Association (CACMA) — supporting the church's ministers and its Bible training institutions since the church's earliest years.",
+      `CAC ${REGION_NAME} Men Association (CACMA) — supporting the church's ministers and its Bible training institutions since the church's earliest years.`,
     alternates: { canonical: `${SITE_URL}/cacma` },
   };
 }

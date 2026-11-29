@@ -12,6 +12,7 @@ import { ArrowLeft, ArrowRight, MapPin } from "lucide-react";
 import { currentEdition, editionPath, editionWithFacts, formatUsd, openEdition } from "@/lib/pilgrimages";
 
 import { SITE_URL, breadcrumbJsonLd } from "@/lib/site";
+import { regionTitle } from "@/lib/region";
 import { setRequestLocale } from "next-intl/server";
 import type { Metadata } from "next";
 
@@ -22,7 +23,7 @@ const DIR = "/images/pilgrimage/past";
 
 export async function generateMetadata(): Promise<Metadata> {
   return {
-    title: "Previous Pilgrimages: Photos from the Holy Land | CACNA Latunde Region",
+    title: regionTitle("Previous Pilgrimages: Photos from the Holy Land"),
     description:
       "Photos from past CACNA Holy Land pilgrimages: baptism at the Jordan River, the Sea of Galilee, Capernaum, Jerusalem and the group together on the road.",
     alternates: { canonical: `${SITE_URL}${PAGE_PATH}` },

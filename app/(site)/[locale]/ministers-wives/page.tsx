@@ -3,12 +3,13 @@ import { mainGalleryPhotos } from "@/lib/mainGalleryPhotos";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { Metadata } from "next";
 import { SITE_URL } from "@/lib/site";
+import { REGION_NAME } from "@/lib/region";
 
 export async function generateMetadata(): Promise<Metadata> {
   return {
     title: "Ministers' Wives Conference — Christ Apostolic Church North America (CACNA)",
     description:
-      "CAC Latunde Region Ministers' Wives Conference — leadership and executive committee supporting the wives of CACNA's ministers.",
+      `CAC ${REGION_NAME} Ministers' Wives Conference — leadership and executive committee supporting the wives of CACNA's ministers.`,
     alternates: { canonical: `${SITE_URL}/ministers-wives` },
   };
 }

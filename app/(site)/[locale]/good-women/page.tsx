@@ -3,12 +3,13 @@ import { mainGalleryPhotos } from "@/lib/mainGalleryPhotos";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { Metadata } from "next";
 import { SITE_URL } from "@/lib/site";
+import { REGION_NAME } from "@/lib/region";
 
 export async function generateMetadata(): Promise<Metadata> {
   return {
     title: "Good Women Association — Christ Apostolic Church North America (CACNA)",
     description:
-      "CAC Latunde Region Good Women Association — leadership, executive committee, and the department's signature free-food initiative at the Annual Convention.",
+      `CAC ${REGION_NAME} Good Women Association — leadership, executive committee, and the department's signature free-food initiative at the Annual Convention.`,
     alternates: { canonical: `${SITE_URL}/good-women` },
   };
 }

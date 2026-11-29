@@ -10,6 +10,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, Check } from "lucide-react";
 import { SITE_URL, breadcrumbJsonLd } from "@/lib/site";
+import { regionTitle } from "@/lib/region";
 import { approvedStories } from "@/lib/pilgrimageStories";
 import { currentEdition, editionPath, openEdition } from "@/lib/pilgrimages";
 import { setRequestLocale } from "next-intl/server";
@@ -30,7 +31,7 @@ const EMPTY_PHOTO = {
 
 export async function generateMetadata(): Promise<Metadata> {
   return {
-    title: "Pilgrim Stories: Holy Land Pilgrimage | CACNA Latunde Region",
+    title: regionTitle("Pilgrim Stories: Holy Land Pilgrimage"),
     description:
       "Stories from pilgrims on the yearly CACNA Holy Land Pilgrimage, shared in their own words. Been on a CACNA pilgrimage? Share yours.",
     alternates: { canonical: `${SITE_URL}${PAGE_PATH}` },

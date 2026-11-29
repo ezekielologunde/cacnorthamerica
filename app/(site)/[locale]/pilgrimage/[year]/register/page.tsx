@@ -10,6 +10,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, Check, Phone, ShieldCheck, X } from "lucide-react";
 import { SITE_URL, breadcrumbJsonLd } from "@/lib/site";
+import { REGION_NAME, regionTitle } from "@/lib/region";
 import { PILGRIMAGE_INBOX } from "@/lib/pilgrimageRegistration";
 import { currentEdition, editionPath, editionWithFacts, formatUsd, getEdition, openEdition } from "@/lib/pilgrimages";
 import { notFound } from "next/navigation";
@@ -23,10 +24,10 @@ export async function generateMetadata({ params }: { params: Promise<{ year: str
   if (!edition) return {};
   const e = openEdition(edition.year) ? editionWithFacts(edition.year) : undefined;
   return {
-    title: `Register: Holy Land Pilgrimage ${edition.year} | CACNA Latunde Region`,
+    title: regionTitle(`Register: Holy Land Pilgrimage ${edition.year}`),
     description: e
-      ? `Register for the CACNA Latunde Region Holy Land Pilgrimage, ${e.dates.label}, departing ${e.departure}. ${formatUsd(e.price)} per person; hold your place with a ${formatUsd(e.deposit)} deposit by Zelle.`
-      : `Registration for the ${edition.year} CACNA Latunde Region Holy Land Pilgrimage is closed.`,
+      ? `Register for the CACNA ${REGION_NAME} Holy Land Pilgrimage, ${e.dates.label}, departing ${e.departure}. ${formatUsd(e.price)} per person; hold your place with a ${formatUsd(e.deposit)} deposit by Zelle.`
+      : `Registration for the ${edition.year} CACNA ${REGION_NAME} Holy Land Pilgrimage is closed.`,
     alternates: { canonical: `${SITE_URL}${editionPath(edition.year, "register")}` },
   };
 }
