@@ -125,7 +125,7 @@ export default async function BibleInstitutePage({
               <p style={{ fontSize: 15.5, color: "var(--ink-soft)", lineHeight: 1.75, margin: "0 0 20px" }}>
                 A Deacon or Deaconess assists the Pastor in the spiritual and administrative affairs of the church. Deacons and Deaconesses are to help free the Pastor from tasks not requiring special pastoral training, permitting the Pastor time for graver responsibilities, while always being observant and ready to serve appropriately to the physical needs of the members of the body of Christ.
               </p>
-              <div style={{ fontSize: 13, fontWeight: 700, letterSpacing: ".03em", color: "var(--gold)", marginBottom: 10 }}>This training covers</div>
+              <div style={{ fontSize: 13, fontWeight: 700, letterSpacing: ".03em", color: "var(--red)", marginBottom: 10 }}>This training covers</div>
               <ul style={{ margin: 0, padding: "0 0 0 20px", fontSize: 15, color: "var(--ink-soft)", lineHeight: 1.9 }}>
                 <li>Assisting the Pastor and ministerial staff in spiritual guidance for the church family and community</li>
                 <li>Teaching, prayer, and providing service when needed</li>
@@ -142,7 +142,7 @@ export default async function BibleInstitutePage({
           <Reveal delay={160}>
             <p style={{ fontSize: 15, color: "rgba(245,246,250,.6)", lineHeight: 1.7, margin: "28px 0 0" }}>
               More course offerings and how to apply will be published here as they&apos;re finalized. For now, reach out through our{" "}
-              <Link href="/contact" style={{ color: "var(--gold)" }}>contact page</Link> for enquiries.
+              <Link href="/contact" style={{ color: "var(--gold)", textDecoration: "underline", textUnderlineOffset: 3 }}>contact page</Link> for enquiries.
             </p>
           </Reveal>
         </div>

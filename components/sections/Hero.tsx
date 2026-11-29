@@ -8,7 +8,7 @@ import { Magnetic } from "@/components/ui/Magnetic";
 import { ImageLightbox } from "@/components/ui/ImageLightbox";
 import { haptic } from "@/lib/haptics";
 import { conventionToFeature, currentOrNextConvention, dateRangeLabel, hasExternalRegistrationUrl, CONVENTION_VENUE_SHORT } from "@/lib/conventions";
-import { specialEvents, isEventPast, hasEventStarted } from "@/lib/events";
+import { specialEvents, isEventPast, hasEventStarted, PILGRIMAGE_EVENT_ID } from "@/lib/events";
 import { POSTS, CONVENTION_RECAP_SLUG, type BlogPost } from "@/lib/blog";
 import { GIVING_CAMPAIGNS } from "@/lib/giving";
 import "./home-mobile.css";
@@ -100,7 +100,7 @@ function useSlides(latestFromServer?: HeroPost): Slide[] {
       });
     }
 
-    const pilgrimage = specialEvents.find((e) => e.id === "holy-land-pilgrimage-2026");
+    const pilgrimage = specialEvents.find((e) => e.id === PILGRIMAGE_EVENT_ID);
     if (pilgrimage && !isEventPast(pilgrimage) && !hasEventStarted(pilgrimage)) {
       slides.push({
         key: "pilgrimage",

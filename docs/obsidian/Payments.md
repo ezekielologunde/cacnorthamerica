@@ -62,16 +62,34 @@ memo reference `ZEL-` + 8 characters (`lib/zelleReference.ts`). Receipt is
 confirmed manually by staff -- there is no automated Zelle reconciliation.
 Full flow in [[Architecture]] "Paying by Zelle".
 
-## Holy Land Pilgrimage 2027 (manual, off-site)
+## Holy Land Pilgrimage 2027 (manual Zelle, no Stripe)
 
-Separate from convention registration and not processed through Stripe or the
-site's Zelle reference flow. Price $3,859 per person; $500 deposit due now to
-reserve a seat (no second-payment schedule is published). The page
-`/events/pilgrimage-2026` shows a Zelle address and a bank wire/transfer
-option (hard-coded in the page, not in `lib/registrationInfo.ts`); payers send
-their confirmation to the pilgrimage contacts, and staff confirm receipt by
-hand. There is no automated reconciliation or Sheets logging. Dates and price
-history are in [[Changelog]].
+Separate from convention registration and never processed through Stripe.
+Price $3,859 per person; $500 deposit due now to reserve a seat (no
+second-payment schedule is published). The page `/pilgrimage`
+also shows a bank wire/transfer option (hard-coded in the page, not in
+`lib/registrationInfo.ts`). Dates and price history are in [[Changelog]].
+
+### Registration flow (`/pilgrimage/register`)
+
+1. The registrant fills in `PilgrimageRegisterForm`. `/api/pilgrimage/register`
+   validates it (`lib/pilgrimageRegistration.ts`) and issues a reference
+   `PIL-XXXXXX` (6 Crockford base-32 characters, `REFERENCE_RE`), shown on screen
+   with the Zelle address (cacnapilgrimage@gmail.com) and the amount.
+2. The registrant sends $500 per person by Zelle with the reference in the memo.
+   The site takes no payment and never sees the Zelle.
+3. The team matches each Zelle to its registration **by the reference code** in
+   the Google Sheet (`Holy Land Pilgrimage Registration` tab; every row starts
+   with `Payment: Awaiting $500 Zelle deposit`) and confirms the place by hand.
+   There is no automated reconciliation.
+
+The team notice email goes to cacnapilgrimage@gmail.com (mailto fallback when
+Resend is not configured or fails). Migration
+`0029_pilgrimage_registrations.sql` is **not applied**: until it is, the
+Supabase save fails (logged) and the registrant confirmation email is not sent,
+because its once-per-address-per-day check reads that table. The team email and
+Sheet row do not depend on it. Passport numbers and dates of birth are never
+collected online.
 
 ## Logging
 

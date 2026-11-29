@@ -39,7 +39,7 @@ export async function PastorWelcome() {
           </div>
           <div className="hm-pastor-badge" style={{ position: "absolute", bottom: -22, left: -18, background: "var(--gold)", color: "var(--ink)", padding: "16px 22px", borderRadius: 16, boxShadow: "0 18px 36px rgba(18,20,30,.32)" }}>
             <div style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: 17, lineHeight: 1.2 }}>{name}</div>
-            <div style={{ fontSize: 12.5, color: "var(--red)", fontWeight: 800, letterSpacing: ".5px", marginTop: 4 }}>{title}</div>
+            <div style={{ fontSize: 12.5, color: "var(--red-deep)", fontWeight: 800, letterSpacing: ".5px", marginTop: 4 }}>{title}</div>
           </div>
         </Reveal>
 

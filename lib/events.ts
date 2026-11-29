@@ -1,5 +1,6 @@
 import { SITE } from "@/lib/site";
 import { currentOrNextConvention, conventionChurchEvent } from "@/lib/conventions";
+import { currentEdition, editionPath } from "@/lib/pilgrimages";
 
 const LOCATION = `${SITE.address.street}, ${SITE.address.city}, ${SITE.address.region} ${SITE.address.postalCode}`;
 const TZ = "America/New_York";
@@ -71,6 +72,10 @@ export function splitByDate(events: ChurchEvent[]): { upcoming: ChurchEvent[]; p
     .sort((a, b) => b.startLocal.localeCompare(a.startLocal));
   return { upcoming, past };
 }
+
+/** The pilgrimage's calendar entry. The id predates the move to 2027 and is
+ *  kept so anything that stored it still matches. */
+export const PILGRIMAGE_EVENT_ID = "holy-land-pilgrimage-2026";
 
 export const specialEvents: ChurchEvent[] = [
   // Once this year's convention passes, this slot automatically picks up the
@@ -148,12 +153,12 @@ export const specialEvents: ChurchEvent[] = [
     navLabel: "Business Group Summit",
   },
   {
-    id: "holy-land-pilgrimage-2026",
+    id: PILGRIMAGE_EVENT_ID,
     title: "Holy Land Pilgrimage (May 24 – June 1, 2027)",
     desc: "CACNA Latunde Region Pilgrimage to the Holy Land, rescheduled from November 2026 to May 24 – June 1, 2027. Departing JFK. Price $3,859 per person · $500 deposit due now. Contact: cacnapilgrimage@gmail.com | @cacnapilgrimage",
     dateLabel: "May 24 – June 1, 2027", timeLabel: "Departing JFK", month: "MAY", day: "24",
     startLocal: "20270524T060000", endLocal: "20270601T230000",
-    href: "/events/pilgrimage-2026", navLabel: "Holy Land Pilgrimage",
+    href: editionPath(currentEdition()!.year), navLabel: "Holy Land Pilgrimage",
   },
 ];
 

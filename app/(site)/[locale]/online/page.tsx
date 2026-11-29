@@ -244,7 +244,7 @@ export default async function OnlinePage({
                   </div>
                   <div style={{ padding: "16px 18px 18px" }}>
                     <div style={{ fontSize: 14.5, fontWeight: 700, color: "#fff", lineHeight: 1.4 }}>{v.title}</div>
-                    <div style={{ fontSize: 12, color: "rgba(255,255,255,.4)", marginTop: 6 }}>{formatSermonDate(v.published)}</div>
+                    <div style={{ fontSize: 12, color: "rgba(255,255,255,.64)", marginTop: 6 }}>{formatSermonDate(v.published)}</div>
                   </div>
                 </a>
               </Reveal>
@@ -264,7 +264,7 @@ export default async function OnlinePage({
             <h2 style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: "clamp(24px,3vw,38px)", letterSpacing: "-.8px", color: "#fff", margin: "0 0 8px" }}>
               The Full Archive
             </h2>
-            <p style={{ fontSize: 14.5, color: "rgba(255,255,255,.45)", margin: 0 }}>
+            <p style={{ fontSize: 14.5, color: "rgba(255,255,255,.66)", margin: 0 }}>
               Every message since 2022 — filter by type, or scroll through year by year.
             </p>
           </Reveal>
@@ -283,7 +283,7 @@ export default async function OnlinePage({
               <Reveal key={p.name} delay={i * 60}>
                 <a href={p.href} target="_blank" rel="noopener noreferrer" style={{ display: "block", background: "rgba(255,255,255,.05)", borderRadius: 18, padding: "22px 20px", border: "1px solid rgba(255,255,255,.08)", textDecoration: "none" }}>
                   <div style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: 18, color: "#fff", marginBottom: 5 }}>{p.name}</div>
-                  <div style={{ fontSize: 13, color: "rgba(255,255,255,.4)" }}>{p.desc}</div>
+                  <div style={{ fontSize: 13, color: "rgba(255,255,255,.64)" }}>{p.desc}</div>
                 </a>
               </Reveal>
             ))}
@@ -307,7 +307,7 @@ export default async function OnlinePage({
                   </div>
                   <div style={{ textAlign: "right" }}>
                     <div style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: 20, color: "#fff" }}>{s.time}</div>
-                    <div style={{ fontSize: 12, color: "rgba(255,255,255,.4)", marginTop: 2 }}>{s.type}</div>
+                    <div style={{ fontSize: 12, color: "rgba(255,255,255,.64)", marginTop: 2 }}>{s.type}</div>
                   </div>
                 </div>
               </Reveal>

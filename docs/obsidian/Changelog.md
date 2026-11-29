@@ -10,6 +10,83 @@ tags: [project/cacnorthamerica]
 
 Related: [[Project]] · [[Decisions]] · [[Features]] · [[Payments]] · [[Security]]
 
+## 2026-11-28 -- pilgrimage: edition routes (/pilgrimage/[year])
+
+- Each year is an edition page fed by `lib/pilgrimages.ts`: `/pilgrimage/2027` (the former main page) and `/pilgrimage/2027/{itinerary,register,travel-tips}`; unknown years 404 (`[year]/layout.tsx`, `dynamicParams = false`). Past years without facts get a short page; a closed year's register page says registration is closed. New `/pilgrimage/past` lists past years.
+- 308 redirects: `/events/pilgrimage-2026[/...]` and the flat `/pilgrimage/{itinerary,register,travel-tips}` (with and without `/en`) go to `/pilgrimage/2027/...`.
+- `/api/pilgrimage/register` takes a validated `edition` (registry year open for registration; defaults to the featured edition; 400 otherwise), shown in the team notice and Sheet row. Migration 0029 gains `edition integer not null default 2027` (still not applied).
+- `PILGRIMAGE_EVENT_ID` exported from `lib/events.ts`; Hero, calendar, nav links, sitemap, emails and form constants read the registry.
+
+## 2026-11-28 -- pilgrimage: Stories and Videos pages
+
+- New page `/pilgrimage/stories`: pull-quote cards for pilgrims' stories from
+  `lib/pilgrimageStories.ts` (empty to start; only `approved: true` entries show, newest
+  first; add one only with the pilgrim's written yes), an honest empty state, and a
+  "Share your story" form (`components/pilgrimage/StoryForm.tsx`: first name, optional
+  city/church, year went 2019 to 2027 or Not sure, story 20 to 1200 characters, optional
+  email, required consent to publish, honeypot, Turnstile; no photo uploads).
+- New route `POST /api/pilgrimage/story`: the serve route's guard order, validator
+  `lib/pilgrimageStory.ts` (tests in `lib/pilgrimageStory.test.mjs`), escaped notice email
+  to cacnapilgrimage@gmail.com with mailto fallback, sheet row "Pilgrimage Story" in
+  after(). No database table, no migration. Client helper `submitPilgrimageStory` in
+  `lib/forms.ts`.
+- New page `/pilgrimage/videos`: click-to-load youtube-nocookie embeds
+  (`components/pilgrimage/PilgrimageVideoEmbed.tsx`, no autoplay, lazy iframe) from
+  `lib/pilgrimageVideos.ts` (empty to start; IDs checked against `/^[\w-]{11}$/`, tests in
+  `lib/pilgrimageVideos.test.mjs`); the empty state links to the church YouTube channel
+  from `SITE.sameAs`.
+- Both pages are in the sitemap. They carry their own header with a breadcrumb back to
+  `/pilgrimage` until `PilgrimageNav` gains `stories` and `videos` tabs.
+
+## 2026-11-28 -- pilgrimage moves to /pilgrimage
+
+- The Holy Land Pilgrimage section now lives at `/pilgrimage` (`/itinerary`, `/register`,
+  `/travel-tips`, `/gallery`). Every `/events/pilgrimage-2026*` URL, with or without `/en`,
+  308-redirects in one hop to its new page (next.config.ts); the old WordPress pilgrim-tour
+  URLs now point straight at `/pilgrimage`. Links in nav, calendar, the homepage hero slide
+  (via lib/events.ts href), the confirmation email, JSON-LD and the sitemap updated. The
+  event id `holy-land-pilgrimage-2026` is unchanged.
+
+## 2026-11-29 -- pilgrimage: Previous Pilgrimages photo gallery
+
+- New page `/events/pilgrimage-2026/gallery` ("Previous Pilgrimages", "Photos from the
+  Holy Land"): 22 photos from past CACNA pilgrimages (including the 2023 trip) in five
+  groups (At the Jordan River, Galilee and the churches, Jerusalem, Across the land,
+  Together as a group), with a CTA to the register page and the photo-removal line
+  (cacnapilgrimage@gmail.com).
+- Photos come from the old pilgrimage site backup, reviewed one by one: flier with
+  payment details, stock-looking shots, near-duplicates and text-overlay images left out.
+  Saved to `public/images/pilgrimage/past/` with metadata stripped, longest side at most
+  1600px, JPEG quality 80 (about 3.7 MB total); camera watermarks cropped off three.
+  Captions describe only what the photo or a sign in it shows; no one is named.
+- New client component `components/pilgrimage/PhotoLightbox.tsx`: grid of `next/image`
+  tiles (fixed 4:3 frames, lazy) and a modal lightbox (Esc closes, arrow keys move,
+  Tab stays inside, focus returns to the photo that opened it).
+- `PilgrimageNav` gains a Gallery tab; the page is in the sitemap.
+
+## 2026-11-29 -- pilgrimage: online registration, sample itinerary, sub-navigation
+
+- New page `/events/pilgrimage-2026/register`: three steps (fill in the form, Zelle the
+  $500 deposit with the reference code in the memo, the team confirms once the Zelle is
+  matched), `PilgrimageRegisterForm` (Turnstile, honeypot), the included / not-included
+  lists (same wording as the main page), a privacy note and the two leader contacts.
+  Passport numbers and dates of birth are not collected online; the team collects
+  passport details privately later.
+- The form posts to `/api/pilgrimage/register`, which issues a `PIL-XXXXXX` reference,
+  emails the team at cacnapilgrimage@gmail.com, and in `after()` writes a Sheet row
+  (`Holy Land Pilgrimage Registration` tab), a Supabase row and the registrant
+  confirmation. Without Resend the form falls back to mailto. No Stripe.
+- Migration `0029_pilgrimage_registrations.sql` is **not applied** anywhere. Until it is,
+  the Supabase insert fails and is logged, and the registrant confirmation email is not
+  sent (its once-a-day check reads that table); the team email and Sheet row still work.
+- New page `/events/pilgrimage-2026/itinerary`: a 9-day **sample** itinerary in Israel only,
+  with a banner saying the travel agent confirms the final plan. No per-day dates and no
+  flight times; the last two days say timing depends on the final flight schedule.
+- `PilgrimageNav` (Overview, Itinerary, Travel Tips, Register) now sits under the hero on
+  the register, itinerary and travel-tips pages. Register and itinerary added to the sitemap.
+- Still undecided and not stated anywhere: refund policy, installment schedule, single
+  supplement, hotel names, exact flight times.
+
 ## 2026-11-29
 
 - Zones: corrected the two swapped First in the Americas entries in
@@ -66,6 +143,16 @@ Related: [[Project]] · [[Decisions]] · [[Features]] · [[Payments]] · [[Secur
   `scripts/flyer/render.ps1` (headless Chrome). To swap a photo, replace the file in
   `public/images/pilgrimage/` (or change the matching `<img src>`), re-render, and
   re-export the JPG/PNG.
+
+## 2026-11-28 -- pilgrimage travel tips and FAQ page
+
+- New page `/events/pilgrimage-2026/travel-tips`: a 7-question FAQ (with FAQPage structured data)
+  and 11 travel-tip cards (passport and entry, luggage, weather and dress, meals, tipping,
+  flights, health, phones and power, safety, itinerary changes). Adapted from the old
+  cacnapilgrimage.org Travel Tips page, updated to the 2027 facts: Israel only, $10/day tips,
+  $184 travel insurance, Israel entry authorization about 60 days before departure.
+  Added to the sitemap. Not yet linked from the main pilgrimage page (pending the flyer PR).
+- Cancellation and refund terms are not published; the FAQ tells people to ask the team.
 
 ## 2026-11-28 -- pilgrimage page: Israel-only content and the travel agent's inclusions
 
