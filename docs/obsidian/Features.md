@@ -24,7 +24,10 @@ Related: [[Project]] · [[Architecture]] · [[Changelog]]
   Superintendents) with real photos, clickable/viewable site-wide
 - Zone Directory / "Find a Church Near You" — geolocation-based nearest-
   church search over the `churches` table, with an honest coverage-gap
-  message when the closest church is far away
+  message when the closest church is far away. Churches in
+  `lib/churches.ts` with a verified official site (optional `website`,
+  https only) show a "Visit website" link on both the directory cards and
+  the finder results (2026-11-28; 24 of 39 have one)
 - Events + Calendar
 - Blog — categorized, each category has its own hero band; masthead redesign
 - Blog posts can carry a credited click-to-play YouTube video (`video` field in `lib/blog.ts`, rendered with `VideoFacade` on `blog/[slug]`); videos shown in the Featured stories band come from `lib/featuredStories.ts` (PR #156)

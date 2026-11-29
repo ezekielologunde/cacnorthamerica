@@ -22,6 +22,14 @@ Related: [[Project]] · [[Decisions]] · [[Features]] · [[Payments]] · [[Secur
 - Not changed: the page still describes Israel and Egypt and the old
   inclusions; the travel agent's quote is Israel-only.
 
+## 2026-11-28
+
+- Zones page: optional `website` on `MemberChurch` (lib/churches.ts) and a
+  "Visit website" link (new tab, `rel="noopener noreferrer"`) on zone cards
+  and "Find a Church Near You" results. 24 churches linked, each URL opened
+  and matched to the church; unverified ones left blank. `lib/churches.test.mjs`
+  guards https-only and no social-media hosts.
+
 ## 2026-11-12 -- more Owoseni messages with embedded Spotify players
 
 - Five more posts from Pastor R.T. Owoseni's Sunday messages (The Unchanging
