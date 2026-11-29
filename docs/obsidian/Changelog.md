@@ -18,6 +18,19 @@ Related: [[Project]] · [[Decisions]] · [[Features]] · [[Payments]] · [[Secur
   1097-1099 South Orange Ave (was "Mountain of Blessings", 169B Clinton Ave).
   Both now link to their branch pages.
 
+## 2026-11-28 -- pilgrimage page: Israel-only content and the travel agent's inclusions
+
+- `/events/pilgrimage-2026`: removed the Egypt highlight (Burning Bush, Mount Horeb),
+  the St. Catherine night, the Egypt lunch, PCR tests and the $90 Egypt visa fee;
+  the route is now described as Israel only (the Aviatours quote is Israel-only).
+- Included / not-included lists now follow the Aviatours quote: JFK flights, airport
+  transfers, 4-star hotels, breakfast and dinner, guided tours with a private coach,
+  entrance fees, luggage handling. Not included: personal expenses, beverages, lunches,
+  airline seat selection, $10/day tips, $184 travel insurance, Israel entry
+  authorization (about $7-$20, 60 days before departure).
+- Event location in structured data is now "Israel (departing JFK)".
+- Still outdated: the old flyer image, which shows 2026 dates and $4,549.
+
 ## 2026-11-28 -- pilgrimage rescheduled: May 24 – June 1, 2027, $3,859
 
 - Replaced the "postponed / price to be confirmed" placeholders on
