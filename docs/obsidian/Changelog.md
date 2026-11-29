@@ -18,6 +18,17 @@ Related: [[Project]] · [[Decisions]] · [[Features]] · [[Payments]] · [[Secur
   1097-1099 South Orange Ave (was "Mountain of Blessings", 169B Clinton Ave).
   Both now link to their branch pages.
 
+## 2026-11-29 -- pilgrimage flyer: ministers up front, crowd photos instead of empty landscapes
+
+- Flyer v3: the four ministers are now the main faces (larger portraits, directly under the
+  title); four supporting crowd photos of pilgrims replace the empty-scene landscapes
+  (Yardenit baptism site, Qasr el Yahud, Via Dolorosa procession, Western Wall at night).
+  Wide shots of people from behind or small in frame; licences and sources in
+  `public/images/pilgrimage/CREDITS.md`; page alt text and credit line updated.
+- Fixed Ilufoye's portrait: the earlier one was a different man. It now comes from
+  `leaders/hezekiah-ilufoye-2026.jpg`, which matches the old flyer.
+- L/Evang. Bola Mustapha's photo is a crop from the old 2026 flyer (no church-published photo
+  found). Replace `ministers/mustapha.jpg` with a better one when available.
 ## 2026-11-29 -- pilgrimage flyer: ministers' portraits added
 
 - The 2027 flyer now carries the four ministers from the old 2026 flyer, as circular

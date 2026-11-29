@@ -166,7 +166,7 @@ export default async function PilgrimagePage({
               <div style={{ position: "relative", borderRadius: 24, overflow: "hidden", boxShadow: "0 30px 70px rgba(0,0,0,.45)", border: "1px solid rgba(245,246,250,.12)" }}>
                 <Image
                   src="/images/pilgrimage-2027-flyer-portrait.jpg"
-                  alt="Flyer for the CACNA Latunde Region Holy Land Pilgrimage 2027: May 24 to June 1, 2027, departing New York (JFK), $3,859 per person with a $500 deposit due now. Led by Pastor Dr. H.O. Ilufoye and L/Evang. Bola Mustapha, directed by Pastor S.O. Oladele and Pastor Dr. T.A.O. Agbeja, with their portraits and photos of Jerusalem, the Sea of Galilee, the Garden Tomb and the Dead Sea."
+                  alt="Flyer for the CACNA Latunde Region Holy Land Pilgrimage 2027: May 24 to June 1, 2027, departing New York (JFK), $3,859 per person with a $500 deposit due now. Led by Pastor Dr. H.O. Ilufoye and L/Evang. Bola Mustapha, directed by Pastor S.O. Oladele and Pastor Dr. T.A.O. Agbeja, with their portraits and photos of pilgrims at the Jordan River, on the Via Dolorosa and at the Western Wall."
                   width={1080}
                   height={1350}
                   sizes="(max-width: 900px) 100vw, 540px"
@@ -175,7 +175,7 @@ export default async function PilgrimagePage({
                 />
               </div>
               <p style={{ margin: "10px 4px 0", fontSize: 12, lineHeight: 1.5, color: "rgba(245,246,250,.62)" }}>
-                Flyer photos: Mount of Olives skyline by Middle East Minorities (CC BY 4.0) and Sea of Galilee sunrise by Grant Barclay (CC BY 2.0), both via Wikimedia Commons; Garden Tomb by Gary Todd and Dead Sea shore by Mustang Joe (CC0). <a href="https://github.com/ezekielologunde/cacnorthamerica/blob/master/public/images/pilgrimage/CREDITS.md" target="_blank" rel="noopener noreferrer" style={{ color: "inherit", textDecoration: "underline" }}>Full credits</a>.
+                Flyer photos via Wikimedia Commons: Via Dolorosa procession and Western Wall at night by Middle East Minorities (CC BY 4.0); Yardenit baptism site by Berthold Werner (public domain); Qasr el Yahud by Ratoncito Perez (CC0). <a href="https://github.com/ezekielologunde/cacnorthamerica/blob/master/public/images/pilgrimage/CREDITS.md" target="_blank" rel="noopener noreferrer" style={{ color: "inherit", textDecoration: "underline" }}>Full credits</a>.
               </p>
             </div>
           </Reveal>
