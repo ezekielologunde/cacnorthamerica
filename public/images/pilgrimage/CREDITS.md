@@ -34,3 +34,5 @@ Cropped to a square, same warm grade:
 | `ministers/oladele.jpg` | Pastor S.O. Oladele | `public/images/leaders/samuel-oladele.jpg` |
 | `ministers/agbeja.jpg` | Pastor Dr. T.A.O. Agbeja | `public/images/pastor-agbeja-portrait.jpg` (240x300, the lowest resolution of the four; `leaders/timothy-agbeja-2026.jpg` is a corrupted image) |
 | `ministers/mustapha.jpg` | L/Evang. Bola Mustapha | **A crop from the old 2026 flyer** (`git show 56a5826~1:public/images/pilgrimage-2026-flyer.jpg`), about 168 px square, lightly sharpened. No church-published photo of her was found. Replace with a better square head-and-shoulders photo when available and re-render. |
+| `past/pilgrims-walking-to-church-of-all-nations.jpg` | Photo sent by the owner on 2026-11-29 (pilgrims in yellow shirts walking to the Church of All Nations) | Gallery (Jerusalem group), hub mosaic |
+| `past/group-on-the-galilee-boat-with-flag.jpg` | Photo sent by the owner on 2026-11-29 (group on a boat on the Sea of Galilee) | Gallery (Galilee group), 2027 page mosaic |

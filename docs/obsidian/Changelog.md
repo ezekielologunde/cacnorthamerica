@@ -2,13 +2,19 @@
 project: cacnorthamerica
 type: changelog
 status: active
-last_updated: 2026-11-28
+last_updated: 2026-11-29
 tags: [project/cacnorthamerica]
 ---
 
 # Changelog
 
 Related: [[Project]] · [[Decisions]] · [[Features]] · [[Payments]] · [[Security]]
+
+## 2026-11-29 -- pilgrimage: photo hero, boarding-pass ticket, site-colour restyle
+
+- `/pilgrimage` and `/pilgrimage/2027` restyled in the site's own palette (ink, cream/white, gold, red highlights): dark hero with scrolling photo columns, a big boarding-pass ticket for the dates and deposit (replaces the circular date stamp), a photo strip, a photo mosaic linking to the gallery, and larger mobile-first cards. The hub adds a "since 2019" band and past-edition photo cards.
+- New shared pieces in `components/pilgrimage/journey/`: `photos.ts` (photo registry with alt text and captions; sets for hero, strip and mosaic), `PhotoMarquee.tsx` (scrolling photos: pauses on hover and focus, has a Pause button, static scrollable row under `prefers-reduced-motion`), `Ticket`, and `colour.css` (scoped to `.pjc`). Focus rings: ink on light bands, gold on dark, two-tone on the transparent nav.
+- Removed `DateStamp.tsx`. Frontend notes: [[Frontend]].
 
 ## 2026-11-28 -- pilgrimage: edition routes (/pilgrimage/[year])
 
