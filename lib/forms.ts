@@ -1,6 +1,7 @@
 import { FORM_HEADER } from "@/lib/spam";
 import { SERVE_FORM_NAME, SERVE_INBOX } from "@/lib/serveSignup";
 import { serveTeamNames } from "@/lib/serveTeams";
+import { PILGRIMAGE_FORM_NAME, PILGRIMAGE_INBOX, passportLabel, roomLabel } from "@/lib/pilgrimageRegistration";
 
 export type LeadData = Record<string, string>;
 
@@ -80,4 +81,51 @@ export async function submitServeSignup(
   }
 
   return "sent";
+}
+
+/** Holy Land Pilgrimage registration (/events/pilgrimage-2026/register).
+ *  Returns the server-made reference for the Zelle memo, and whether the
+ *  team notice was sent or handed to the visitor's email app. `reference` is
+ *  empty only when the server quietly dropped the post as spam. */
+export async function submitPilgrimageRegistration(
+  data: {
+    fullName: string; email: string; phone: string; cityState: string; travelers: number;
+    companions: { name: string; relationship: string }[]; room: string; shareWith: string; passport: string;
+    citizenship: string; church: string; emergencyName: string; emergencyPhone: string; needs: string;
+    depositAck: boolean; consent: boolean;
+  } & Record<string, unknown>,
+  turnstileToken = "",
+): Promise<{ status: "sent" | "mailto"; reference: string }> {
+  const res = await fetch("/api/pilgrimage/register", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", [FORM_HEADER]: "1" },
+    body: JSON.stringify({ ...data, turnstileToken }),
+  });
+  const json: { success?: boolean; method?: string; reference?: string; error?: string; field?: string } = await res.json().catch(() => ({}));
+  if (!res.ok) throw Object.assign(new Error(json.error ?? ""), { field: json.field });
+  const reference = typeof json.reference === "string" ? json.reference : "";
+
+  if (json.method === "mailto") {
+    const lines = [
+      `Reference: ${reference}`,
+      `Lead traveler (as on passport): ${data.fullName}`,
+      `Email: ${data.email}`,
+      `Phone: ${data.phone}`,
+      `City / State: ${data.cityState}`,
+      `Travelers: ${data.travelers}`,
+      ...data.companions.map((c, i) => `Traveler ${i + 2}: ${c.name}${c.relationship.trim() ? ` (${c.relationship})` : ""}`),
+      `Room preference: ${roomLabel(data.room)}`,
+      data.shareWith.trim() ? `Share with: ${data.shareWith}` : "",
+      `Passport: ${passportLabel(data.passport)}`,
+      `Citizenship: ${data.citizenship}`,
+      data.church.trim() ? `Church / Zone: ${data.church}` : "",
+      `Emergency contact: ${data.emergencyName}, ${data.emergencyPhone}`,
+      data.needs.trim() ? `Dietary / mobility / medical: ${data.needs}` : "",
+    ].filter(Boolean);
+    const subject = encodeURIComponent(`${PILGRIMAGE_FORM_NAME} ${reference} — CACNA`);
+    window.location.href = `mailto:${PILGRIMAGE_INBOX}?subject=${subject}&body=${encodeURIComponent(lines.join("\n"))}`;
+    return { status: "mailto", reference };
+  }
+
+  return { status: "sent", reference };
 }

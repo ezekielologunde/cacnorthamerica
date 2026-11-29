@@ -10,6 +10,29 @@ tags: [project/cacnorthamerica]
 
 Related: [[Project]] · [[Decisions]] · [[Features]] · [[Payments]] · [[Security]]
 
+## 2026-11-29 -- pilgrimage: online registration, sample itinerary, sub-navigation
+
+- New page `/events/pilgrimage-2026/register`: three steps (fill in the form, Zelle the
+  $500 deposit with the reference code in the memo, the team confirms once the Zelle is
+  matched), `PilgrimageRegisterForm` (Turnstile, honeypot), the included / not-included
+  lists (same wording as the main page), a privacy note and the two leader contacts.
+  Passport numbers and dates of birth are not collected online; the team collects
+  passport details privately later.
+- The form posts to `/api/pilgrimage/register`, which issues a `PIL-XXXXXX` reference,
+  emails the team at cacnapilgrimage@gmail.com, and in `after()` writes a Sheet row
+  (`Holy Land Pilgrimage Registration` tab), a Supabase row and the registrant
+  confirmation. Without Resend the form falls back to mailto. No Stripe.
+- Migration `0029_pilgrimage_registrations.sql` is **not applied** anywhere. Until it is,
+  the Supabase insert fails and is logged, and the registrant confirmation email is not
+  sent (its once-a-day check reads that table); the team email and Sheet row still work.
+- New page `/events/pilgrimage-2026/itinerary`: a 9-day **sample** itinerary in Israel only,
+  with a banner saying the travel agent confirms the final plan. No per-day dates and no
+  flight times; the last two days say timing depends on the final flight schedule.
+- `PilgrimageNav` (Overview, Itinerary, Travel Tips, Register) now sits under the hero on
+  the register, itinerary and travel-tips pages. Register and itinerary added to the sitemap.
+- Still undecided and not stated anywhere: refund policy, installment schedule, single
+  supplement, hotel names, exact flight times.
+
 ## 2026-11-29
 
 - Zones: corrected the two swapped First in the Americas entries in
@@ -35,6 +58,16 @@ Related: [[Project]] · [[Decisions]] · [[Features]] · [[Payments]] · [[Secur
   `scripts/flyer/render.ps1` (headless Chrome). To swap a photo, replace the file in
   `public/images/pilgrimage/` (or change the matching `<img src>`), re-render, and
   re-export the JPG/PNG.
+
+## 2026-11-28 -- pilgrimage travel tips and FAQ page
+
+- New page `/events/pilgrimage-2026/travel-tips`: a 7-question FAQ (with FAQPage structured data)
+  and 11 travel-tip cards (passport and entry, luggage, weather and dress, meals, tipping,
+  flights, health, phones and power, safety, itinerary changes). Adapted from the old
+  cacnapilgrimage.org Travel Tips page, updated to the 2027 facts: Israel only, $10/day tips,
+  $184 travel insurance, Israel entry authorization about 60 days before departure.
+  Added to the sitemap. Not yet linked from the main pilgrimage page (pending the flyer PR).
+- Cancellation and refund terms are not published; the FAQ tells people to ask the team.
 
 ## 2026-11-28 -- pilgrimage page: Israel-only content and the travel agent's inclusions
 

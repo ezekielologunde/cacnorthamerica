@@ -755,6 +755,72 @@ export type Database = {
         }
         Relationships: []
       }
+      pilgrimage_registrations: {
+        Row: {
+          church_zone: string | null
+          citizenship: string
+          city_state: string
+          companions: Json
+          consent: boolean
+          created_at: string
+          deposit_ack: boolean
+          email: string
+          emergency_name: string
+          emergency_phone: string
+          full_name: string
+          id: string
+          needs_note: string | null
+          passport_status: string
+          phone: string
+          reference: string
+          room_preference: string
+          share_with: string | null
+          travelers: number
+        }
+        Insert: {
+          church_zone?: string | null
+          citizenship: string
+          city_state: string
+          companions?: Json
+          consent: boolean
+          created_at?: string
+          deposit_ack: boolean
+          email: string
+          emergency_name: string
+          emergency_phone: string
+          full_name: string
+          id?: string
+          needs_note?: string | null
+          passport_status: string
+          phone: string
+          reference: string
+          room_preference: string
+          share_with?: string | null
+          travelers: number
+        }
+        Update: {
+          church_zone?: string | null
+          citizenship?: string
+          city_state?: string
+          companions?: Json
+          consent?: boolean
+          created_at?: string
+          deposit_ack?: boolean
+          email?: string
+          emergency_name?: string
+          emergency_phone?: string
+          full_name?: string
+          id?: string
+          needs_note?: string | null
+          passport_status?: string
+          phone?: string
+          reference?: string
+          room_preference?: string
+          share_with?: string | null
+          travelers?: number
+        }
+        Relationships: []
+      }
       serve_signups: {
         Row: {
           convention_year: number | null
