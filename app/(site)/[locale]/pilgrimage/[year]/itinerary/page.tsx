@@ -1,20 +1,21 @@
 import { Nav } from "@/components/navigation/Nav";
 import "@/app/(site)/[locale]/mobile-events-media.css";
+import "@/components/pilgrimage/journey/journey.css";
+import "./itinerary.css";
 import { FooterExperience } from "@/components/sections/FooterExperience";
-import { PilgrimageNav } from "@/components/pilgrimage/PilgrimageNav";
-import { PilgrimageHeroBand } from "@/components/pilgrimage/PilgrimageHeroBand";
+import { JourneyLine } from "@/components/pilgrimage/journey/JourneyLine";
 import { Reveal } from "@/components/ui/Reveal";
+import { RevealText } from "@/components/ui/RevealText";
+import Image from "next/image";
 import Link from "next/link";
-import { Info } from "lucide-react";
+import { ArrowLeft, ArrowRight, Clock, Flag, Info } from "lucide-react";
 import { SITE_URL, breadcrumbJsonLd } from "@/lib/site";
-import { editionPath, editionWithFacts, formatUsd } from "@/lib/pilgrimages";
+import { editionPath, editionWithFacts, formatUsd, openEdition } from "@/lib/pilgrimages";
 import { notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
 import type { Metadata } from "next";
 
 export const revalidate = 3600;
-
-const SECTION_PAD = "clamp(56px,7vw,90px) clamp(20px,5vw,64px)";
 
 export async function generateMetadata({ params }: { params: Promise<{ year: string }> }): Promise<Metadata> {
   const e = editionWithFacts((await params).year);
@@ -27,9 +28,15 @@ export async function generateMetadata({ params }: { params: Promise<{ year: str
   };
 }
 
+type DayPhoto = { src: string; alt: string; position?: string };
+
+const PAST = "/images/pilgrimage/past";
+const FLIGHT_NOTE = "Timing depends on the final flight schedule.";
+
 // A sample only: the travel agent confirms the final day-by-day plan. No dates
-// per day on purpose, and no flight times.
-const days: { title: string; stops: string[]; note?: string }[] = [
+// per day on purpose, and no flight times. Photos are from past CACNA
+// pilgrimages, placed only on days whose sites they show.
+const days: { title: string; stops: string[]; note?: string; photos?: DayPhoto[] }[] = [
   {
     title: "Depart the USA",
     stops: ["Overnight flight from New York (JFK) to Israel"],
@@ -46,6 +53,9 @@ const days: { title: string; stops: string[]; note?: string }[] = [
       "Mount Carmel, with a panorama of the Baha'i Gardens",
       "On to Tiberias",
     ],
+    photos: [
+      { src: `${PAST}/beach-by-ancient-aqueduct.jpg`, alt: "CACNA pilgrims in white caps on the beach beside the stone arches of an ancient aqueduct", position: "50% 60%" },
+    ],
   },
   {
     title: "The Sea of Galilee",
@@ -57,6 +67,11 @@ const days: { title: string; stops: string[]; note?: string }[] = [
       "Capernaum",
       "Yardenit baptism site on the Jordan River",
     ],
+    photos: [
+      { src: `${PAST}/ancient-galilee-boat-sign.jpg`, alt: "The sign for the Ancient Galilee Boat, with pilgrims on the shore of the Sea of Galilee behind it", position: "50% 40%" },
+      { src: `${PAST}/capernaum-entrance.jpg`, alt: "The entrance sign at Capernaum: 'Capharnaum, the town of Jesus'", position: "50% 30%" },
+      { src: `${PAST}/yardenit-baptismal-site-entrance.jpg`, alt: "Pilgrims in white walking into Yardenit, the baptismal site on the Jordan River", position: "50% 35%" },
+    ],
   },
   {
     title: "Nazareth, Cana & Jericho",
@@ -65,6 +80,9 @@ const days: { title: string; stops: string[]; note?: string }[] = [
       "Cana",
       "Through the Jordan Valley to Jericho and the Mount of Temptation",
       "Ascend to Jerusalem",
+    ],
+    photos: [
+      { src: `${PAST}/mount-of-temptation-group.jpg`, alt: "CACNA pilgrims in orange shirts under the Mount of Temptation sign, with the mountain behind them", position: "50% 28%" },
     ],
   },
   {
@@ -79,6 +97,9 @@ const days: { title: string; stops: string[]; note?: string }[] = [
       "Via Dolorosa and the Stations of the Cross",
       "Communion service at the Garden Tomb",
     ],
+    photos: [
+      { src: `${PAST}/jerusalem-old-city-panorama.jpg`, alt: "The Old City of Jerusalem seen from the Mount of Olives", position: "50% 68%" },
+    ],
   },
   {
     title: "Bethlehem & Jerusalem",
@@ -92,12 +113,15 @@ const days: { title: string; stops: string[]; note?: string }[] = [
   {
     title: "Qumran, Masada & the Dead Sea",
     stops: ["Qumran viewpoint", "Masada by cable car", "Float in the Dead Sea"],
-    note: "Timing depends on the final flight schedule.",
+    note: FLIGHT_NOTE,
+    photos: [
+      { src: `${PAST}/group-on-the-shore.jpg`, alt: "CACNA pilgrims in orange shirts on the shore of the Dead Sea", position: "50% 50%" },
+    ],
   },
   {
     title: "Fly home",
     stops: ["Transfers to the airport and the flight home"],
-    note: "Timing depends on the final flight schedule.",
+    note: FLIGHT_NOTE,
   },
 ];
 
@@ -111,9 +135,21 @@ export default async function PilgrimageItineraryPage({
   if (!e) notFound();
   const PAGE_PATH = editionPath(e.year, "itinerary");
   setRequestLocale(locale);
+  const isOpen = Boolean(openEdition(e.year));
+  const reg = editionPath(e.year, "register");
+
+  const more = [
+    { label: `The ${e.year} journey`, href: editionPath(e.year) },
+    { label: "Travel tips & FAQ", href: editionPath(e.year, "travel-tips") },
+    ...(isOpen ? [{ label: "Register", href: reg }] : []),
+    { label: "Photo gallery", href: "/pilgrimage/gallery" },
+    { label: "Pilgrim stories", href: "/pilgrimage/stories" },
+    { label: "Videos", href: "/pilgrimage/videos" },
+    { label: "Past pilgrimages", href: "/pilgrimage/past" },
+  ];
 
   return (
-    <main id="main-content">
+    <main id="main-content" className="gi-page">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -130,79 +166,137 @@ export default async function PilgrimageItineraryPage({
       />
       <Nav heroDark />
 
-      <PilgrimageHeroBand
-        title="Sample itinerary"
-        image="/images/pilgrimage/past/jerusalem-old-city-panorama.jpg"
-        imageAlt="The Old City of Jerusalem seen from the Mount of Olives"
-        imagePosition="50% 65%"
-        intro={<>Nine days in Israel, from the coast and the Sea of Galilee to Jerusalem, Bethlehem and the Dead Sea.</>}
-      />
-
-      <PilgrimageNav current="itinerary" />
-
-      {/* Days */}
-      <section aria-labelledby="days-heading" className="mm-sec" style={{ background: "var(--cream)", padding: SECTION_PAD }}>
-        <div style={{ maxWidth: 860, margin: "0 auto" }}>
-          <div role="note" style={{ display: "flex", gap: 12, alignItems: "flex-start", padding: "16px 20px", marginBottom: 32, background: "rgba(253,200,65,.16)", border: "1px solid rgba(253,200,65,.6)", borderRadius: 14 }}>
-            <Info size={20} color="var(--ink)" strokeWidth={2.2} aria-hidden style={{ flexShrink: 0, marginTop: 2 }} />
-            <p style={{ margin: 0, fontSize: 15, fontWeight: 600, color: "var(--ink)", lineHeight: 1.6 }}>
-              Sample itinerary — the final day-by-day plan will be confirmed by our travel agent.
-            </p>
+      {/* Hero: Jerusalem from the Mount of Olives, under the site's ink overlay */}
+      <section className="pj-hero gi-hero" aria-labelledby="gi-title">
+        <Image
+          src={`${PAST}/jerusalem-old-city-panorama.jpg`}
+          alt="The Old City of Jerusalem seen from the Mount of Olives"
+          fill
+          preload
+          sizes="100vw"
+          quality={80}
+          className="pj-hero__img"
+          style={{ objectPosition: "50% 65%" }}
+        />
+        <div className="pj-hero__shade" aria-hidden />
+        <div className="pj-hero__fade" aria-hidden />
+        <div className="pj-hero__glow pj-hero__glow--gold" aria-hidden />
+        <div className="pj-hero__grid">
+          <div>
+            <Link href={editionPath(e.year)} className="pj-hero__back">
+              <ArrowLeft size={14} strokeWidth={2.5} aria-hidden /> The {e.year} pilgrimage
+            </Link>
+            <h1 id="gi-title">
+              <RevealText immediate>Sample</RevealText>
+              <br />
+              <RevealText immediate delay={0.12} style={{ color: "var(--red)" }}>itinerary</RevealText>
+            </h1>
+            <Reveal delay={160}>
+              <p className="pj-hero__lead">
+                Nine days in Israel, from the coast and the Sea of Galilee to Jerusalem, Bethlehem and the Dead Sea. {e.dates.label}.
+              </p>
+            </Reveal>
+            <Reveal delay={240}>
+              <div className="pj-hero__actions">
+                {isOpen && <Link href={reg} className="pj-btn pj-btn--gold btn-sheen press">Register ({formatUsd(e.deposit)} deposit)</Link>}
+                <Link href={editionPath(e.year, "travel-tips")} className="pj-btn pj-btn--ghost press">Travel tips &amp; FAQ</Link>
+              </div>
+            </Reveal>
           </div>
-          <Reveal>
-            <h2 id="days-heading" style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: "clamp(28px,4vw,48px)", letterSpacing: "-.8px", color: "var(--ink)", margin: "0 0 28px", lineHeight: 1 }}>
-              Day by day
-            </h2>
-          </Reveal>
-          <ol style={{ margin: 0, padding: 0, listStyle: "none", display: "flex", flexDirection: "column", gap: 14 }}>
-            {days.map((d, i) => (
-              <li key={d.title}>
-                <Reveal delay={Math.min(i, 4) * 40}>
-                  <article style={{ background: "var(--paper)", border: "1px solid var(--line)", borderRadius: 18, padding: "20px 24px" }}>
-                    <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: "2px", textTransform: "uppercase", color: "var(--red)", marginBottom: 6 }}>
-                      Day {i + 1}
-                    </div>
-                    <h3 style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: 22, letterSpacing: "-.3px", color: "var(--ink)", margin: "0 0 12px" }}>{d.title}</h3>
-                    <ul style={{ margin: 0, padding: 0, listStyle: "none", display: "flex", flexDirection: "column", gap: 8 }}>
-                      {d.stops.map((s) => (
-                        <li key={s} style={{ display: "flex", gap: 10, alignItems: "flex-start", fontSize: 15, color: "var(--ink-soft)", lineHeight: 1.6 }}>
-                          <span aria-hidden style={{ flexShrink: 0, marginTop: 8, width: 6, height: 6, borderRadius: "50%", background: "var(--gold)" }} />
-                          {s}
-                        </li>
-                      ))}
-                    </ul>
-                    {d.note && (
-                      <p style={{ margin: "12px 0 0", fontSize: 13.5, fontStyle: "italic", color: "var(--ink-soft)", lineHeight: 1.55 }}>{d.note}</p>
-                    )}
-                  </article>
-                </Reveal>
-              </li>
-            ))}
-          </ol>
         </div>
       </section>
 
-      {/* CTA */}
-      <section className="mm-sec" style={{ background: "var(--ink)", padding: SECTION_PAD }}>
-        <div style={{ maxWidth: 720, margin: "0 auto", textAlign: "center" }}>
+      {/* Day by day on the gold journey line */}
+      <section className="pj-sec pj-sand" aria-labelledby="gi-days-title">
+        <div className="pj-wrap">
+          <div className="gi-head">
+            <Reveal>
+              <h2 id="gi-days-title" className="pj-h2">Day by day.</h2>
+              <p className="pj-note" role="note">
+                <Info size={17} strokeWidth={2.2} aria-hidden />
+                <span><strong>Sample itinerary:</strong> our travel agent confirms the final day-by-day plan, so the order and the sites may still change.</span>
+              </p>
+            </Reveal>
+          </div>
+
+          <JourneyLine>
+            <ol className="pj-stops gi-days">
+              {days.map((d, i) => (
+                <li key={d.title} className="pj-stop">
+                  <span className="pj-pin gi-pin" data-pj-pin aria-hidden>{i + 1}</span>
+                  <Reveal className="pj-stop__card" from={i % 2 ? "left" : "right"}>
+                    <article className="pj-card" aria-labelledby={`gi-day-${i + 1}`}>
+                      {d.photos && (
+                        <div className="gi-photos" data-count={d.photos.length}>
+                          {d.photos.map((p) => (
+                            <div key={p.src} className="gi-photo">
+                              <Image
+                                src={p.src}
+                                alt={p.alt}
+                                fill
+                                sizes={d.photos!.length > 1 ? "(min-width: 761px) 180px, 30vw" : "(min-width: 761px) 520px, 90vw"}
+                                style={p.position ? { objectPosition: p.position } : undefined}
+                              />
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                      <div className="pj-card__body">
+                        <h3 id={`gi-day-${i + 1}`} className="pj-h3">Day {i + 1}: {d.title}</h3>
+                        <ul className="gi-stops">
+                          {d.stops.map((s) => <li key={s}>{s}</li>)}
+                        </ul>
+                        {d.note && (
+                          <p className="gi-note"><Clock size={15} strokeWidth={2.4} aria-hidden />{d.note}</p>
+                        )}
+                        {d.photos && <p className="gi-credit">{d.photos.length > 1 ? "Photos" : "Photo"} from a past CACNA pilgrimage.</p>}
+                      </div>
+                    </article>
+                  </Reveal>
+                </li>
+              ))}
+            </ol>
+          </JourneyLine>
+
           <Reveal>
-            <h2 style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: "clamp(30px,4.5vw,56px)", letterSpacing: "-1px", color: "#fff", margin: "0 0 16px", lineHeight: 1 }}>
-              Ready to walk where Jesus walked?
-            </h2>
-            <p style={{ fontSize: "clamp(15px,1.8vw,18px)", color: "rgba(245,246,250,.65)", lineHeight: 1.7, margin: "0 0 32px" }}>
-              Register online, then hold your place with the {formatUsd(e.deposit)} deposit by Zelle.
-            </p>
-            <div className="mm-actions" style={{ display: "flex", flexWrap: "wrap", gap: 14, justifyContent: "center" }}>
-              <Link href={editionPath(e.year, "register")} className="btn-sheen press" style={{ display: "inline-flex", alignItems: "center", gap: 9, background: "var(--gold)", color: "var(--ink)", fontWeight: 800, fontSize: 16, padding: "16px 30px", borderRadius: 999, textDecoration: "none" }}>
-                Register now →
-              </Link>
-              <Link href={editionPath(e.year, "travel-tips")} className="press" style={{ display: "inline-flex", alignItems: "center", gap: 9, background: "rgba(245,246,250,.08)", color: "var(--cream)", fontWeight: 700, fontSize: 15, padding: "16px 28px", borderRadius: 999, textDecoration: "none", border: "1px solid rgba(245,246,250,.18)" }}>
-                Travel tips &amp; FAQ
-              </Link>
+            <div className="pj-end">
+              <span className="pj-end__pin" aria-hidden><Flag size={24} strokeWidth={2.4} /></span>
+              {isOpen ? (
+                <>
+                  <h2 className="pj-h3">Coming with us?</h2>
+                  <p>
+                    Register online, then hold your place with the <strong className="pj-nums">{formatUsd(e.deposit)}</strong> deposit by Zelle. Before you pack, read the{" "}
+                    <Link href={editionPath(e.year, "travel-tips")} className="gi-inline">travel tips &amp; FAQ</Link>.
+                  </p>
+                  <Link href={reg} className="pj-btn pj-btn--gold btn-sheen press">Register for {e.year}</Link>
+                </>
+              ) : (
+                <>
+                  <h2 className="pj-h3">Registration has closed</h2>
+                  <p>
+                    Registration for the {e.year} pilgrimage has closed. The{" "}
+                    <Link href={editionPath(e.year, "travel-tips")} className="gi-inline">travel tips &amp; FAQ</Link> are still here for the group.
+                  </p>
+                </>
+              )}
             </div>
           </Reveal>
         </div>
       </section>
+
+      {/* More on the pilgrimage */}
+      <nav className="pj-sec pj-paper gi-more" aria-labelledby="gi-more-title">
+        <div className="pj-wrap">
+          <h2 id="gi-more-title" className="pj-h3">More on the pilgrimage</h2>
+          <ul>
+            {more.map((m) => (
+              <li key={m.href}>
+                <Link href={m.href}>{m.label}<ArrowRight size={16} strokeWidth={2.4} aria-hidden /></Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </nav>
 
       <FooterExperience />
     </main>

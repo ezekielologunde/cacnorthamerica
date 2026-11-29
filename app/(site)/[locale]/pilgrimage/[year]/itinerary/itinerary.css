@@ -1,0 +1,60 @@
+/* Sample itinerary: the days on the gold journey line (journey.css), in the
+   site's visual language. WCAG 2.2 AA: 2px button borders, underlined body
+   links, 3:1 UI borders, focus kept clear of the sticky nav. */
+
+/* Buttons: visible edges and a stronger hover / pressed state */
+.gi-page .pj-btn { border: 2px solid transparent; transition: background-color .2s, border-color .2s, box-shadow .2s; }
+.gi-page .pj-btn--gold { border-color: var(--ink); }
+.gi-page .pj-btn--gold:hover { background: #F2B705; box-shadow: 0 0 0 4px rgba(253, 200, 65, .35), 0 16px 40px rgba(253, 200, 65, .35); }
+.gi-page .pj-btn--gold:active { background: #E0A800; }
+.gi-page .pj-dark .pj-btn--gold, .gi-page .pj-hero .pj-btn--gold { border-color: var(--gold); }
+.gi-page .pj-btn--ghost { border-color: rgba(245, 246, 250, .78); }
+.gi-page .pj-btn--ghost:hover { background: rgba(245, 246, 250, .2); border-color: #fff; }
+.gi-page .pj-btn--ghost:active { background: rgba(245, 246, 250, .28); }
+.gi-page a, .gi-page summary { scroll-margin-block: 96px 96px; }
+
+/* Hero: a sub page, so shorter than the edition page */
+.gi-hero { min-height: min(640px, 84svh); }
+
+.gi-head { max-width: 720px; margin-bottom: clamp(40px, 6vw, 72px); }
+.gi-head .pj-note { margin-top: 6px; font-size: 15px; }
+
+/* Day number inside the gold pin */
+.gi-pin { font-family: var(--font-display); font-weight: 800; font-size: 19px; line-height: 1; font-variant-numeric: tabular-nums; }
+.gi-page .pj-pin.is-ahead { color: #7A5A00; border-color: #B88A14; }
+
+/* Photos at the top of a day card: one wide, or a row of up to three */
+.gi-photos { display: grid; gap: 3px; background: var(--cream-2); }
+.gi-photos[data-count="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.gi-photos[data-count="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.gi-photo { position: relative; aspect-ratio: 16 / 9; }
+.gi-photos[data-count="2"] .gi-photo, .gi-photos[data-count="3"] .gi-photo { aspect-ratio: 3 / 4; }
+.gi-photo img { object-fit: cover; }
+
+.gi-stops { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.gi-stops li { position: relative; padding-left: 20px; font-size: 15.5px; line-height: 1.6; color: var(--ink); }
+.gi-stops li::before { content: ""; position: absolute; left: 2px; top: .62em; width: 8px; height: 8px; border-radius: 50%; background: #B88A14; }
+.gi-note { display: flex; align-items: center; gap: 8px; margin: 14px 0 0 !important; padding: 8px 12px; border-radius: 10px; background: var(--cream); font-size: 14px !important; font-weight: 700; color: var(--ink) !important; }
+.gi-note svg { flex-shrink: 0; color: var(--red); }
+.gi-credit { margin-top: 12px !important; font-size: 13px !important; color: var(--ink-soft) !important; }
+
+.gi-inline { color: var(--red-deep); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.gi-inline:hover { color: var(--red); }
+
+/* More on the pilgrimage */
+.gi-more { border-top: 1px solid var(--line); }
+.gi-more ul { list-style: none; margin: 18px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: 0 28px; }
+.gi-more li { border-bottom: 1px solid var(--line); }
+.gi-more a { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; color: var(--ink); font-weight: 700; font-size: 16px; text-decoration: none; }
+.gi-more a svg { color: var(--red); flex-shrink: 0; transition: transform .2s; }
+.gi-more a:hover { color: var(--red-deep); text-decoration: underline; text-underline-offset: 3px; }
+.gi-more a:hover svg { transform: translateX(3px); }
+
+@media (max-width: 760px) {
+  .gi-hero { min-height: 0; }
+  .gi-pin { font-size: 17px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gi-more a svg { transition: none; }
+  .gi-more a:hover svg { transform: none; }
+}
