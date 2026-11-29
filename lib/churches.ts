@@ -29,6 +29,12 @@ export interface MemberChurch {
   approxLocation?: boolean;
   /** Where this address was verified — kept for future re-verification. */
   source: string;
+  /**
+   * The church's own official website, https only. Add one only after opening
+   * it and confirming it is this church (name, city, CAC affiliation) — never
+   * a guess, and not a social-media page.
+   */
+  website?: string;
 }
 
 export const MEMBER_CHURCHES: MemberChurch[] = [
@@ -39,6 +45,7 @@ export const MEMBER_CHURCHES: MemberChurch[] = [
     lat: 29.6405123,
     lng: -95.505556,
     source: "cacwosemhoustontx.org",
+    website: "https://www.cacwosemhoustontx.org/",
   },
   {
     name: "C.A.C Camp of God Family",
@@ -48,6 +55,7 @@ export const MEMBER_CHURCHES: MemberChurch[] = [
     lng: -95.6862857,
     approxLocation: true,
     source: "campofgod.org (also known as CAC Revival Center) — exact street address didn't resolve, ZIP 77084 centroid used instead",
+    website: "https://campofgod.org/",
   },
   {
     name: "Christ Apostolic Church Tampa Bay",
@@ -57,6 +65,7 @@ export const MEMBER_CHURCHES: MemberChurch[] = [
     lng: -82.5589481,
     approxLocation: true,
     source: "cactampa.com",
+    website: "https://cactampa.com/",
   },
   {
     name: "CAC Orlando — Chapel of Praise",
@@ -66,6 +75,7 @@ export const MEMBER_CHURCHES: MemberChurch[] = [
     lng: -81.4180341,
     approxLocation: true,
     source: "cacorlando.com",
+    website: "https://cacorlando.com/",
   },
   {
     name: "CAC Sanctuary of Power & Praise",
@@ -74,6 +84,7 @@ export const MEMBER_CHURCHES: MemberChurch[] = [
     lat: 32.8126951,
     lng: -96.939617,
     source: "cacsopp.org",
+    website: "https://cacsopp.org/",
   },
   {
     name: "CAC First in the Americas — Brooklyn (DCC Headquarters)",
@@ -82,6 +93,7 @@ export const MEMBER_CHURCHES: MemberChurch[] = [
     lat: 40.6385091,
     lng: -73.9725676,
     source: "cacfirstintheamericas.org",
+    website: "https://cacfirstintheamericas.org/",
   },
   {
     name: "CAC First in the Americas — Mountain of Joy",
@@ -106,6 +118,7 @@ export const MEMBER_CHURCHES: MemberChurch[] = [
     lat: 43.76119,
     lng: -79.54832,
     source: "Facebook (CacbethelTO) + CanadaHelps charity registry",
+    website: "https://cacbethel.com/",
   },
   {
     name: "CAC Vineyard of Comfort — Atlanta",
@@ -115,6 +128,7 @@ export const MEMBER_CHURCHES: MemberChurch[] = [
     lng: -84.1306466,
     approxLocation: true,
     source: "cacvocatl.com (Senior Pastor Z.O. Oloba listed)",
+    website: "https://cacvocatl.com/",
   },
   {
     name: "Christ Apostolic Church of New York",
@@ -155,6 +169,7 @@ export const MEMBER_CHURCHES: MemberChurch[] = [
     lat: 39.1047387,
     lng: -76.9200852,
     source: "cacovercomerschapelchurch.org (Lead Pastor Amos Adetobi) + Waze/LoopNet address corroboration",
+    website: "https://cacovercomerschapelchurch.org/",
   },
   {
     name: "CAC Bethel Fellowship — Glenn Dale",
@@ -163,6 +178,7 @@ export const MEMBER_CHURCHES: MemberChurch[] = [
     lat: 38.9935298,
     lng: -76.8196684,
     source: "cacbethelmd.org (Pastor John Oluwatimilehin listed as Chairman in Glenn Dale, MD)",
+    website: "https://www.cacbethelmd.org/",
   },
   {
     name: "CAC Bethel Fellowship — Upper Marlboro",
@@ -171,6 +187,7 @@ export const MEMBER_CHURCHES: MemberChurch[] = [
     lat: 38.8335676,
     lng: -76.8624076,
     source: "cacbethelmd.org",
+    website: "https://www.cacbethelmd.org/",
   },
   {
     name: "CAC Bethel Fellowship — Halethorpe/Baltimore",
@@ -179,6 +196,7 @@ export const MEMBER_CHURCHES: MemberChurch[] = [
     lat: 39.2576372,
     lng: -76.6776535,
     source: "cacbethelmd.org",
+    website: "https://www.cacbethelmd.org/",
   },
   {
     name: "CAC House of Praise",
@@ -195,6 +213,7 @@ export const MEMBER_CHURCHES: MemberChurch[] = [
     lat: 39.3779701,
     lng: -76.850497,
     source: "cacsalvationcenter.org (Pastor Dr. Hezekiah O. Ilufoye listed as Baltimore DCC Superintendent)",
+    website: "https://www.cacsalvationcenter.org/",
   },
   {
     name: "CAC Palace of Peace",
@@ -203,6 +222,7 @@ export const MEMBER_CHURCHES: MemberChurch[] = [
     lat: 39.2958918,
     lng: -76.7532192,
     source: "cacpalaceofpeace.org — cacsalvationcenter.org names it as a sister assembly within the Baltimore DCC family",
+    website: "https://cacpalaceofpeace.org/",
   },
   {
     name: "Salvation City",
@@ -211,6 +231,7 @@ export const MEMBER_CHURCHES: MemberChurch[] = [
     lat: 39.3104563,
     lng: -76.5298035,
     source: "city.cacsalvationcenter.org — cacsalvationcenter.org's own sister-assembly subdomain",
+    website: "https://city.cacsalvationcenter.org/",
   },
   {
     name: "Christ Apostolic Church of Miami Inc",
@@ -227,6 +248,7 @@ export const MEMBER_CHURCHES: MemberChurch[] = [
     lat: 42.2836777,
     lng: -71.098005,
     source: "cacmtzion1church.org — the church's own site names it \"CAC Mt. Zion 1,\" serving the Boston community since 1982 (corrects an earlier BibleTimes.app directory guess that used the zone's administrative name instead)",
+    website: "https://www.cacmtzion1church.org/",
   },
   {
     name: "Christ Apostolic Church Overcomers Center",
@@ -235,6 +257,7 @@ export const MEMBER_CHURCHES: MemberChurch[] = [
     lat: 42.0845938,
     lng: -71.0212661,
     source: "theovercomerscenter.com (Pastor Isaiah Anifowose)",
+    website: "https://www.theovercomerscenter.com/",
   },
   {
     name: "CAC Vineyard of Comfort — Toronto",
@@ -293,6 +316,7 @@ export const MEMBER_CHURCHES: MemberChurch[] = [
     lng: -113.4818812,
     approxLocation: true,
     source: "CanadaHelps CRA-registered charity listing for this exact name and address; CAC affiliation inferred from the name only (page does not mention CAC Nigeria) — confirm with the church. Coordinates are the street, not the unit",
+    website: "https://cacvocedmonton.ca/",
   },
   {
     name: "Christ Apostolic Church (Vineyard of Comfort) Calgary",
@@ -301,6 +325,7 @@ export const MEMBER_CHURCHES: MemberChurch[] = [
     lat: 50.9149205,
     lng: -113.9152495,
     source: "CanadaHelps CRA-registered charity listing for this exact name and address; CAC affiliation inferred from the name only (page does not mention CAC Nigeria) — confirm with the church",
+    website: "https://www.cacvoccalgary.com/",
   },
   {
     name: "Christ Apostolic Church - C.A.C. Anim Temple",
@@ -317,6 +342,7 @@ export const MEMBER_CHURCHES: MemberChurch[] = [
     lat: 45.4377939,
     lng: -75.6574491,
     source: "CanadaHelps CRA-registered charity listing for this exact name and address; CAC affiliation inferred from the name only (page does not mention CAC Nigeria) — confirm with the church",
+    website: "https://www.cacwaytolife.org/",
   },
   {
     name: "CAC Bethel Brampton",
@@ -326,6 +352,7 @@ export const MEMBER_CHURCHES: MemberChurch[] = [
     lng: -79.7774191,
     approxLocation: true,
     source: "Local assembly page (cacbethel.com/locations) — Bethel Toronto's own site lists this branch; zone not stated, confirm with the church. Coordinates are the street, not the exact building",
+    website: "https://cacbethel.com/locations/brampton/",
   },
   {
     name: "CAC Bethel Windsor",
@@ -335,6 +362,7 @@ export const MEMBER_CHURCHES: MemberChurch[] = [
     lng: -83.0400631,
     approxLocation: true,
     source: "Local assembly page (cacbethel.com/locations) — Bethel Toronto's own site lists this branch; zone not stated, confirm with the church. Coordinates are the street, not the exact building",
+    website: "https://cacbethel.com/locations/windsor/",
   },
   {
     name: "CAC Mount Bethel Toronto",
@@ -343,6 +371,7 @@ export const MEMBER_CHURCHES: MemberChurch[] = [
     lat: 43.7550588,
     lng: -79.558135,
     source: "cacmountbethel.com/contact church contact directory; zone not stated, confirm with the church",
+    website: "https://cacmountbethel.com/toronto/",
   },
   {
     name: "CAC Mount Bethel Montreal West",
@@ -351,6 +380,7 @@ export const MEMBER_CHURCHES: MemberChurch[] = [
     lat: 45.4486573,
     lng: -73.641614,
     source: "cacmountbethel.com/contact church contact directory; zone not stated, confirm with the church",
+    website: "https://cacmountbethel.com/montreal/",
   },
 ];
 

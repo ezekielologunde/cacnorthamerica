@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import Image from "next/image";
 import { MapPin, Landmark, Phone, Mail, Church } from "lucide-react";
 import { Reveal } from "@/components/ui/Reveal";
+import { ChurchWebsiteLink } from "@/components/zones/ChurchWebsiteLink";
 import type { Leader } from "@/lib/leaders";
 import { MEMBER_CHURCHES } from "@/lib/churches";
 import { initials } from "@/lib/initials";
@@ -141,6 +142,9 @@ export function ZoneDirectory({ leaders }: { leaders: Leader[] }) {
                                 <div>
                                   <div style={{ fontSize: 15, fontWeight: 700, color: "var(--ink)", lineHeight: 1.35 }}>{c.name}</div>
                                   <div style={{ fontSize: 13.5, color: "var(--ink-soft)", lineHeight: 1.4 }}>{c.address}</div>
+                                  <div style={{ marginTop: 4 }}>
+                                    <ChurchWebsiteLink name={c.name} website={c.website} color="var(--red)" fontSize={14} />
+                                  </div>
                                 </div>
                               </div>
                             ))}

@@ -10,6 +10,14 @@ tags: [project/cacnorthamerica]
 
 Related: [[Project]] · [[Decisions]] · [[Features]] · [[Payments]] · [[Security]]
 
+## 2026-11-28
+
+- Zones page: optional `website` on `MemberChurch` (lib/churches.ts) and a
+  "Visit website" link (new tab, `rel="noopener noreferrer"`) on zone cards
+  and "Find a Church Near You" results. 24 churches linked, each URL opened
+  and matched to the church; unverified ones left blank. `lib/churches.test.mjs`
+  guards https-only and no social-media hosts.
+
 ## 2026-09-10 to 2026-11-05 -- summary from `git log origin/master --first-parent`
 
 PR titles are the source; details in the linked notes.

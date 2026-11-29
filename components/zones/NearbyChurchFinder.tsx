@@ -1,4 +1,5 @@
 "use client";
+import { ChurchWebsiteLink } from "@/components/zones/ChurchWebsiteLink";
 import { useEffect, useMemo, useState } from "react";
 import { LocateFixed, MapPin, Navigation, Phone, Mail, Loader2 } from "lucide-react";
 import { MEMBER_CHURCHES, distanceMiles } from "@/lib/churches";
@@ -189,6 +190,7 @@ export function NearbyChurchFinder({ leaders }: { leaders: Leader[] }) {
                     <a className="ap-contact-link" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(church.address)}`} target="_blank" rel="noopener noreferrer" style={{ display: "inline-flex", alignItems: "center", gap: 7, fontSize: 15, fontWeight: 700, color: "var(--gold)", textDecoration: "none" }}>
                       <Navigation size={14} aria-hidden /> Get directions
                     </a>
+                    <ChurchWebsiteLink name={church.name} website={church.website} color="#fff" fontSize={15} />
                     {leader && (leader.phone || leader.email) && (
                       <div style={{ display: "flex", flexDirection: "column", gap: 6, marginTop: 4, paddingTop: 10, borderTop: "1px solid rgba(245,246,250,.1)" }}>
                         <span style={{ fontSize: 13, color: "rgba(245,246,250,.55)" }}>{leader.full_name} — {leader.title}</span>

@@ -24,7 +24,10 @@ Related: [[Project]] · [[Architecture]] · [[Changelog]]
   Superintendents) with real photos, clickable/viewable site-wide
 - Zone Directory / "Find a Church Near You" — geolocation-based nearest-
   church search over the `churches` table, with an honest coverage-gap
-  message when the closest church is far away
+  message when the closest church is far away. Churches in
+  `lib/churches.ts` with a verified official site (optional `website`,
+  https only) show a "Visit website" link on both the directory cards and
+  the finder results (2026-11-28; 24 of 39 have one)
 - Events + Calendar
 - Blog — categorized, each category has its own hero band; masthead redesign
 - Gallery — Cloudinary-backed photo gallery, including real convention
