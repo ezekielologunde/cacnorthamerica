@@ -7,7 +7,7 @@ import { Reveal } from "@/components/ui/Reveal";
 import { RevealText } from "@/components/ui/RevealText";
 import Image from "next/image";
 import Link from "next/link";
-import { MapPin, Flame, Waves, Landmark, Eye, ArrowLeft, Phone, CreditCard } from "lucide-react";
+import { MapPin, Waves, Landmark, Eye, ArrowLeft, Phone, CreditCard } from "lucide-react";
 import { specialEvents, isEventPast } from "@/lib/events";
 import { SITE, SITE_URL, breadcrumbJsonLd } from "@/lib/site";
 import { setRequestLocale } from "next-intl/server";
@@ -27,11 +27,6 @@ export async function generateMetadata(): Promise<Metadata> {
 const ev = specialEvents.find((e) => e.id === "holy-land-pilgrimage-2026")!;
 
 const highlights = [
-  {
-    icon: Flame,
-    label: "Burning Bush, Ten Commandments & Mount Horeb",
-    desc: "Walk in Moses's footsteps in Egypt — visit the site of the Burning Bush, view the Ten Commandments, and ascend holy Mount Horeb.",
-  },
   {
     icon: MapPin,
     label: "Bethlehem, Nazareth & Jerusalem",
@@ -55,16 +50,21 @@ const highlights = [
 ];
 
 const included = [
-  "Round-trip flights from JFK (airport taxes & fuel surcharge included)",
-  "Meeting & assistance on arrival in Israel",
-  "8-night accommodation — 7 nights in Israel, 1 night in St. Catherine, Egypt",
-  "Daily breakfast & dinner at hotels; 1 lunch en route in Egypt (drinks excluded)",
-  "Private licensed English-speaking government tour guide",
-  "Luxury air-conditioned private group coach per itinerary",
-  "Entrance fees per itinerary",
-  "PCR tests (2) covered",
-  "Portage at airport & hotels (1 suitcase per person)",
-  "Personal Pilgrimage Certificate",
+  "Round-trip flights from New York (JFK), airline taxes included as known today",
+  "Transfers between the airport and hotels in Israel",
+  "4-star hotels",
+  "Daily breakfast & dinner",
+  "Daily tours with a licensed English-speaking guide and a deluxe bus, operated exclusively for the group",
+  "Entrance fees to the sites visited, as per the program",
+  "Luggage handling at the airport and hotels in Israel",
+];
+
+const notIncluded = [
+  "Personal expenses, beverages and lunches",
+  "Preassigned seating on the airline",
+  "Recommended tips: $10 per person per day for restaurant and hotel staff",
+  "Travel insurance: $184 (travelers living in NY or WA are priced by age and trip cost; those living outside the USA, including PR, Hawaii and the Virgin Islands, must buy their own)",
+  "Israel entry authorization: about $7–$20, to be completed at least 60 days before departure",
 ];
 
 export default async function PilgrimagePage({
@@ -89,7 +89,7 @@ export default async function PilgrimagePage({
     eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
     image: `${SITE_URL}/images/pilgrimage-2026-flyer.jpg`,
     url: `${SITE_URL}/events/pilgrimage-2026`,
-    location: { "@type": "Place", name: "Israel & Egypt (departing JFK)", address: { "@type": "PostalAddress", addressCountry: "IL" } },
+    location: { "@type": "Place", name: "Israel (departing JFK)", address: { "@type": "PostalAddress", addressCountry: "IL" } },
     organizer: { "@type": "Church", name: SITE.name, url: SITE_URL },
     performer: { "@type": "Church", name: SITE.name, url: SITE_URL },
   };
@@ -165,7 +165,7 @@ export default async function PilgrimagePage({
             <div style={{ position: "relative", borderRadius: 24, overflow: "hidden", boxShadow: "0 30px 70px rgba(0,0,0,.45)", border: "1px solid rgba(245,246,250,.12)" }}>
               <Image
                 src="/images/pilgrimage-2026-flyer.jpg"
-                alt="Christ Apostolic Church North America Latunde Region Pilgrimage — original 2026 flyer for the Special Pilgrimage to Israel and Egypt. Dates and price on this flyer have changed: the pilgrimage now runs May 24 to June 1, 2027 at $3,859"
+                alt="Christ Apostolic Church North America Latunde Region Pilgrimage — original 2026 flyer for a Special Pilgrimage to Israel and Egypt. Dates, route and price on this flyer have changed: the pilgrimage now runs May 24 to June 1, 2027 at $3,859"
                 width={1600}
                 height={1035}
                 style={{ width: "100%", height: "auto", display: "block" }}
@@ -184,7 +184,7 @@ export default async function PilgrimagePage({
               From JFK to the Holy Land.
             </h2>
             <p style={{ fontSize: "clamp(15px,1.7vw,18px)", color: "var(--ink-soft)", lineHeight: 1.72, maxWidth: 640, margin: "0 0 36px" }}>
-              The route traces the footsteps of Moses through Egypt and the life, death, and resurrection of Jesus Christ across Israel.
+              The route follows the life, death, and resurrection of Jesus Christ across Israel.
             </p>
           </Reveal>
 
@@ -251,9 +251,11 @@ export default async function PilgrimagePage({
             </ul>
             <div style={{ marginTop: 20, padding: "16px 20px", background: "var(--cream)", border: "1px solid var(--line)", borderRadius: 14 }}>
               <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: "2px", textTransform: "uppercase", color: "var(--ink-soft)", marginBottom: 8 }}>Not included</div>
-              <div style={{ fontSize: 14, color: "var(--ink-soft)", lineHeight: 1.6 }}>
-                Visa/border fees to Egypt — $90 per person (subject to change by Israel/Egypt authorities)
-              </div>
+              <ul style={{ margin: 0, padding: 0, listStyle: "none", display: "flex", flexDirection: "column", gap: 8 }}>
+                {notIncluded.map((item, i) => (
+                  <li key={i} style={{ fontSize: 14, color: "var(--ink-soft)", lineHeight: 1.6 }}>{item}</li>
+                ))}
+              </ul>
             </div>
           </Reveal>
 
