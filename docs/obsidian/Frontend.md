@@ -65,3 +65,4 @@ Related: [[Architecture]] · [[Features]] · [[Backend]]
   Programs read static posts/events merged with those published from the admin
   (`lib/blogPosts.ts`, `lib/blogMerge.ts`, `lib/dbEvents.ts`), the same data as
   `/blog` and `/calendar`. Freshness: [[Architecture]].
+- **Pilgrimage pages:** `/pilgrimage` and `/pilgrimage/[year]` share `components/pilgrimage/journey/` (`.pjc` scope in `colour.css`): a dark hero with `PhotoMarquee` (pausable, static under reduced motion), a boarding-pass ticket, photo strip and mosaic from the `photos.ts` registry. Edition facts come from `lib/pilgrimages.ts`.

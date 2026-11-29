@@ -17,6 +17,8 @@ html:has(main.pjc) { scroll-padding-top: 88px; scroll-padding-bottom: 104px; }
 /* Focus: ink on light bands, gold on dark ones, always 3px. */
 .pjc :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 .pjc :is(.pjc-hero, .pj-dark) :focus-visible { outline-color: var(--gold); }
+/* The site nav is transparent over the ink hero until the page scrolls, then white: a two-tone ring (ink inside, gold outside) is visible on both. */
+.pjc nav :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; box-shadow: 0 0 0 6px var(--gold); }
 
 /* Buttons: primary solid gold, ink text, 2px dark border; secondary a 2px border. */
 .pjc .pj-btn { min-height: 52px; font-size: 17px; }
