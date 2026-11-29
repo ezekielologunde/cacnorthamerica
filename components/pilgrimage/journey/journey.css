@@ -47,18 +47,6 @@
 .pj-hero__actions { display: flex; flex-wrap: wrap; gap: 14px; }
 
 /* ---------- Date stamp ---------- */
-.pj-stamp {
-  --stamp: var(--gold);
-  position: relative; display: grid; place-items: center; text-align: center;
-  width: clamp(190px, 18vw, 232px); aspect-ratio: 1; border-radius: 50%;
-  border: 3px solid var(--stamp); color: var(--stamp); transform: rotate(-8deg);
-  background: rgba(18, 20, 30, .35);
-}
-.pj-stamp::before { content: ""; position: absolute; inset: 8px; border-radius: 50%; border: 1.5px dashed rgba(253, 200, 65, .7); }
-.pj-stamp__in { position: relative; display: grid; gap: 4px; padding: 0 18px; }
-.pj-stamp__top, .pj-stamp__bot { font-size: 11px; font-weight: 800; letter-spacing: 2.5px; text-transform: uppercase; }
-.pj-stamp__dates { font-family: var(--font-display); font-weight: 800; font-size: clamp(22px, 2.2vw, 27px); letter-spacing: -0.02em; line-height: 1.02; color: #fff; }
-.pj-stamp__year { font-family: var(--font-display); font-weight: 800; font-size: clamp(26px, 2.6vw, 32px); line-height: 1; }
 
 /* ---------- Booking band ---------- */
 .pj-book { background: var(--paper); border: 1px solid var(--line); border-radius: 28px; box-shadow: 0 24px 60px rgba(18, 20, 30, .08); padding: clamp(22px, 3.5vw, 40px); }
@@ -169,11 +157,6 @@
 @media (max-width: 760px) {
   .pj-hero { min-height: 0; padding-top: 124px; }
   .pj-hero__grid { grid-template-columns: 1fr; }
-  .pj-hero__stampcell { order: -1; }
-  .pj-stamp { width: 150px; margin-bottom: 4px; }
-  .pj-stamp__dates { font-size: 19px; }
-  .pj-stamp__year { font-size: 22px; }
-  .pj-stamp__top, .pj-stamp__bot { font-size: 9.5px; letter-spacing: 1.8px; }
   .pj-hero h1 { font-size: clamp(42px, 12.5vw, 60px); }
   .pj-hero__actions, .pj-close__actions { flex-direction: column; align-items: stretch; }
   .pj-book__facts { grid-template-columns: 1fr 1fr; }

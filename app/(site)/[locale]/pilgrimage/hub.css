@@ -1,6 +1,6 @@
-/* The pilgrimage hub (/pilgrimage) and past pilgrimages (/pilgrimage/past),
-   on top of components/pilgrimage/journey/journey.css. Everything is scoped
-   to .pjh so the shared pj-* classes stay as the edition page uses them.
+/* Past pilgrimages (/pilgrimage/past, scoped to .pjh) and the hub
+   (/pilgrimage, which uses colour.css's .pjc and the .pjh-* blocks at the
+   end), on top of components/pilgrimage/journey/journey.css.
    WCAG 2.2 AA pass: stronger photo overlay, 2px button borders with a visible
    hover fill, 3:1 control borders, gold focus on dark, focus never hidden
    under the sticky bar. */
@@ -34,38 +34,6 @@
 .pjh .pj-hero__lead { color: rgba(255, 255, 255, .92); }
 .pjh-hero--sub { min-height: min(600px, 84svh); }
 
-/* ---------- The open edition ---------- */
-.pjh-now__head { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(16px, 4vw, 56px); align-items: end; margin-bottom: clamp(24px, 4vw, 36px); }
-.pjh-now__more { margin: clamp(20px, 3vw, 28px) 0 0; max-width: 760px; font-size: 16px; line-height: 1.75; color: var(--ink); }
-.pjh-status { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 14px; font-size: 14px; font-weight: 800; color: #1C6B3E; }
-.pjh-status::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: #1C7A45; box-shadow: 0 0 0 4px rgba(28, 122, 69, .18); }
-
-/* ---------- Places we walk: photo cards in a staggered mosaic ---------- */
-.pjh-places { list-style: none; margin: clamp(28px, 5vw, 52px) 0 0; padding: 0; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: clamp(20px, 3vw, 32px); align-items: start; }
-.pjh-place { margin: 0; background: var(--paper); border: 1px solid var(--line); border-radius: 24px; overflow: hidden; box-shadow: 0 14px 34px rgba(18, 20, 30, .08); }
-.pjh-place__img { position: relative; aspect-ratio: var(--ar, 4 / 3); background: var(--cream-2); }
-.pjh-place__img img { object-fit: cover; }
-.pjh-place__body { padding: clamp(18px, 2.4vw, 26px); }
-.pjh-place__body p { margin: 0; font-size: 15.5px; line-height: 1.7; color: var(--ink-soft); }
-.pjh-place figcaption { display: flex; gap: 8px; align-items: flex-start; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 14px; line-height: 1.5; color: var(--ink-soft); }
-.pjh-place figcaption svg { flex-shrink: 0; margin-top: 2px; color: #8A5F00; }
-.pjh-places > li:nth-child(1) { grid-column: 1 / span 7; }
-.pjh-places > li:nth-child(1) .pjh-place__img { --ar: 16 / 10; }
-.pjh-places > li:nth-child(2) { grid-column: 8 / span 5; margin-top: clamp(40px, 7vw, 96px); }
-.pjh-places > li:nth-child(2) .pjh-place__img { --ar: 4 / 4.4; }
-.pjh-places > li:nth-child(3) { grid-column: 1 / span 5; }
-.pjh-places > li:nth-child(3) .pjh-place__img { --ar: 1 / 1; }
-.pjh-places > li:nth-child(4) { grid-column: 6 / span 7; margin-top: clamp(24px, 5vw, 64px); }
-.pjh-places > li:nth-child(4) .pjh-place__img { --ar: 3 / 2; }
-
-/* ---------- What groups brought home (dark) ---------- */
-.pjh .pj-sec.pj-dark { overflow: hidden; }
-.pjh-home { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(28px, 5vw, 64px); align-items: center; }
-.pjh-home .pjh-prose p { margin: 0; font-size: clamp(16px, 1.7vw, 18.5px); line-height: 1.75; color: rgba(255, 255, 255, .88); }
-.pjh-home .pjh-prose p + p { margin-top: 18px; }
-.pjh-home__photo { position: relative; aspect-ratio: 3 / 2; border-radius: 24px; overflow: hidden; border: 1px solid rgba(245, 246, 250, .16); box-shadow: 0 24px 60px rgba(0, 0, 0, .4); }
-.pjh-home__photo img { object-fit: cover; }
-
 /* ---------- Past pilgrimages: the year list ---------- */
 .pjh-years { list-style: none; margin: 0; padding: 0 clamp(8px, 2vw, 16px); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(20px, 4vw, 48px); background: var(--paper); border: 1px solid var(--line); border-radius: 28px; box-shadow: 0 24px 60px rgba(18, 20, 30, .08); }
 .pjh-years li { border-bottom: 1px solid var(--line); }
@@ -91,15 +59,10 @@
 .pjh-more__list a:hover svg { transform: translateX(3px); }
 
 @media (max-width: 960px) {
-  .pjh-now__head, .pjh-years-head, .pjh-home { grid-template-columns: 1fr; }
+  .pjh-years-head { grid-template-columns: 1fr; }
   .pjh-more__list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 760px) {
-  .pjh-places { grid-template-columns: 1fr; }
-  .pjh-places > li:nth-child(n) { grid-column: 1; margin-top: 0; }
-  .pjh-places > li:nth-child(2), .pjh-places > li:nth-child(3) { width: 88%; }
-  .pjh-places > li:nth-child(2) { justify-self: end; }
-  .pjh-places > li:nth-child(2) .pjh-place__img { --ar: 4 / 4.6; }
   .pjh-years { grid-template-columns: 1fr; }
   .pjh-years li:nth-last-child(2) { border-bottom: 1px solid var(--line); }
   .pjh-year { min-height: 76px; gap: 14px; padding: 12px 4px; }
@@ -109,4 +72,54 @@
 @media (prefers-reduced-motion: reduce) {
   .pjh .pj-btn, .pjh-year__go, .pjh-more__list a svg { transition: none; }
   .pjh-more__list a:hover svg { transform: none; }
+}
+
+/* ---------- The hub (/pilgrimage), on colour.css's .pjc. Mobile first. ---------- */
+.pjc .pjh-feature-sec { padding-top: clamp(32px, 5vw, 56px); }
+.pjh-feature { display: grid; background: var(--paper); color: var(--ink); border: 2px solid var(--ink); border-radius: 28px; overflow: hidden; box-shadow: 0 24px 60px rgba(18, 20, 30, .12); }
+.pjh-feature__img { position: relative; aspect-ratio: 4 / 3.4; background: var(--cream-2); }
+.pjh-feature__img img { object-fit: cover; }
+.pjh-feature__body { padding: 24px; }
+.pjh-feature__body .pj-lead { margin-bottom: 24px; }
+.pjh-pill { display: inline-block; margin: 0 0 14px; padding: 6px 14px; border-radius: 999px; background: var(--gold); color: var(--ink); border: 2px solid var(--ink); font-size: 13px; font-weight: 800; letter-spacing: 1.4px; text-transform: uppercase; }
+.pjh-feature__actions { display: flex; flex-direction: column; gap: 12px; }
+.pjh-feature__links { list-style: none; margin: 22px 0 0; padding: 16px 0 0; border-top: 2px solid var(--ink); display: grid; gap: 2px; }
+.pjh-feature__links .pj-link { min-height: 44px; font-size: 16.5px; }
+
+/* Every year since 2019: a big numeral and the years as tiles. */
+.pjh-since { display: grid; gap: 28px; }
+.pjh-since__num { margin: 0 0 4px; font-family: var(--font-display); font-weight: 800; font-size: clamp(88px, 28vw, 200px); line-height: .85; letter-spacing: -0.05em; color: var(--ink); font-variant-numeric: tabular-nums; }
+.pjh-since__years { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.pjh-since__years a { display: grid; place-items: center; min-height: 60px; border-radius: 16px; border: 2px solid var(--ink); background: var(--paper); color: var(--ink); font-family: var(--font-display); font-weight: 800; font-size: 22px; text-decoration: none; font-variant-numeric: tabular-nums; transition: background-color .2s, color .2s; }
+.pjh-since__years a:hover { background: var(--ink); color: #fff; }
+.pjh-since__years a.is-current { background: var(--gold); }
+.pjh-since__years a.is-current:hover { background: var(--ink); color: var(--gold); }
+
+/* What earlier groups brought home: big photo cards. */
+.pjh-cards { list-style: none; margin: 28px 0 0; padding: 0; display: grid; gap: 18px; }
+.pjh-card { position: relative; display: grid; grid-template-rows: auto 1fr; height: 100%; background: var(--paper); color: var(--ink); border: 2px solid var(--ink); border-radius: 26px; overflow: hidden; text-decoration: none; transition: transform .2s, box-shadow .2s; }
+.pjh-card:hover { transform: translateY(-3px); box-shadow: 0 18px 40px rgba(18, 20, 30, .14); }
+.pjh-card__img { position: relative; display: block; aspect-ratio: 16 / 11; background: var(--cream-2); }
+.pjh-card__img img { object-fit: cover; }
+.pjh-card__body { display: grid; align-content: start; gap: 6px; padding: 20px 76px 24px 22px; font-size: 16px; line-height: 1.55; color: var(--ink-soft); }
+.pjh-card__title { font-family: var(--font-display); font-weight: 800; font-size: clamp(24px, 6.4vw, 30px); line-height: 1.1; color: var(--ink); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; text-decoration-color: rgba(18, 20, 30, .3); }
+.pjh-card__go { position: absolute; right: 18px; bottom: 22px; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--gold); border: 2px solid var(--ink); color: var(--ink); transition: background-color .2s, color .2s; }
+.pjh-card:hover .pjh-card__go { background: var(--ink); color: var(--gold); }
+
+@media (min-width: 640px) {
+  .pjh-feature__actions { flex-direction: row; flex-wrap: wrap; }
+  .pjh-since__years { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .pjh-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+}
+@media (min-width: 900px) {
+  .pjh-feature { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
+  .pjh-feature__img { aspect-ratio: auto; min-height: 520px; }
+  .pjh-feature__body { padding: 44px; align-self: center; }
+  .pjh-since { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(32px, 5vw, 64px); align-items: center; }
+  .pjh-cards { gap: 24px; margin-top: 40px; }
+  .pjh-card__img { aspect-ratio: 16 / 10; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pjh-card, .pjh-card__go, .pjh-since__years a { transition: none; }
+  .pjh-card:hover { transform: none; }
 }

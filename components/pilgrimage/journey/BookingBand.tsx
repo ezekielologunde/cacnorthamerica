@@ -1,12 +1,11 @@
 "use client";
 
-// The booking facts in one band under the hero: dates, price, deposit, the
-// Zelle address with tap-to-copy, the two phone numbers and the Register pill.
-// ZelleCopy is also used in the "Before you go" payment panel.
+// ZelleCopy: the Zelle address with tap-to-copy, used by the boarding-pass
+// Ticket and the edition page's payment panel. (The old BookingBand that gave
+// this file its name was removed with the hub redesign.)
 
-import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { Copy, Phone } from "lucide-react";
+import { Copy } from "lucide-react";
 
 type Status = "idle" | "copied" | "failed";
 
@@ -71,54 +70,5 @@ export function ZelleCopy({ value, label = "Zelle" }: { value: string; label?: s
         {status === "copied" ? "Copied" : status === "failed" ? "Selected: copy it by hand" : ""}
       </span>
     </p>
-  );
-}
-
-export interface BookingBandProps {
-  dates: string;
-  departure: string;
-  price: string;
-  deposit: string;
-  zelle: string;
-  contacts: { name: string; phone: string; display: string }[];
-  /** Register page, or null when registration is closed. */
-  registerHref: string | null;
-}
-
-export function BookingBand({ dates, departure, price, deposit, zelle, contacts, registerHref }: BookingBandProps) {
-  return (
-    <div className="pj-book">
-      <div className="pj-book__facts">
-        <dl className="pj-book__fact">
-          <dt>Dates</dt>
-          <dd>{dates}<small>Israel, from {departure}</small></dd>
-        </dl>
-        <dl className="pj-book__fact">
-          <dt>Per person</dt>
-          <dd className="pj-nums">{price}</dd>
-        </dl>
-        <dl className="pj-book__fact">
-          <dt>Deposit</dt>
-          <dd className="pj-nums">{deposit}<small>due now</small></dd>
-        </dl>
-        {registerHref && (
-          <div className="pj-book__cta">
-            <Link href={registerHref} className="pj-btn pj-btn--gold btn-sheen press">Register</Link>
-          </div>
-        )}
-      </div>
-      <div className="pj-book__row">
-        <ZelleCopy value={zelle} />
-        <div className="pj-book__phones">
-          {contacts.map((c) => (
-            <a key={c.phone} href={`tel:${c.phone}`} className="pj-tel">
-              <Phone size={16} strokeWidth={2.2} aria-hidden />
-              <span>{c.name}</span>
-              <span className="pj-nums">{c.display}</span>
-            </a>
-          ))}
-        </div>
-      </div>
-    </div>
   );
 }
