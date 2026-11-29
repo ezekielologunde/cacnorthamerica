@@ -11,6 +11,7 @@
 // the body (passportNumber, dob, ...) are ignored, never stored or emailed.
 
 import { HONEYPOT_FIELD, looksLikeSpam } from "./spam.ts";
+import { currentEdition, formatUsd, getEdition, openEdition } from "./pilgrimages.ts";
 
 /** Sheets tab (the Apps Script makes one per formName) and email subject. */
 export const PILGRIMAGE_FORM_NAME = "Holy Land Pilgrimage Registration";
@@ -18,9 +19,23 @@ export const PILGRIMAGE_FORM_NAME = "Holy Land Pilgrimage Registration";
 /** Where registration notices go, the Zelle recipient, and the mailto
  *  fallback when Resend is not set up (same address as the pilgrimage page). */
 export const PILGRIMAGE_INBOX = "cacnapilgrimage@gmail.com";
-export const PILGRIMAGE_ZELLE = "cacnapilgrimage@gmail.com";
-export const PILGRIMAGE_DEPOSIT = "$500";
-export const PILGRIMAGE_PRICE = "$3,859";
+// The featured edition's Zelle, deposit and price (lib/pilgrimages.ts).
+const CURRENT = currentEdition();
+export const PILGRIMAGE_ZELLE = CURRENT?.zelle ?? PILGRIMAGE_INBOX;
+export const PILGRIMAGE_DEPOSIT = CURRENT?.deposit ? formatUsd(CURRENT.deposit) : "";
+export const PILGRIMAGE_PRICE = CURRENT?.price ? formatUsd(CURRENT.price) : "";
+
+const longDate = (iso: string) =>
+  new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
+
+/** A passport must be valid 6 months past the featured edition's return date. */
+function passportValidLabel(): string {
+  const end = CURRENT?.dates?.end;
+  if (!end) return "Valid for at least 6 months after the return date";
+  const d = new Date(`${end}T00:00:00Z`);
+  d.setUTCMonth(d.getUTCMonth() + 6);
+  return `Valid until at least ${longDate(d.toISOString().slice(0, 10))} (6+ months after ${longDate(end)})`;
+}
 
 export const PILGRIMAGE_MAX_TRAVELERS = 6;
 
@@ -47,7 +62,7 @@ export const ROOM_OPTIONS = [
 ] as const;
 
 export const PASSPORT_OPTIONS = [
-  { id: "valid", label: "Valid until at least December 1, 2027 (6+ months after June 1, 2027)" },
+  { id: "valid", label: passportValidLabel() },
   { id: "renew", label: "I need to renew it" },
   { id: "new", label: "I need a new passport" },
   { id: "unsure", label: "Not sure" },
@@ -83,6 +98,8 @@ export interface PilgrimageRegistration {
   emergencyName: string;
   emergencyPhone: string;
   needs: string;
+  /** The edition year (lib/pilgrimages.ts); open for registration. */
+  edition: number;
   depositAck: true;
   consent: true;
 }
@@ -95,6 +112,7 @@ export type PilgrimageField =
   | "passport"
   | "depositAck"
   | "consent"
+  | "edition"
   | `companion-${number}`;
 
 export type PilgrimageResult =
@@ -121,12 +139,18 @@ export function honeypotFilled(body: Record<string, unknown>): boolean {
 /** Validates the JSON body the form sends:
  *  { fullName, email, phone, cityState, travelers, companions: [{name, relationship?}],
  *    room, shareWith?, passport, citizenship, church?, emergencyName, emergencyPhone,
- *    needs?, depositAck, consent }.
+ *    needs?, depositAck, consent, edition? }.
+ *  edition defaults to the featured edition; it must be a registry year open
+ *  for registration.
  *  Unknown keys are ignored (never stored, logged or emailed). */
 export function validatePilgrimageRegistration(input: unknown): PilgrimageResult {
   if (!input || typeof input !== "object" || Array.isArray(input)) return fail("Invalid request");
   const body = input as Record<string, unknown>;
   if (honeypotFilled(body)) return { ok: false, spam: true };
+
+  const edition = body.edition ?? currentEdition()?.year;
+  if (typeof edition !== "number" || !Number.isInteger(edition) || !getEdition(edition)) return fail("Invalid request", "edition");
+  if (!openEdition(edition)) return fail(`Registration for the ${edition} pilgrimage is closed.`, "edition");
 
   const text = {} as Record<TextField, string>;
   for (const [key, max] of Object.entries(PILGRIMAGE_LIMITS) as [TextField, number][]) {
@@ -214,6 +238,7 @@ export function validatePilgrimageRegistration(input: unknown): PilgrimageResult
       emergencyName: text.emergencyName,
       emergencyPhone: text.emergencyPhone,
       needs: text.needs,
+      edition,
       depositAck: true,
       consent: true,
     },

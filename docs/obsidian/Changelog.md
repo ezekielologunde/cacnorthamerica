@@ -10,6 +10,60 @@ tags: [project/cacnorthamerica]
 
 Related: [[Project]] · [[Decisions]] · [[Features]] · [[Payments]] · [[Security]]
 
+## 2026-11-28 -- pilgrimage: edition routes (/pilgrimage/[year])
+
+- Each year is an edition page fed by `lib/pilgrimages.ts`: `/pilgrimage/2027` (the former main page) and `/pilgrimage/2027/{itinerary,register,travel-tips}`; unknown years 404 (`[year]/layout.tsx`, `dynamicParams = false`). Past years without facts get a short page; a closed year's register page says registration is closed. New `/pilgrimage/past` lists past years.
+- 308 redirects: `/events/pilgrimage-2026[/...]` and the flat `/pilgrimage/{itinerary,register,travel-tips}` (with and without `/en`) go to `/pilgrimage/2027/...`.
+- `/api/pilgrimage/register` takes a validated `edition` (registry year open for registration; defaults to the featured edition; 400 otherwise), shown in the team notice and Sheet row. Migration 0029 gains `edition integer not null default 2027` (still not applied).
+- `PILGRIMAGE_EVENT_ID` exported from `lib/events.ts`; Hero, calendar, nav links, sitemap, emails and form constants read the registry.
+
+## 2026-11-28 -- pilgrimage: Stories and Videos pages
+
+- New page `/pilgrimage/stories`: pull-quote cards for pilgrims' stories from
+  `lib/pilgrimageStories.ts` (empty to start; only `approved: true` entries show, newest
+  first; add one only with the pilgrim's written yes), an honest empty state, and a
+  "Share your story" form (`components/pilgrimage/StoryForm.tsx`: first name, optional
+  city/church, year went 2019 to 2027 or Not sure, story 20 to 1200 characters, optional
+  email, required consent to publish, honeypot, Turnstile; no photo uploads).
+- New route `POST /api/pilgrimage/story`: the serve route's guard order, validator
+  `lib/pilgrimageStory.ts` (tests in `lib/pilgrimageStory.test.mjs`), escaped notice email
+  to cacnapilgrimage@gmail.com with mailto fallback, sheet row "Pilgrimage Story" in
+  after(). No database table, no migration. Client helper `submitPilgrimageStory` in
+  `lib/forms.ts`.
+- New page `/pilgrimage/videos`: click-to-load youtube-nocookie embeds
+  (`components/pilgrimage/PilgrimageVideoEmbed.tsx`, no autoplay, lazy iframe) from
+  `lib/pilgrimageVideos.ts` (empty to start; IDs checked against `/^[\w-]{11}$/`, tests in
+  `lib/pilgrimageVideos.test.mjs`); the empty state links to the church YouTube channel
+  from `SITE.sameAs`.
+- Both pages are in the sitemap. They carry their own header with a breadcrumb back to
+  `/pilgrimage` until `PilgrimageNav` gains `stories` and `videos` tabs.
+
+## 2026-11-28 -- pilgrimage moves to /pilgrimage
+
+- The Holy Land Pilgrimage section now lives at `/pilgrimage` (`/itinerary`, `/register`,
+  `/travel-tips`, `/gallery`). Every `/events/pilgrimage-2026*` URL, with or without `/en`,
+  308-redirects in one hop to its new page (next.config.ts); the old WordPress pilgrim-tour
+  URLs now point straight at `/pilgrimage`. Links in nav, calendar, the homepage hero slide
+  (via lib/events.ts href), the confirmation email, JSON-LD and the sitemap updated. The
+  event id `holy-land-pilgrimage-2026` is unchanged.
+
+## 2026-11-29 -- pilgrimage: Previous Pilgrimages photo gallery
+
+- New page `/events/pilgrimage-2026/gallery` ("Previous Pilgrimages", "Photos from the
+  Holy Land"): 22 photos from past CACNA pilgrimages (including the 2023 trip) in five
+  groups (At the Jordan River, Galilee and the churches, Jerusalem, Across the land,
+  Together as a group), with a CTA to the register page and the photo-removal line
+  (cacnapilgrimage@gmail.com).
+- Photos come from the old pilgrimage site backup, reviewed one by one: flier with
+  payment details, stock-looking shots, near-duplicates and text-overlay images left out.
+  Saved to `public/images/pilgrimage/past/` with metadata stripped, longest side at most
+  1600px, JPEG quality 80 (about 3.7 MB total); camera watermarks cropped off three.
+  Captions describe only what the photo or a sign in it shows; no one is named.
+- New client component `components/pilgrimage/PhotoLightbox.tsx`: grid of `next/image`
+  tiles (fixed 4:3 frames, lazy) and a modal lightbox (Esc closes, arrow keys move,
+  Tab stays inside, focus returns to the photo that opened it).
+- `PilgrimageNav` gains a Gallery tab; the page is in the sitemap.
+
 ## 2026-11-29 -- pilgrimage: online registration, sample itinerary, sub-navigation
 
 - New page `/events/pilgrimage-2026/register`: three steps (fill in the form, Zelle the
@@ -40,6 +94,37 @@ Related: [[Project]] · [[Decisions]] · [[Features]] · [[Payments]] · [[Secur
   Lewis Blvd) is Mountain of Blessing; Newark is Mountain of Joy at
   1097-1099 South Orange Ave (was "Mountain of Blessings", 169B Clinton Ave).
   Both now link to their branch pages.
+
+## 2026-11-29 -- pilgrimage flyer: real CACNA pilgrim photos replace the stock photos
+
+- The four Wikimedia crowd photos are gone. The flyer now uses the church's own pilgrim
+  photos from the old pilgrimage site backup (Dead Sea, Jordan River baptism robes, tour
+  bus, evening baptism group), and the pilgrimage page has a three-photo gallery strip
+  under the flyer. Credit line: "Photos from past CACNA pilgrimages". Sources per file in
+  `public/images/pilgrimage/CREDITS.md`. The church should confirm consent to show these
+  members' faces publicly.
+- Agbeja's initials corrected to T.A.O. on the pilgrimage and business-group pages.
+## 2026-11-29 -- pilgrimage flyer: ministers up front, crowd photos instead of empty landscapes
+
+- Flyer v3: the four ministers are now the main faces (larger portraits, directly under the
+  title); four supporting crowd photos of pilgrims replace the empty-scene landscapes
+  (Yardenit baptism site, Qasr el Yahud, Via Dolorosa procession, Western Wall at night).
+  Wide shots of people from behind or small in frame; licences and sources in
+  `public/images/pilgrimage/CREDITS.md`; page alt text and credit line updated.
+- Fixed Ilufoye's portrait: the earlier one was a different man. It now comes from
+  `leaders/hezekiah-ilufoye-2026.jpg`, which matches the old flyer.
+- L/Evang. Bola Mustapha's photo is a crop from the old 2026 flyer (no church-published photo
+  found). Replace `ministers/mustapha.jpg` with a better one when available.
+## 2026-11-29 -- pilgrimage flyer: ministers' portraits added
+
+- The 2027 flyer now carries the four ministers from the old 2026 flyer, as circular
+  portraits with captions: Led by Pastor Dr. H.O. Ilufoye and L/Evang. Bola Mustapha,
+  Directed by Pastor S.O. Oladele and Pastor Dr. T.A.O. Agbeja. Portraits are the
+  church's own site photos (see `public/images/pilgrimage/CREDITS.md`).
+- L/Evang. Bola Mustapha has no photo in the repo, so her slot is a BM monogram until
+  `public/images/pilgrimage/ministers/mustapha.jpg` is supplied and the flyer re-rendered.
+- The optional inclusions line was dropped from the flyer to make room; the page still lists
+  the inclusions. Portrait and square PNG/JPG regenerated; page alt text updated.
 
 ## 2026-11-29 -- pilgrimage: new 2027 flyer replaces the old Nov 2026 / Egypt flyer
 

@@ -66,11 +66,11 @@ Full flow in [[Architecture]] "Paying by Zelle".
 
 Separate from convention registration and never processed through Stripe.
 Price $3,859 per person; $500 deposit due now to reserve a seat (no
-second-payment schedule is published). The page `/events/pilgrimage-2026`
+second-payment schedule is published). The page `/pilgrimage`
 also shows a bank wire/transfer option (hard-coded in the page, not in
 `lib/registrationInfo.ts`). Dates and price history are in [[Changelog]].
 
-### Registration flow (`/events/pilgrimage-2026/register`)
+### Registration flow (`/pilgrimage/register`)
 
 1. The registrant fills in `PilgrimageRegisterForm`. `/api/pilgrimage/register`
    validates it (`lib/pilgrimageRegistration.ts`) and issues a reference

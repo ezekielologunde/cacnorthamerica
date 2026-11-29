@@ -2,6 +2,7 @@ import { FORM_HEADER } from "@/lib/spam";
 import { SERVE_FORM_NAME, SERVE_INBOX } from "@/lib/serveSignup";
 import { serveTeamNames } from "@/lib/serveTeams";
 import { PILGRIMAGE_FORM_NAME, PILGRIMAGE_INBOX, passportLabel, roomLabel } from "@/lib/pilgrimageRegistration";
+import { STORY_FORM_NAME, STORY_YEAR_UNSURE } from "@/lib/pilgrimageStory";
 
 export type LeadData = Record<string, string>;
 
@@ -83,7 +84,7 @@ export async function submitServeSignup(
   return "sent";
 }
 
-/** Holy Land Pilgrimage registration (/events/pilgrimage-2026/register).
+/** Holy Land Pilgrimage registration (/pilgrimage/register).
  *  Returns the server-made reference for the Zelle memo, and whether the
  *  team notice was sent or handed to the visitor's email app. `reference` is
  *  empty only when the server quietly dropped the post as spam. */
@@ -108,6 +109,7 @@ export async function submitPilgrimageRegistration(
   if (json.method === "mailto") {
     const lines = [
       `Reference: ${reference}`,
+      `Edition: ${String(data.edition ?? "")}`,
       `Lead traveler (as on passport): ${data.fullName}`,
       `Email: ${data.email}`,
       `Phone: ${data.phone}`,
@@ -128,4 +130,37 @@ export async function submitPilgrimageRegistration(
   }
 
   return { status: "sent", reference };
+}
+
+/** "Share your story" from /pilgrimage/stories (same contract as
+ *  submitServeSignup: {method:"mailto"} means Resend isn't set up, so the
+ *  visitor's email client opens with the story addressed to PILGRIMAGE_INBOX).
+ *  Throws an Error carrying the server's message, and `field` when the server
+ *  names the field at fault. */
+export async function submitPilgrimageStory(
+  data: { firstName: string; place: string; year: string; story: string; email: string; consent: boolean } & Record<string, unknown>,
+  turnstileToken = "",
+): Promise<"sent" | "mailto"> {
+  const res = await fetch("/api/pilgrimage/story", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", [FORM_HEADER]: "1" },
+    body: JSON.stringify({ ...data, turnstileToken }),
+  });
+  const json: { success?: boolean; method?: string; error?: string; field?: string } = await res.json().catch(() => ({}));
+  if (!res.ok) throw Object.assign(new Error(json.error ?? ""), { field: json.field });
+
+  if (json.method === "mailto") {
+    const lines = [
+      `First name: ${data.firstName}`,
+      data.place.trim() ? `City / Church: ${data.place}` : "",
+      `Year went: ${data.year === STORY_YEAR_UNSURE ? "Not sure" : data.year}`,
+      data.email.trim() ? `Email: ${data.email}` : "",
+      "Publish consent: Yes",
+    ].filter(Boolean).concat("", data.story);
+    const subject = encodeURIComponent(`${STORY_FORM_NAME} — CACNA`);
+    window.location.href = `mailto:${PILGRIMAGE_INBOX}?subject=${subject}&body=${encodeURIComponent(lines.join("\n"))}`;
+    return "mailto";
+  }
+
+  return "sent";
 }

@@ -1,0 +1,128 @@
+/* Travel tips & FAQ in the site's visual language (journey.css supplies the
+   shared pj-* classes). WCAG 2.2 AA: body text >= 4.5:1, control borders and
+   icons >= 3:1, 2px button borders, underlined body links, 44px targets and a
+   2px focus ring kept clear of the sticky nav. */
+
+/* Buttons: visible edges and a stronger hover / pressed state */
+.tt-page .pj-btn { border: 2px solid transparent; transition: background-color .2s, border-color .2s, box-shadow .2s; }
+.tt-page .pj-btn--gold { border-color: var(--ink); }
+.tt-page .pj-btn--gold:hover { background: #F2B705; box-shadow: 0 0 0 4px rgba(253, 200, 65, .35), 0 16px 40px rgba(253, 200, 65, .35); }
+.tt-page .pj-btn--gold:active { background: #E0A800; }
+.tt-page .pj-hero .pj-btn--gold { border-color: var(--gold); }
+.tt-page .pj-btn--ghost { border-color: rgba(245, 246, 250, .78); }
+.tt-page .pj-btn--ghost:hover { background: rgba(245, 246, 250, .2); border-color: #fff; }
+.tt-page .pj-btn--ghost:active { background: rgba(245, 246, 250, .28); }
+.tt-page .pj-btn--line { border-color: var(--ink); }
+.tt-page .pj-btn--line:hover { background: var(--cream-2); }
+.tt-page .pj-btn--line:active { background: #E2E6F1; }
+.tt-page a, .tt-page summary, .tt-page [id] { scroll-margin-block: 96px 96px; }
+
+/* Hero: a sub page, so shorter than the edition page */
+.tt-hero { min-height: min(600px, 80svh); }
+
+.tt-inline { color: var(--red-deep); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.tt-inline:hover { color: var(--red); text-decoration-thickness: 2px; }
+
+/* ---------- FAQ ---------- */
+.tt-faq { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.6fr); gap: clamp(28px, 5vw, 72px); align-items: start; }
+.tt-faq__list { display: grid; gap: 12px; }
+.tt-q { background: var(--paper); border: 1.5px solid #7D8190; border-radius: 18px; }
+.tt-q > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  min-height: 60px; padding: 14px 18px 14px 22px; border-radius: 16px;
+  font-weight: 800; font-size: 16.5px; line-height: 1.4; color: var(--ink);
+}
+.tt-q > summary::-webkit-details-marker { display: none; }
+.tt-q > summary:hover { background: var(--cream); }
+.tt-q > summary:focus-visible { outline: 2px solid var(--red); outline-offset: 3px; }
+.tt-q__chev {
+  display: grid; place-items: center; flex-shrink: 0; width: 34px; height: 34px; border-radius: 50%;
+  border: 1.5px solid var(--red); color: var(--red); transition: transform .25s var(--ease-out-expo, ease), background-color .2s, color .2s;
+}
+.tt-q[open] .tt-q__chev { transform: rotate(180deg); background: var(--red); color: #fff; }
+.tt-q[open] { border-color: var(--ink); }
+.tt-q__a { margin: 0; padding: 0 22px 20px; font-size: 15.5px; line-height: 1.7; color: var(--ink-soft); max-width: 62ch; }
+
+/* ---------- Tips, grouped ---------- */
+.tt-head { max-width: 720px; margin-bottom: clamp(36px, 5vw, 56px); }
+.tt-group + .tt-group { margin-top: clamp(48px, 7vw, 88px); }
+.tt-group__title { display: flex; align-items: center; gap: 14px; margin: 0 0 6px; }
+.tt-group__icon { display: grid; place-items: center; flex-shrink: 0; width: 48px; height: 48px; border-radius: 14px; background: var(--red); color: #fff; }
+.tt-group__intro { margin: 0; font-size: 15.5px; line-height: 1.65; color: var(--ink-soft); }
+
+.tt-tip h4 { font-family: var(--font-display); font-weight: 800; font-size: 20px; letter-spacing: -0.015em; line-height: 1.15; color: var(--ink); margin: 0 0 12px; }
+.tt-tip ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.tt-tip li { position: relative; padding-left: 20px; font-size: 15.5px; line-height: 1.65; color: var(--ink); }
+.tt-tip li::before { content: ""; position: absolute; left: 2px; top: .66em; width: 8px; height: 8px; border-radius: 50%; background: #9A6B00; }
+
+/* 1. Documents and flights: heading column + passages on rules, the first one wide */
+.tt-split { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: clamp(24px, 5vw, 72px); align-items: start; }
+.tt-rules { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(24px, 4vw, 48px); }
+.tt-rules .tt-tip { padding: 22px 0 26px; border-top: 2px solid var(--ink); }
+.tt-rules .tt-tip--wide { grid-column: 1 / -1; }
+.tt-rules .tt-tip--wide h4 { font-size: 24px; }
+
+/* 2. Packing and health: one sand panel with a photo and a 2 x 2 of passages */
+.tt-panel { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: clamp(24px, 4vw, 48px); background: #F6EEDC; border-radius: 28px; padding: clamp(22px, 3.5vw, 40px); }
+.tt-panel__photo { position: relative; border-radius: 20px; overflow: hidden; min-height: 320px; background: var(--cream-2); }
+.tt-panel__photo img { object-fit: cover; }
+.tt-panel__head { margin-bottom: clamp(20px, 3vw, 28px); }
+.tt-quad { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(22px, 3vw, 32px) clamp(22px, 3vw, 36px); }
+
+/* 3. On the ground: passages in two columns, photo on the right, tipping as a callout */
+.tt-ground { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 360px); gap: clamp(24px, 4vw, 56px); align-items: start; }
+.tt-ground__head { margin-bottom: clamp(20px, 3vw, 28px); }
+.tt-ground__cols { columns: 2; column-gap: clamp(24px, 4vw, 44px); }
+.tt-ground__cols .tt-tip { break-inside: avoid; padding-bottom: 26px; }
+.tt-callout { background: var(--cream); border: 2px solid var(--gold); border-radius: 18px; padding: 18px 20px; }
+.tt-callout h4 { font-size: 18px; }
+.tt-ground__cols .tt-callout { padding: 18px 20px; margin-bottom: 26px; }
+.tt-ground__photo { position: relative; aspect-ratio: 3 / 4; border-radius: 24px; overflow: hidden; background: var(--cream-2); box-shadow: 0 18px 40px rgba(18, 20, 30, .14); }
+.tt-ground__photo img { object-fit: cover; }
+.tt-credit { margin: 10px 0 0; font-size: 13px; color: var(--ink-soft); }
+
+/* ---------- Contacts band ---------- */
+.tt-contacts { overflow: hidden; }
+.tt-contacts .pj-lead { margin-bottom: clamp(24px, 3.5vw, 36px); }
+.tt-calls { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; }
+.tt-calls li + li { border-left: 1px solid var(--line); padding-left: clamp(16px, 3vw, 32px); }
+.tt-call { display: flex; align-items: center; gap: 16px; min-height: 64px; color: var(--ink); text-decoration: none; border-radius: 14px; }
+.tt-call__icon { display: grid; place-items: center; flex-shrink: 0; width: 48px; height: 48px; border-radius: 14px; background: var(--red); color: #fff; }
+.tt-call__name { display: block; font-size: 12px; font-weight: 800; letter-spacing: 1.6px; text-transform: uppercase; color: var(--ink-soft); margin-bottom: 4px; }
+.tt-call__num { display: block; font-family: var(--font-display); font-weight: 800; font-size: clamp(22px, 2.6vw, 30px); letter-spacing: -0.01em; line-height: 1.05; color: var(--ink); text-decoration: underline; text-decoration-thickness: 2px; text-decoration-color: rgba(200, 30, 58, .55); text-underline-offset: 5px; }
+.tt-call:hover .tt-call__num { color: var(--red-deep); text-decoration-color: var(--red); }
+.tt-book__row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 14px; margin-top: clamp(20px, 3vw, 28px); padding-top: clamp(18px, 2.6vw, 24px); border-top: 1px solid var(--line); }
+.tt-book__row p { margin: 0 auto 0 0; font-size: 15px; line-height: 1.6; color: var(--ink-soft); }
+
+/* ---------- More on the pilgrimage ---------- */
+.tt-more { border-top: 1px solid var(--line); }
+.tt-more ul { list-style: none; margin: 18px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: 0 28px; }
+.tt-more li { border-bottom: 1px solid var(--line); }
+.tt-more a { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; color: var(--ink); font-weight: 700; font-size: 16px; text-decoration: none; }
+.tt-more a svg { color: var(--red); flex-shrink: 0; transition: transform .2s; }
+.tt-more a:hover { color: var(--red-deep); text-decoration: underline; text-underline-offset: 3px; }
+.tt-more a:hover svg { transform: translateX(3px); }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 960px) {
+  .tt-faq, .tt-split, .tt-ground { grid-template-columns: 1fr; }
+  .tt-panel { grid-template-columns: 1fr; }
+  .tt-panel__photo { min-height: 0; aspect-ratio: 16 / 10; }
+  .tt-ground__photo { aspect-ratio: 16 / 10; max-width: 560px; }
+}
+@media (max-width: 760px) {
+  .tt-hero { min-height: 0; }
+  .tt-hero .pj-hero__shade { background: rgba(10, 11, 18, .78); }
+  .tt-rules, .tt-quad { grid-template-columns: 1fr; }
+  .tt-rules .tt-tip--wide h4 { font-size: 21px; }
+  .tt-ground__cols { columns: 1; }
+  .tt-calls { grid-template-columns: 1fr; }
+  .tt-calls li + li { border-left: 0; padding-left: 0; border-top: 1px solid var(--line); padding-top: 14px; margin-top: 14px; }
+  .tt-book__row .pj-btn { width: 100%; }
+  .tt-q > summary { padding-left: 18px; font-size: 16px; }
+  .tt-q__a { padding: 0 18px 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tt-q__chev, .tt-more a svg { transition: none; }
+  .tt-more a:hover svg { transform: none; }
+}
