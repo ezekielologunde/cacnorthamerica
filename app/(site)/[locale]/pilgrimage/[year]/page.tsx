@@ -1,19 +1,19 @@
 import { Nav } from "@/components/navigation/Nav";
 import "@/app/(site)/[locale]/mobile-events-media.css";
-import "@/components/pilgrimage/pilgrimage.css";
+import "@/components/pilgrimage/journey/journey.css";
 import { PastEventBanner } from "@/components/events/PastEventBanner";
 import { MobileStickyCta } from "@/components/events/MobileStickyCta";
 import { FooterExperience } from "@/components/sections/FooterExperience";
-import { PilgrimageNav } from "@/components/pilgrimage/PilgrimageNav";
-import { DepartureCountdown } from "@/components/pilgrimage/DepartureCountdown";
-import { JourneyPath } from "@/components/pilgrimage/JourneyPath";
-import { pilSerif } from "@/components/pilgrimage/serif";
 import { Reveal } from "@/components/ui/Reveal";
+import { RevealText } from "@/components/ui/RevealText";
+import { BookingBand, ZelleCopy } from "@/components/pilgrimage/journey/BookingBand";
+import { DateStamp } from "@/components/pilgrimage/journey/DateStamp";
+import { JourneyLine } from "@/components/pilgrimage/journey/JourneyLine";
 import Image from "next/image";
 import Link from "next/link";
+import { ArrowLeft, Check, Download, ExternalLink, Flag, Info, MapPin, Phone, X } from "lucide-react";
 import { specialEvents, PILGRIMAGE_EVENT_ID } from "@/lib/events";
-import { editionPath, editionWithFacts, formatUsd, getEdition, openEdition } from "@/lib/pilgrimages";
-import { PilgrimageHeroBand } from "@/components/pilgrimage/PilgrimageHeroBand";
+import { currentEdition, editionPath, editionWithFacts, formatUsd, getEdition, openEdition } from "@/lib/pilgrimages";
 import { notFound } from "next/navigation";
 import { SITE, SITE_URL, breadcrumbJsonLd } from "@/lib/site";
 import { setRequestLocale } from "next-intl/server";
@@ -54,45 +54,44 @@ const notIncluded = [
   "Israel entry authorization: about $7–$20, to be completed at least 60 days before departure",
 ];
 
-const places: { name: string; desc: string; photo?: string; alt?: string; position?: string }[] = [
+// The places the road passes through, in the order the page walks them.
+const stops: { id: string; name: string; text: string[]; photo: { src: string; alt: string; position?: string } }[] = [
   {
+    id: "jordan",
+    name: "The Jordan River",
+    text: ["At Yardenit, the baptism site on the Jordan, we go down into the river where Jesus was baptized by John."],
+    photo: { src: "/images/pilgrimage/past/jordan-river-baptism-2.jpg", alt: "CACNA pilgrims in white robes being baptized in the Jordan River" },
+  },
+  {
+    id: "galilee",
     name: "Galilee",
-    desc: "The lake and shore towns where Jesus called His disciples and taught the crowds.",
-    photo: "/images/pilgrimage/past/group-on-a-wooden-boat.jpg",
-    alt: "CACNA pilgrims seated on a wooden boat on the Sea of Galilee",
+    text: ["The lake and shore towns where Jesus called His disciples and taught the crowds: a boat ride on the Sea of Galilee, the ancient boat at Ginosar, the Mount of Beatitudes, Tabgha and Capernaum."],
+    photo: { src: "/images/pilgrimage/past/group-on-a-wooden-boat.jpg", alt: "CACNA pilgrims seated on a wooden boat on the Sea of Galilee" },
   },
   {
-    name: "Jordan River",
-    desc: "Baptism in the river where Jesus was baptized by John.",
-    photo: "/images/pilgrimage/past/jordan-river-baptism-1.jpg",
-    alt: "CACNA pilgrims in white robes being baptized in the Jordan River",
-    position: "40% 50%",
+    id: "jerusalem",
+    name: "Jerusalem and Bethlehem",
+    text: [
+      "The Old City from the Mount of Olives, the Garden of Gethsemane, the Upper Room on Mount Zion and the Western Wall. We walk the Via Dolorosa and its Stations of the Cross, and share communion at the Garden Tomb.",
+      "One day takes us over to Bethlehem, to the Church of the Nativity and Shepherds' Field.",
+    ],
+    photo: { src: "/images/pilgrimage/past/jerusalem-old-city-panorama.jpg", alt: "The Old City of Jerusalem seen from the Mount of Olives", position: "50% 68%" },
   },
   {
-    name: "Jerusalem",
-    desc: "The Old City, the Mount of Olives, and holy communion at the Garden Tomb.",
-    photo: "/images/pilgrimage/past/jerusalem-old-city-panorama.jpg",
-    alt: "The Old City of Jerusalem seen from the Mount of Olives",
-    position: "50% 70%",
-  },
-  {
-    name: "Bethlehem",
-    desc: "The town where He was born.",
-  },
-  {
-    name: "Masada & the Dead Sea",
-    desc: "The desert fortress, then a float in the waters at the lowest point on earth.",
-    photo: "/images/pilgrimage/past/group-on-the-shore.jpg",
-    alt: "CACNA pilgrims in orange shirts on the shore of the Dead Sea",
-    position: "50% 55%",
+    id: "deadsea",
+    name: "Masada and the Dead Sea",
+    text: ["Past the Qumran viewpoint, up to the desert fortress of Masada by cable car, then a float in the waters at the lowest point on earth."],
+    photo: { src: "/images/pilgrimage/past/group-on-the-shore.jpg", alt: "CACNA pilgrims in orange shirts on the shore of the Dead Sea", position: "50% 55%" },
   },
 ];
 
-const strip = [
-  { src: "/images/pilgrimage/gallery-dead-sea.jpg", alt: "CACNA pilgrims in orange shirts and caps on the shore of the Dead Sea" },
-  { src: "/images/pilgrimage/gallery-jordan.jpg", alt: "CACNA pilgrims in white baptismal robes beside the Jordan River" },
-  { src: "/images/pilgrimage/gallery-jerusalem.jpg", alt: "CACNA pilgrims in yellow shirts resting on a bench in Jerusalem" },
-];
+const roleLine = { "Led by": "Leads the pilgrimage", "Directed by": "Directs the pilgrimage" } as const;
+
+/** "May 24 – June 1, 2027" to "May 24 – Jun 1" for the stamp. */
+function stampDates(start: string, end: string): string {
+  const fmt = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+  return `${fmt(start)} – ${fmt(end)}`;
+}
 
 export default async function PilgrimageEditionPage({
   params,
@@ -108,12 +107,14 @@ export default async function PilgrimageEditionPage({
   if (!e) return <PastEditionPage year={edition.year} />;
 
   // Register calls to action only while this edition takes registrations.
-  const isPast = !openEdition(e.year);
+  const isOpen = Boolean(openEdition(e.year));
   const reg = editionPath(e.year, "register");
   const FLYER = e.flyer.src;
   const price = formatUsd(e.price);
   const deposit = formatUsd(e.deposit);
   const contactNames = e.contacts.map((c) => c.name).join(" or ");
+  const leaders = e.ministers.filter((m) => m.lead);
+  const directors = e.ministers.filter((m) => !m.lead);
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Event",
@@ -129,273 +130,315 @@ export default async function PilgrimageEditionPage({
     eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
     image: `${SITE_URL}${FLYER}`,
     url: `${SITE_URL}${editionPath(e.year)}`,
-    location: { "@type": "Place", name: "Israel (departing JFK)", address: { "@type": "PostalAddress", addressCountry: "IL" } },
+    location: { "@type": "Place", name: `${e.destination} (departing JFK)`, address: { "@type": "PostalAddress", addressCountry: "IL" } },
     organizer: { "@type": "Church", name: SITE.name, url: SITE_URL },
     performer: { "@type": "Church", name: SITE.name, url: SITE_URL },
   };
+
   return (
-    <main id="main-content" className={pilSerif.variable}>
+    <main id="main-content">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd([{ name: "Home", path: "/" }, { name: "Events", path: "/calendar" }, { name: ev.navLabel ?? ev.title, path: "/pilgrimage" }, { name: String(e.year), path: editionPath(e.year) }])).replace(/</g, "\\u003c") }} />
       <Nav heroDark />
       {e.status === "past" && <PastEventBanner />}
 
-      {/* Hero: pilgrims at the Jordan River, graded to dusk */}
-      <section className="pil pil-hero mm-hero">
-        <Image
-          src={e.hero.src}
-          alt={e.hero.alt}
-          fill
-          preload
-          sizes="100vw"
-          quality={80}
-          className="pil-hero-img"
-        />
-        <div className="pil-hero-dusk" aria-hidden="true" />
-        <div className="pil-hero-scrim" aria-hidden="true" />
-        <div className="pil-hero-inner">
-          <h1 className="pil-serif">Walk where Jesus walked</h1>
-          <p className="pil-hero-meta">
-            {e.destination}<span aria-hidden="true">·</span>{e.dates.label}<span aria-hidden="true">·</span>A yearly journey since 2019
-          </p>
-          {!isPast && (
-            <div className="pil-hero-actions">
-              <Link href={reg} className="pil-btn pil-btn--gold">Register ({deposit} deposit)</Link>
-              <a href="#journey" className="pil-btn pil-btn--ghost">See the journey</a>
-            </div>
-          )}
-          <div className="pil-hero-foot">
-            <DepartureCountdown />
-            <a href="#journey" className="pil-cue" aria-label="Scroll to the journey">
-              <span aria-hidden="true">Scroll</span>
-              <i aria-hidden="true" />
-            </a>
+      {/* Hero: pilgrims in white robes at the Jordan, under the site's ink overlay */}
+      <section className="pj-hero" aria-labelledby="pj-title">
+        <Image src={e.hero.src} alt={e.hero.alt} fill preload sizes="100vw" quality={80} className="pj-hero__img" />
+        <div className="pj-hero__shade" aria-hidden />
+        <div className="pj-hero__fade" aria-hidden />
+        <div className="pj-hero__glow pj-hero__glow--gold" aria-hidden />
+        <div className="pj-hero__glow pj-hero__glow--red" aria-hidden />
+
+        <div className="pj-hero__grid">
+          <div>
+            <Link href="/pilgrimage" className="pj-hero__back">
+              <ArrowLeft size={14} strokeWidth={2.5} aria-hidden /> The pilgrimage
+            </Link>
+            <h1 id="pj-title">
+              <RevealText immediate>Holy Land</RevealText>
+              <br />
+              <RevealText immediate delay={0.12} style={{ color: "var(--red)" }}>Pilgrimage</RevealText>
+            </h1>
+            <Reveal delay={160}>
+              <p className="pj-hero__lead">
+                Every year since 2019 the CACNA Latunde Region has gone on pilgrimage to the Holy Land. In {e.year} we go again: into the river where Jesus was baptized, out on the Sea of Galilee, up to Jerusalem, and down to the Dead Sea.
+              </p>
+            </Reveal>
+            <Reveal delay={240}>
+              <div className="pj-hero__actions">
+                {isOpen && (
+                  <Link href={reg} className="pj-btn pj-btn--gold btn-sheen press">Register ({deposit} deposit)</Link>
+                )}
+                <a href="#the-road" className="pj-btn pj-btn--ghost press">See the journey</a>
+              </div>
+            </Reveal>
+          </div>
+          <div className="pj-hero__stampcell">
+            <Reveal delay={200} from="scale">
+              <DateStamp dates={stampDates(e.dates.start, e.dates.end)} year={e.year} top={e.destination} bottom={`From ${e.departure.match(/\((\w+)\)/)?.[1] ?? e.departure}`} />
+            </Reveal>
           </div>
         </div>
       </section>
 
-      <PilgrimageNav current="overview" />
-
-      {/* The road to the Holy Land: five stations */}
-      <section id="journey" className="pil pil-road-sec" aria-labelledby="journey-title">
-        <div className="pil-road-head">
-          <h2 id="journey-title" className="pil-serif">The road to the Holy Land</h2>
-          <p>From the first conversation to the photos you bring home, the pilgrimage follows one road. Here it is, one station at a time.</p>
+      {/* The booking facts in one band */}
+      <section className="pj-sec pj-cream" aria-label={`Booking the ${e.year} pilgrimage`}>
+        <div className="pj-wrap">
+          <Reveal>
+            <BookingBand
+              dates={e.dates.label}
+              departure={e.departure}
+              price={price}
+              deposit={deposit}
+              zelle={e.zelle}
+              contacts={e.contacts}
+              registerHref={isOpen ? reg : null}
+            />
+          </Reveal>
         </div>
-
-        <JourneyPath>
-          <ol className="pil-stations">
-            {/* 1. Discover */}
-            <li className="pil-station" id="discover" aria-labelledby="discover-title">
-              <span className="pil-marker" aria-hidden="true">1</span>
-              <Reveal className="pil-station-head">
-                <h2 id="discover-title" className="pil-serif">Discover</h2>
-                <p className="pil-station-lead">The CACNA Latunde Region pilgrimage to Israel: a yearly journey since 2019, departing {e.departure} and following the life, death and resurrection of Jesus Christ.</p>
-              </Reveal>
-              <div className="pil-station-body pil-two">
-                <Reveal>
-                  <h3 className="pil-h3">Who leads it</h3>
-                  <ul className="pil-ministers">
-                    {e.ministers.map((m) => (
-                      <li key={m.name}>
-                        <figure>
-                          <Image src={m.photo} alt={`Portrait of ${m.name}`} width={72} height={72} sizes="72px" />
-                          <figcaption>
-                            <strong>{m.name}</strong>
-                            <span>{m.role}</span>
-                          </figcaption>
-                        </figure>
-                      </li>
-                    ))}
-                  </ul>
-                  <div className="pil-flyer">
-                    <a href={FLYER} target="_blank" rel="noopener noreferrer" className="pil-flyer-thumb" aria-label={`View the ${e.year} pilgrimage flyer full size (opens in a new tab)`}>
-                      <Image src={FLYER} alt={e.flyer.alt} width={e.flyer.width} height={e.flyer.height} sizes="112px" style={{ width: "100%", height: "auto", display: "block" }} />
-                    </a>
-                    <div>
-                      <h3 className="pil-h3" style={{ marginBottom: 0 }}>The {e.year} flyer</h3>
-                      <div className="pil-flyer-links">
-                        <a href={FLYER} target="_blank" rel="noopener noreferrer" className="pil-link">View<span className="sr-only"> the flyer (opens in a new tab)</span></a>
-                        <a href={FLYER} download={`CACNA-Holy-Land-Pilgrimage-${e.year}-flyer.jpg`} className="pil-link">Download<span className="sr-only"> the flyer</span></a>
-                      </div>
-                    </div>
-                  </div>
-                </Reveal>
-                <Reveal delay={90}>
-                  <figure className="pil-discover-photo">
-                    <Image src="/images/pilgrimage/past/group-among-ancient-ruins.jpg" alt="A large group of CACNA pilgrims in caps posing among ancient stone ruins" fill sizes="(max-width: 900px) 100vw, 560px" className="pil-photo" />
-                  </figure>
-                  <p className="pil-caption">Pilgrims among ancient ruins on a past CACNA pilgrimage.</p>
-                </Reveal>
-              </div>
-            </li>
-
-            {/* 2. Prepare */}
-            <li className="pil-station" id="prepare" aria-labelledby="prepare-title">
-              <span className="pil-marker" aria-hidden="true">2</span>
-              <Reveal className="pil-station-head">
-                <h2 id="prepare-title" className="pil-serif">Prepare</h2>
-                <p className="pil-station-lead">One price from JFK covers the flights, hotels, guide and sites. Here is what it includes, and what to budget for yourself.</p>
-              </Reveal>
-              <div className="pil-station-body">
-                <Reveal>
-                  <div className="pil-price">
-                    <p className="pil-price-big pil-serif">{price}</p>
-                    <p>Per person, departing {e.departure}. <strong>{deposit} deposit</strong> holds your place and is due now.</p>
-                  </div>
-                </Reveal>
-                <div className="pil-two">
-                  <Reveal>
-                    <h3 className="pil-h3">What&apos;s included</h3>
-                    <ul className="pil-list">
-                      {included.map((item) => <li key={item}>{item}</li>)}
-                    </ul>
-                  </Reveal>
-                  <Reveal delay={90}>
-                    <div className="pil-notinc">
-                      <h3 className="pil-h3">Not included</h3>
-                      <ul className="pil-list pil-list--not">
-                        {notIncluded.map((item) => <li key={item}>{item}</li>)}
-                      </ul>
-                    </div>
-                    <Link href={editionPath(e.year, "travel-tips")} className="pil-link" style={{ marginTop: 12 }}>Read the travel tips &amp; FAQ</Link>
-                  </Reveal>
-                </div>
-              </div>
-            </li>
-
-            {/* 3. Register */}
-            <li className="pil-station" id="register" aria-labelledby="register-title">
-              <span className="pil-marker" aria-hidden="true">3</span>
-              <Reveal className="pil-station-head">
-                <h2 id="register-title" className="pil-serif">Register</h2>
-                <p className="pil-station-lead">A {deposit} deposit by Zelle reserves your seat. Three steps and you are on the road.</p>
-              </Reveal>
-              <div className="pil-station-body pil-two">
-                <Reveal>
-                  <ol className="pil-steps">
-                    <li><span>Fill in the registration form for each traveller.</span></li>
-                    <li><span>Send the <strong>{deposit} deposit by Zelle</strong> to {e.zelle}.</span></li>
-                    <li><span>Send your payment confirmation to {contactNames}.</span></li>
-                  </ol>
-                  {!isPast && <Link href={reg} className="pil-btn pil-btn--sea">Go to the registration form</Link>}
-                </Reveal>
-                <Reveal delay={90}>
-                  <div className="pil-pay">
-                    <div>
-                      <h3>Zelle Transfer</h3>
-                      <p className="pil-num">{e.zelle}</p>
-                    </div>
-                    <div>
-                      <h3>Truist Bank — Wire / Transfer</h3>
-                      <p>Routing: <span className="pil-num">055003308</span></p>
-                      <p>Account: <span className="pil-num">1210006673307</span></p>
-                    </div>
-                    <div>
-                      <p style={{ marginBottom: 12 }}>Send all payment confirmations to {contactNames}.</p>
-                      <div className="pil-contacts">
-                        {e.contacts.map((c) => (
-                          <a key={c.phone} href={`tel:${c.phone}`} className="pil-contact">
-                            <span>{c.name}</span>
-                            <strong>{c.display}</strong>
-                          </a>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                </Reveal>
-              </div>
-            </li>
-
-            {/* 4. Walk */}
-            <li className="pil-station" id="walk" aria-labelledby="walk-title">
-              <span className="pil-marker" aria-hidden="true">4</span>
-              <Reveal className="pil-station-head">
-                <h2 id="walk-title" className="pil-serif">Walk</h2>
-                <p className="pil-station-lead">From the Sea of Galilee to Jerusalem, on the ground the Gospels describe.</p>
-              </Reveal>
-              <div className="pil-station-body">
-                <div className="pil-places">
-                  {places.map((p, i) => (
-                    <Reveal key={p.name} delay={i * 70} className="pil-place" style={p.photo ? undefined : { background: "var(--pil-sea)" }}>
-                      {p.photo && (
-                        <Image src={p.photo} alt={p.alt ?? ""} fill sizes={i === 0 ? "(max-width: 900px) 100vw, 760px" : "(max-width: 900px) 100vw, 380px"} className="pil-photo" style={p.position ? { objectPosition: p.position } : undefined} />
-                      )}
-                      <div>
-                        <h3 className="pil-serif">{p.name}</h3>
-                        <p>{p.desc}</p>
-                      </div>
-                    </Reveal>
-                  ))}
-                </div>
-                <Link href={editionPath(e.year, "itinerary")} className="pil-btn pil-btn--olive">See the day-by-day itinerary</Link>
-              </div>
-            </li>
-
-            {/* 5. Remember */}
-            <li className="pil-station" id="remember" aria-labelledby="remember-title">
-              <span className="pil-marker" aria-hidden="true">5</span>
-              <Reveal className="pil-station-head">
-                <h2 id="remember-title" className="pil-serif">Remember</h2>
-                <p className="pil-station-lead">Every year the pilgrims come home with photos, videos and stories. See what earlier groups brought back.</p>
-              </Reveal>
-              <div className="pil-station-body">
-                <Reveal>
-                  <div className="pil-strip">
-                    {strip.map((g, i) => (
-                      <Link key={g.src} href="/pilgrimage/gallery" aria-label={i === 0 ? "Open the photo gallery" : undefined} tabIndex={i === 0 ? undefined : -1}>
-                        <Image src={g.src} alt={g.alt} fill sizes={i === 0 ? "(max-width: 900px) 100vw, 480px" : "(max-width: 900px) 50vw, 340px"} className="pil-photo" />
-                      </Link>
-                    ))}
-                  </div>
-                </Reveal>
-                <div className="pil-more">
-                  <Link href="/pilgrimage/gallery" className="pil-btn pil-btn--olive">Photo gallery</Link>
-                  <Link href="/pilgrimage/stories" className="pil-btn pil-btn--sea">Pilgrim stories</Link>
-                  <Link href="/pilgrimage/videos" className="pil-btn pil-btn--sea">Videos</Link>
-                </div>
-              </div>
-            </li>
-          </ol>
-        </JourneyPath>
       </section>
 
-      {/* Close */}
-      {!isPast && (
-        <section className="pil pil-close" aria-labelledby="close-title">
-          <div className="pil-close-inner">
-            <h2 id="close-title" className="pil-serif">Come and see.</h2>
-            <div>
-              <p>Seats are limited. Send your {deposit} deposit and register to hold your place on the {e.dates.label} pilgrimage.</p>
-              <Link href={reg} className="pil-btn pil-btn--gold">Register ({deposit} deposit)</Link>
-            </div>
+      {/* The road: four places on a gold dashed line, drawn as you scroll */}
+      <section id="the-road" className="pj-sec pj-sand" aria-labelledby="pj-road-title" style={{ scrollMarginTop: 72 }}>
+        <div className="pj-wrap">
+          <div className="pj-road-head">
+            <Reveal>
+              <h2 id="pj-road-title" className="pj-h2">From the river<br /><em>to the salt sea.</em></h2>
+              <p className="pj-lead">The road the {e.year} pilgrims will walk, place by place.</p>
+            </Reveal>
+            <Reveal delay={100}>
+              <p className="pj-note"><Info size={17} strokeWidth={2.2} aria-hidden />A sample plan: our travel agent confirms the final day-by-day itinerary.</p>
+              <Link href={editionPath(e.year, "itinerary")} className="pj-link">The day-by-day plan</Link>
+            </Reveal>
           </div>
-        </section>
-      )}
+
+          <JourneyLine>
+            <ol className="pj-stops">
+              {stops.map((s, i) => (
+                <li key={s.id} className="pj-stop">
+                  <span className="pj-pin" data-pj-pin aria-hidden>
+                    <MapPin size={22} strokeWidth={2.4} />
+                  </span>
+                  <Reveal className="pj-stop__card" from={i % 2 ? "left" : "right"}>
+                    <article className="pj-card" aria-labelledby={`pj-stop-${s.id}`}>
+                      <div className="pj-card__img">
+                        <Image src={s.photo.src} alt={s.photo.alt} fill sizes="(min-width: 761px) 520px, 90vw" style={s.photo.position ? { objectPosition: s.photo.position } : undefined} />
+                      </div>
+                      <div className="pj-card__body">
+                        <h3 id={`pj-stop-${s.id}`} className="pj-h3">{s.name}</h3>
+                        {s.text.map((t) => <p key={t}>{t}</p>)}
+                      </div>
+                    </article>
+                  </Reveal>
+                </li>
+              ))}
+            </ol>
+          </JourneyLine>
+
+          <Reveal>
+            <div className="pj-end">
+              <span className="pj-end__pin" aria-hidden><Flag size={24} strokeWidth={2.4} /></span>
+              {isOpen ? (
+                <>
+                  <h3 className="pj-h3">Your seat on the road</h3>
+                  <p>A {deposit} deposit by Zelle holds your seat on the {e.dates.label} pilgrimage. Register each traveller, then send the deposit.</p>
+                  <Link href={reg} className="pj-btn pj-btn--gold btn-sheen press">Register</Link>
+                </>
+              ) : (
+                <>
+                  <h3 className="pj-h3">This road is walked</h3>
+                  <p>Registration for the {e.year} pilgrimage has closed. The photos and stories pilgrims bring home are in the gallery.</p>
+                  <Link href="/pilgrimage/gallery" className="pj-btn pj-btn--line press">See the gallery</Link>
+                </>
+              )}
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* Before you go: what the price covers, paying, the flyer */}
+      <section className="pj-sec pj-cream" aria-labelledby="pj-before-title">
+        <div className="pj-wrap">
+          <Reveal>
+            <h2 id="pj-before-title" className="pj-h2">Before you go.</h2>
+            <p className="pj-lead" style={{ marginBottom: "clamp(28px,4vw,40px)" }}>
+              <strong className="pj-nums" style={{ color: "var(--ink)" }}>{price}</strong> per person, departing {e.departure}. A <strong className="pj-nums" style={{ color: "var(--ink)" }}>{deposit}</strong> deposit holds your place and is due now.
+            </p>
+          </Reveal>
+
+          <div className="pj-two">
+            <Reveal>
+              <div className="pj-box" style={{ height: "100%" }}>
+                <h3 className="pj-h3">What&apos;s included</h3>
+                <ul className="pj-list pj-list--yes">
+                  {included.map((item) => <li key={item}><Check size={18} strokeWidth={2.6} aria-hidden />{item}</li>)}
+                </ul>
+              </div>
+            </Reveal>
+            <Reveal delay={80}>
+              <div className="pj-box" style={{ height: "100%" }}>
+                <h3 className="pj-h3">Not included</h3>
+                <ul className="pj-list pj-list--no">
+                  {notIncluded.map((item) => <li key={item}><X size={18} strokeWidth={2.6} aria-hidden />{item}</li>)}
+                </ul>
+                <Link href={editionPath(e.year, "travel-tips")} className="pj-link" style={{ marginTop: 10 }}>Read the travel tips &amp; FAQ</Link>
+              </div>
+            </Reveal>
+          </div>
+
+          <div className="pj-pay">
+            <Reveal>
+              <div className="pj-box" style={{ height: "100%" }}>
+                <h3 className="pj-h3">Paying</h3>
+                <ol className="pj-steps">
+                  <li>Fill in the registration form for each traveller.</li>
+                  <li>Send the <strong>{deposit} deposit by Zelle</strong> to {e.zelle}.</li>
+                  <li>Send your payment confirmation to {contactNames}.</li>
+                </ol>
+              </div>
+            </Reveal>
+            <Reveal delay={80}>
+              <div className="pj-box">
+                <div className="pj-pay__part">
+                  <h4 className="pj-pay__title">Zelle transfer</h4>
+                  <ZelleCopy value={e.zelle} />
+                </div>
+                <div className="pj-pay__part">
+                  <h4 className="pj-pay__title">Truist Bank — wire / transfer</h4>
+                  <dl className="pj-wire">
+                    <dt>Routing</dt>
+                    <dd className="pj-nums">055003308</dd>
+                    <dt>Account</dt>
+                    <dd className="pj-nums">1210006673307</dd>
+                  </dl>
+                </div>
+                <p className="pj-pay__part" style={{ margin: 0, fontSize: 14.5, color: "var(--ink-soft)" }}>Send all payment confirmations to {contactNames}.</p>
+              </div>
+            </Reveal>
+          </div>
+
+          <Reveal>
+            <div className="pj-box pj-flyer">
+              <div className="pj-flyer__img">
+                <Image src={FLYER} alt={e.flyer.alt} width={e.flyer.width} height={e.flyer.height} sizes="260px" />
+              </div>
+              <div>
+                <h3 className="pj-h3">The {e.year} flyer</h3>
+                <p className="pj-lead" style={{ fontSize: 15.5 }}>Share it with family and your assembly: the dates, the price and who leads us, on one page.</p>
+                <div className="pj-flyer__links">
+                  <a href={FLYER} target="_blank" rel="noopener noreferrer" className="pj-btn pj-btn--line press">
+                    <ExternalLink size={16} strokeWidth={2.2} aria-hidden /> View<span className="sr-only"> the flyer full size (opens in a new tab)</span>
+                  </a>
+                  <a href={FLYER} download={`CACNA-Holy-Land-Pilgrimage-${e.year}-flyer.jpg`} className="pj-btn pj-btn--line press">
+                    <Download size={16} strokeWidth={2.2} aria-hidden /> Download<span className="sr-only"> the flyer</span>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* Who leads us */}
+      <section className="pj-sec pj-dark" aria-labelledby="pj-lead-title">
+        <div className="pj-wrap" style={{ textAlign: "center" }}>
+          <Reveal>
+            <h2 id="pj-lead-title" className="pj-h2">Who leads us.</h2>
+            <p className="pj-lead" style={{ margin: "0 auto" }}>Two ministers lead the pilgrimage and two direct it.</p>
+          </Reveal>
+          <ul className="pj-ministers">
+            {[...leaders, ...directors].map((m, i) => (
+              <li key={m.name} className={m.lead ? "pj-minister pj-minister--lead" : "pj-minister"}>
+                <Reveal delay={i * 70}>
+                  <div className="pj-minister__photo">
+                    <Image src={m.photo} alt={`Portrait of ${m.name}`} fill sizes={m.lead ? "232px" : "168px"} />
+                  </div>
+                  <h3>{m.name}</h3>
+                  <p>{roleLine[m.role]}</p>
+                </Reveal>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* Questions */}
+      <section className="pj-sec pj-paper" aria-labelledby="pj-q-title">
+        <div className="pj-wrap" style={{ maxWidth: 860 }}>
+          <Reveal>
+            <h2 id="pj-q-title" className="pj-h2">Questions?</h2>
+            <p className="pj-lead">Call either of us; we are glad to talk it through.</p>
+          </Reveal>
+          <ul className="pj-contacts" style={{ listStyle: "none", padding: 0 }}>
+            {e.contacts.map((c) => (
+              <li key={c.phone}>
+                <a href={`tel:${c.phone}`} className="pj-contact card-lift">
+                  <span className="pj-contact__icon" aria-hidden><Phone size={20} strokeWidth={2.2} /></span>
+                  <span>
+                    <strong>{c.name}</strong>
+                    <span className="pj-nums">{c.display}</span>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* Closing band */}
+      <section className="pj-sec pj-dark pj-close" aria-labelledby="pj-close-title">
+        <div className="pj-hero__glow pj-hero__glow--gold" aria-hidden />
+        <div className="pj-wrap" style={{ maxWidth: 760 }}>
+          <Reveal>
+            <h2 id="pj-close-title" className="pj-h2" style={{ fontSize: "clamp(34px,5.5vw,68px)", lineHeight: 0.98 }}>
+              Come down to the Jordan<br /><em>with us.</em>
+            </h2>
+            <p className="pj-lead">{e.dates.label}, from {e.departure}. {price} per person; a {deposit} deposit holds your place.</p>
+            <div className="pj-close__actions">
+              {isOpen && <Link href={reg} className="pj-btn pj-btn--gold btn-sheen press">Register</Link>}
+              <Link href={editionPath(e.year, "travel-tips")} className="pj-btn pj-btn--ghost press">Travel tips &amp; FAQ</Link>
+            </div>
+          </Reveal>
+        </div>
+      </section>
 
       <FooterExperience />
-      {!isPast && <MobileStickyCta href={reg} label={`Register — ${deposit} deposit`} external={false} />}
+      {isOpen && <MobileStickyCta href={reg} label={`Register — ${deposit} deposit`} external={false} />}
     </main>
   );
 }
 
 /** A past year with no trip facts recorded in lib/pilgrimages.ts. */
 function PastEditionPage({ year }: { year: number }) {
+  const current = currentEdition();
   return (
     <main id="main-content">
       <Nav heroDark />
-      <PilgrimageHeroBand
-        title={`Holy Land Pilgrimage ${year}`}
-        image="/images/pilgrimage/past/group-among-ancient-ruins.jpg"
-        imageAlt="A large group of CACNA pilgrims in caps posing among ancient stone ruins"
-        intro={<>One of the CACNA Latunde Region&apos;s yearly journeys to the Holy Land, held every year since 2019.</>}
-      />
-      <section className="pil mm-sec" style={{ background: "var(--cream)", padding: "clamp(48px,6vw,80px) clamp(20px,5vw,64px)" }}>
-        <div className="pil-more" style={{ maxWidth: 960, margin: "0 auto" }}>
-          <Link href="/pilgrimage/gallery" className="pil-btn pil-btn--olive">Photo gallery</Link>
-          <Link href="/pilgrimage/stories" className="pil-btn pil-btn--sea">Pilgrim stories</Link>
-          <Link href="/pilgrimage/videos" className="pil-btn pil-btn--sea">Videos</Link>
-          <Link href="/pilgrimage/past" className="pil-btn pil-btn--sea">Past pilgrimages</Link>
+      <section className="pj-hero" aria-labelledby="pj-past-title" style={{ minHeight: "min(640px, 90svh)" }}>
+        <Image src="/images/pilgrimage/past/group-among-ancient-ruins.jpg" alt="A large group of CACNA pilgrims in caps posing among ancient stone ruins" fill preload sizes="100vw" quality={80} className="pj-hero__img" style={{ objectPosition: "50% 45%" }} />
+        <div className="pj-hero__shade" aria-hidden />
+        <div className="pj-hero__fade" aria-hidden />
+        <div className="pj-hero__grid">
+          <div>
+            <Link href="/pilgrimage/past" className="pj-hero__back">
+              <ArrowLeft size={14} strokeWidth={2.5} aria-hidden /> Past pilgrimages
+            </Link>
+            <h1 id="pj-past-title">
+              The {year}
+              <br />
+              <span style={{ color: "var(--red)" }}>pilgrimage</span>
+            </h1>
+            <p className="pj-hero__lead">
+              The Holy Land Pilgrimage has been a yearly journey for the CACNA Latunde Region since 2019. We have not written up {year} on this page yet. The photos, stories and videos pilgrims have brought home over the years are gathered in one place.
+            </p>
+            <div className="pj-hero__actions">
+              <Link href="/pilgrimage/gallery" className="pj-btn pj-btn--gold press">Photo gallery</Link>
+              <Link href="/pilgrimage/stories" className="pj-btn pj-btn--ghost press">Pilgrim stories</Link>
+              <Link href="/pilgrimage/videos" className="pj-btn pj-btn--ghost press">Videos</Link>
+              {current && <Link href={editionPath(current.year)} className="pj-btn pj-btn--ghost press">The {current.year} pilgrimage</Link>}
+            </div>
+          </div>
         </div>
       </section>
       <FooterExperience />
