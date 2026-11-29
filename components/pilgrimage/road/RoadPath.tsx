@@ -22,19 +22,9 @@ import {
   walked,
 } from "./roadGeometry";
 import "./roadpath.css";
+import { Stamp, type StampKind } from "./Stamp";
 
-// TODO(Stamp): another builder is writing ./Stamp concurrently. Replace StampSlot
-// with `import Stamp from "./Stamp"` (contract below) once it lands on this branch.
-export type StampProps = { place: string; kind: string };
-function StampSlot({ place, kind }: StampProps) {
-  return (
-    <span className="roadpath-stamp-todo" data-kind={kind}>
-      {place}
-    </span>
-  );
-}
-
-export type RoadStop = { id: string; label: string; kind: StampProps["kind"] };
+export type RoadStop = { id: string; label: string; kind: StampKind };
 
 export type RoadPathProps<S extends readonly RoadStop[]> = {
   stops: S;
@@ -137,7 +127,7 @@ export function RoadPath<const S extends readonly RoadStop[]>({ stops, blocks, e
               <div className="roadpath-body">
                 <Segment kind="run" d={runPath(seed ^ 0x9e3779b9)} />
                 <div className="roadpath-stamp">
-                  <StampSlot place={stop.label} kind={stop.kind} />
+                  <Stamp place={stop.label} kind={stop.kind} />
                 </div>
                 <div className="roadpath-block">{blockMap[stop.id]}</div>
               </div>
