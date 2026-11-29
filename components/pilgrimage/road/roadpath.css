@@ -1,0 +1,219 @@
+/*
+ * RoadPath: the footpath the pilgrimage page walks down. Each stop is a row:
+ * a turn (desktop only) that bends the road into its lane, then a body where
+ * a straight-ish run sits beside the block. Lanes are 34% / 66%, matching the
+ * 340 / 660 x of the 1000-wide turn viewBox in roadGeometry.ts.
+ * Static and solid by default; [data-walking] (set by JS, motion allowed)
+ * shows the road ahead dashed and draws it solid as you scroll.
+ */
+
+.roadpath {
+  --roadpath-ink: var(--road-olive);
+  --roadpath-stroke: 2.5px;
+  --roadpath-dash: 4 7;
+  --roadpath-lane-left: 34%;
+  --roadpath-lane-right: 66%;
+  --roadpath-stamp: 6.5rem;
+  --roadpath-gutter: calc(var(--roadpath-stamp) / 2 + 1.75rem);
+  --roadpath-rail: 2.25rem;
+  --roadpath-rail-gap: 2.75rem;
+
+  position: relative;
+  max-width: 80rem;
+  margin-inline: auto;
+}
+
+.roadpath-stops {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.roadpath-stop {
+  position: relative;
+}
+
+.roadpath-stop[data-lane="left"] { --lane: var(--roadpath-lane-left); }
+.roadpath-stop[data-lane="right"] { --lane: var(--roadpath-lane-right); }
+
+/* ---------- The line ---------- */
+
+.roadpath-seg {
+  display: block;
+  overflow: visible;
+}
+
+.roadpath-seg path {
+  fill: none;
+  stroke: var(--roadpath-ink);
+  stroke-width: var(--roadpath-stroke);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+/* The road ahead only exists while walking; otherwise the walked line is whole. */
+.roadpath-ahead { display: none; }
+
+.roadpath[data-walking] .roadpath-ahead {
+  display: inline;
+  stroke-dasharray: var(--roadpath-dash);
+}
+
+.roadpath[data-walking] .roadpath-walked {
+  stroke-dasharray: 1000 1010;
+  stroke-dashoffset: var(--roadpath-gap, 1004);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .roadpath[data-walking] .roadpath-ahead { display: none; }
+  .roadpath[data-walking] .roadpath-walked { stroke-dasharray: none; }
+}
+
+/* ---------- Stops ---------- */
+
+.roadpath-body {
+  position: relative;
+}
+
+.roadpath-run {
+  position: absolute;
+  top: 0;
+  width: 40px;
+  height: 100%;
+}
+
+.roadpath-stamp {
+  position: absolute;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  width: var(--roadpath-stamp);
+  transform: translateX(-50%);
+}
+
+.roadpath-block {
+  position: relative;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+/* TODO(Stamp): placeholder until ./Stamp lands. */
+.roadpath-stamp-todo {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 1;
+  padding: 0.375rem;
+  border: 1.5px solid var(--roadpath-ink);
+  border-radius: 2px;
+  background: var(--road-paper);
+  color: var(--road-ink-soft);
+  font-family: var(--road-display);
+  font-size: var(--road-step--1);
+  font-weight: 600;
+  line-height: 1.1;
+  text-align: center;
+}
+
+/* ---------- The end: an empty stamp frame ---------- */
+
+.roadpath-end {
+  position: relative;
+}
+
+.roadpath-frame {
+  position: relative;
+  padding: clamp(1.5rem, 1rem + 2vw, 2.5rem);
+}
+
+.roadpath-frame-line {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.roadpath-frame-line rect {
+  fill: none;
+  stroke: var(--roadpath-ink);
+  stroke-width: var(--roadpath-stroke);
+  stroke-dasharray: var(--roadpath-dash);
+  stroke-linecap: round;
+}
+
+.roadpath-frame-body {
+  position: relative;
+}
+
+/* ---------- Desktop: a meandering road, blocks on alternate sides ---------- */
+
+@media (min-width: 860px) {
+  .roadpath-turn {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1000 / 150;
+  }
+
+  .roadpath-endrun { display: none; }
+
+  .roadpath-body {
+    min-height: calc(var(--roadpath-stamp) + 3rem);
+    padding-bottom: 2.5rem;
+  }
+
+  .roadpath-run { left: calc(var(--lane) - 20px); }
+
+  .roadpath-stamp {
+    top: 0;
+    left: var(--lane);
+  }
+
+  .roadpath-stop[data-lane="left"] .roadpath-block {
+    margin-left: calc(var(--lane) + var(--roadpath-gutter));
+  }
+
+  .roadpath-stop[data-lane="right"] .roadpath-block {
+    margin-right: calc(100% - var(--lane) + var(--roadpath-gutter));
+  }
+
+  .roadpath-frame {
+    width: min(40rem, 100%);
+    margin-inline: auto;
+  }
+}
+
+/* ---------- Mobile: one rail on the left, blocks to its right ---------- */
+
+@media (max-width: 859.98px) {
+  .roadpath {
+    --roadpath-stamp: 4.25rem;
+  }
+
+  .roadpath-turn { display: none; }
+
+  .roadpath-body {
+    min-height: calc(var(--roadpath-rail-gap) + var(--roadpath-stamp) + 1.5rem);
+    padding: var(--roadpath-rail-gap) 0 0.5rem calc(var(--roadpath-rail) + var(--roadpath-stamp) / 2 + 1rem);
+  }
+
+  .roadpath-run { left: calc(var(--roadpath-rail) - 20px); }
+
+  .roadpath-stamp {
+    top: var(--roadpath-rail-gap);
+    left: var(--roadpath-rail);
+  }
+
+  /* The rail drops onto the frame's corner and carries on as its left edge. */
+  .roadpath-endrun {
+    width: 40px;
+    height: var(--roadpath-rail-gap);
+    margin-left: calc(var(--roadpath-rail) - 20px);
+  }
+
+  .roadpath-frame {
+    margin-left: var(--roadpath-rail);
+  }
+}
