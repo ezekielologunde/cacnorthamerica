@@ -10,6 +10,14 @@ tags: [project/cacnorthamerica]
 
 Related: [[Project]] · [[Decisions]] · [[Features]] · [[Payments]] · [[Security]]
 
+## 2026-11-29
+
+- Zones: corrected the two swapped First in the Americas entries in
+  `lib/churches.ts` against cacfirstintheamericas.org. Jamaica (112-17 Francis
+  Lewis Blvd) is Mountain of Blessing; Newark is Mountain of Joy at
+  1097-1099 South Orange Ave (was "Mountain of Blessings", 169B Clinton Ave).
+  Both now link to their branch pages.
+
 ## 2026-11-28
 
 - Zones page: optional `website` on `MemberChurch` (lib/churches.ts) and a
