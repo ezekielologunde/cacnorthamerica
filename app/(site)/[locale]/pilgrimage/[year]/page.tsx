@@ -7,13 +7,12 @@ import { MobileStickyCta } from "@/components/events/MobileStickyCta";
 import { FooterExperience } from "@/components/sections/FooterExperience";
 import { Reveal } from "@/components/ui/Reveal";
 import { RevealText } from "@/components/ui/RevealText";
-import { BookingBand, ZelleCopy } from "@/components/pilgrimage/journey/BookingBand";
-import { DatesBlock } from "@/components/pilgrimage/journey/DatesBlock";
+import { ZelleCopy } from "@/components/pilgrimage/journey/BookingBand";
+import { Ticket } from "@/components/pilgrimage/journey/Ticket";
 import { JourneyLine } from "@/components/pilgrimage/journey/JourneyLine";
 import { PhotoMarquee } from "@/components/pilgrimage/journey/PhotoMarquee";
 import { EDITION_HERO_COLUMNS, EDITION_MOSAIC, EDITION_STRIP, PHOTOS, type TripPhoto } from "@/components/pilgrimage/journey/photos";
 import Image from "next/image";
-import type { CSSProperties } from "react";
 import Link from "next/link";
 import { ArrowLeft, Check, Download, ExternalLink, Flag, Info, MapPin, Phone, X } from "lucide-react";
 import { specialEvents, PILGRIMAGE_EVENT_ID } from "@/lib/events";
@@ -96,12 +95,6 @@ const stops: { id: string; name: string; text: string[]; photo: { src: string; a
 
 const roleLine = { "Led by": "Leads the pilgrimage", "Directed by": "Directs the pilgrimage" } as const;
 
-/** A strip that blends one band's colour into the next (decoration only). */
-function Flow({ from, via, to }: { from: string; via?: string; to: string }) {
-  const style: CSSProperties = { background: `linear-gradient(to bottom, ${[from, via, to].filter(Boolean).join(", ")})` };
-  return <div className="pjc-flow" style={style} aria-hidden />;
-}
-const SAND = "var(--pjc-sand)";
 
 export default async function PilgrimageEditionPage({
   params,
@@ -152,8 +145,10 @@ export default async function PilgrimageEditionPage({
       <Nav heroDark />
       {e.status === "past" && <PastEventBanner />}
 
-      {/* Hero: the headline on solid blue, past pilgrims' photos drifting beside it */}
-      <section className="pjc-hero pjc-blue" aria-labelledby="pj-title">
+      {/* Hero: the headline on solid ink, past pilgrims' photos drifting beside it */}
+      <section className="pjc-hero" aria-labelledby="pj-title">
+        <div className="pj-hero__glow pj-hero__glow--gold" aria-hidden />
+        <div className="pj-hero__glow pj-hero__glow--red" aria-hidden />
         <div className="pjc-hero__grid">
           <div className="pjc-hero__text">
             <Link href="/pilgrimage" className="pj-hero__back">
@@ -183,49 +178,36 @@ export default async function PilgrimageEditionPage({
           </div>
         </div>
       </section>
-      <Flow from="var(--blue)" via="var(--ember)" to="var(--gold)" />
 
-      {/* The dates, in full colour, on gold */}
-      <section className="pj-sec pjc-gold pjc-dates-sec" aria-labelledby="pj-dates-title">
+      {/* The trip as a boarding pass, overlapping the hero's bottom edge */}
+      <section className="pj-sec pjt-sec" aria-label={`Booking the ${e.year} pilgrimage`}>
         <div className="pj-wrap">
-          <div className="pjc-dates-head">
-            <h2 id="pj-dates-title" className="pj-h2">{e.dates.label}</h2>
-            <p>From {e.departure}, to {e.destination} only.</p>
-          </div>
-          <Reveal>
-            <DatesBlock start={e.dates.start} end={e.dates.end} year={e.year} destination={e.destination} departure={e.departure} />
-          </Reveal>
+          <Ticket
+            year={e.year}
+            dates={e.dates.label}
+            start={e.dates.start}
+            end={e.dates.end}
+            departure={e.departure}
+            destination={e.destination}
+            price={price}
+            deposit={deposit}
+            zelle={e.zelle}
+            registerHref={isOpen ? reg : null}
+          />
         </div>
       </section>
-      <Flow from="var(--gold)" to="var(--cream)" />
-
-      {/* The booking facts in one band */}
-      <section className="pj-sec pj-cream" aria-label={`Booking the ${e.year} pilgrimage`}>
-        <div className="pj-wrap">
-          <Reveal>
-            <BookingBand
-              dates={e.dates.label}
-              departure={e.departure}
-              price={price}
-              deposit={deposit}
-              zelle={e.zelle}
-              contacts={e.contacts}
-              registerHref={isOpen ? reg : null}
-            />
-          </Reveal>
-        </div>
-      </section>
-      <Flow from="var(--cream)" to="var(--ember)" />
 
       {/* A long strip of past pilgrims' photos */}
-      <section className="pj-sec pjc-ember pjc-strip-sec" aria-labelledby="pj-strip-title">
+      <section className="pj-sec pj-dark" aria-labelledby="pj-strip-title">
+        <div className="pj-hero__glow pj-hero__glow--gold" aria-hidden />
         <div className="pj-wrap">
-          <h2 id="pj-strip-title" className="pj-h2">On the road <em>together.</em></h2>
-          <p className="pj-lead">Pilgrims from the CACNA Latunde Region on past journeys to the Holy Land.</p>
+          <div className="pjc-strip-head">
+            <h2 id="pj-strip-title" className="pj-h2">On the road <em>together.</em></h2>
+            <p className="pj-lead">Pilgrims from the CACNA Latunde Region on past journeys to the Holy Land.</p>
+          </div>
           <PhotoMarquee photos={EDITION_STRIP} label="Photo strip from past pilgrimages" />
         </div>
       </section>
-      <Flow from="var(--ember)" to={SAND} />
 
       {/* The road: four places on a gold dashed line, drawn as you scroll */}
       <section id="the-road" className="pj-sec pj-sand" aria-labelledby="pj-road-title">
@@ -259,7 +241,7 @@ export default async function PilgrimageEditionPage({
                         <ul className="pjc-thumbs">
                           {s.more.map((p) => (
                             <li key={p.src}>
-                              <Image src={p.src} alt={p.alt} fill loading="lazy" sizes="(min-width: 761px) 250px, 42vw" style={p.position ? { objectPosition: p.position } : undefined} />
+                              <Image src={p.src} alt={p.alt} fill loading="lazy" sizes="(min-width: 761px) 250px, 45vw" style={p.position ? { objectPosition: p.position } : undefined} />
                             </li>
                           ))}
                         </ul>
@@ -291,12 +273,12 @@ export default async function PilgrimageEditionPage({
           </Reveal>
         </div>
       </section>
-      <Flow from={SAND} via="var(--red)" to="var(--red-deep)" />
 
       {/* Life on the pilgrimage: a mosaic from the gallery */}
-      <section className="pj-sec pjc-reddeep" aria-labelledby="pj-life-title">
+      <section className="pj-sec pj-dark" aria-labelledby="pj-life-title">
+        <div className="pj-hero__glow pj-hero__glow--red" aria-hidden />
         <div className="pj-wrap">
-          <div className="pjc-mosaic-head">
+          <div className="pjc-sec-head">
             <Reveal>
               <h2 id="pj-life-title" className="pj-h2">Life on <em>the pilgrimage.</em></h2>
               <p className="pj-lead">Prayer by the river, listening to the guide, matching shirts and the tour coaches: a few moments from past years.</p>
@@ -304,10 +286,10 @@ export default async function PilgrimageEditionPage({
             <Link href="/pilgrimage/gallery" className="pj-btn pj-btn--gold press">See the photo gallery</Link>
           </div>
           <ul className="pjc-mosaic">
-            {EDITION_MOSAIC.map((p) => (
-              <li key={p.src} className={p.portrait ? "is-tall" : undefined}>
+            {EDITION_MOSAIC.map((p, i) => (
+              <li key={p.src} className={p.portrait && i > 0 ? "is-tall" : undefined}>
                 <figure>
-                  <Image src={p.src} alt={p.alt} fill loading="lazy" sizes="(min-width: 761px) 280px, 50vw" style={p.position ? { objectPosition: p.position } : undefined} />
+                  <Image src={p.src} alt={p.alt} fill loading="lazy" sizes={i === 0 ? "(min-width: 900px) 560px, 100vw" : "(min-width: 900px) 280px, 50vw"} style={p.position ? { objectPosition: p.position } : undefined} />
                   <figcaption>{p.caption}</figcaption>
                 </figure>
               </li>
@@ -317,29 +299,25 @@ export default async function PilgrimageEditionPage({
       </section>
 
       {isOpen && (
-        <>
-          <Flow from="var(--red-deep)" to="var(--blue)" />
-          {/* How to register, in three steps */}
-          <section className="pj-sec pjc-blue" aria-labelledby="pj-how-title">
-            <div className="pj-wrap">
-              <Reveal>
-                <h2 id="pj-how-title" className="pj-h2">How to <em>register.</em></h2>
-                <p className="pj-lead">Three steps for each traveller. {price} per person; the {deposit} deposit is due now.</p>
-              </Reveal>
-              <ol className="pjc-reg-steps">
-                <li><strong>Fill in the form</strong>Fill in the registration form for each traveller.</li>
-                <li><strong>Send the deposit</strong>Send the {deposit} deposit by Zelle to {e.zelle}.</li>
-                <li><strong>Send your confirmation</strong>Send your payment confirmation to {contactNames}.</li>
-              </ol>
-              <div className="pjc-reg-actions">
-                <Link href={reg} className="pj-btn pj-btn--gold btn-sheen press">Register</Link>
-                <Link href={editionPath(e.year, "travel-tips")} className="pj-btn pj-btn--ghost press">Travel tips &amp; FAQ</Link>
-              </div>
+        /* How to register, in three steps */
+        <section className="pj-sec pj-paper" aria-labelledby="pj-how-title">
+          <div className="pj-wrap">
+            <Reveal>
+              <h2 id="pj-how-title" className="pj-h2">How to <em>register.</em></h2>
+              <p className="pj-lead">Three steps for each traveller. {price} per person; the {deposit} deposit is due now.</p>
+            </Reveal>
+            <ol className="pjc-reg-steps">
+              <li><strong>Fill in the form</strong>Fill in the registration form for each traveller.</li>
+              <li><strong>Send the deposit</strong>Send the {deposit} deposit by Zelle to {e.zelle}.</li>
+              <li><strong>Send your confirmation</strong>Send your payment confirmation to {contactNames}.</li>
+            </ol>
+            <div className="pjc-reg-actions">
+              <Link href={reg} className="pj-btn pj-btn--gold btn-sheen press">Register</Link>
+              <Link href={editionPath(e.year, "travel-tips")} className="pj-btn pj-btn--line press">Travel tips &amp; FAQ</Link>
             </div>
-          </section>
-        </>
+          </div>
+        </section>
       )}
-      <Flow from={isOpen ? "var(--blue)" : "var(--red-deep)"} to="var(--cream)" />
 
       {/* Before you go: what the price covers, paying, the flyer */}
       <section className="pj-sec pj-cream" aria-labelledby="pj-before-title">
