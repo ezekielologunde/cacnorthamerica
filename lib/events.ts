@@ -121,6 +121,15 @@ export const specialEvents: ChurchEvent[] = [
     navLabel: "Singles Game Night",
   },
   {
+    id: "singles-anchored-in-hope-2026",
+    title: "Anchored in Hope: A Night of Prayer",
+    desc: "A night of prayer on Zoom hosted by the L.E.D. Singles Ministry of Christ Apostolic Church House of Praise. \"But they that wait upon the Lord shall renew their strength; they shall mount up with wings as eagles; they shall run, and not be weary; and they shall walk, and not faint\" (Isaiah 40:31). Come as you are. Wait, worship, and be renewed. All are welcome.",
+    dateLabel: "November 14, 2026", timeLabel: "5:00 – 6:00 PM · On Zoom", month: "NOV", day: "14",
+    startLocal: "20261114T170000", endLocal: "20261114T180000",
+    location: "Zoom",
+    navLabel: "Anchored in Hope",
+  },
+  {
     id: "singles-gala-night-2026",
     title: "A Chosen Affair: 4th Annual Gala Night",
     desc: "The Love, Earnestly, & Devoted Singles Ministry invites you to an evening of elegance, meaningful fellowship, uplifting conversations, music, and celebration. Dinner and fellowship, music and entertainment, inspiring talks, and games. \"You are a chosen people, a royal priesthood\" (1 Peter 2:9). Come dressed in elegance. RSVP: https://partiful.com/e/QumRp73G61vSr7PrJ2iv?c=lnztsJ0z",
