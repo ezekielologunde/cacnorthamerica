@@ -57,6 +57,7 @@ const groups: GalleryGroup[] = [
     tone: "paper",
     photos: [
       { src: `${DIR}/group-on-a-wooden-boat.jpg`, width: 1024, height: 461, caption: "Out on the water in a wooden boat", alt: "Pilgrims in white caps sitting side by side on a wooden bench aboard a boat" },
+      { src: `${DIR}/group-on-the-galilee-boat-with-flag.jpg`, width: 1200, height: 1600, caption: "The whole group on the boat across the lake", alt: "A large group of pilgrims in white shirts and caps seated and standing on the deck of a wooden boat on the Sea of Galilee, a Nigerian flag flying at the front" },
       { src: `${DIR}/ancient-galilee-boat-sign.jpg`, width: 768, height: 901, caption: "At the Ancient Galilee Boat center by the lake", alt: "Signs for the Ancient Galilee Boat beside the Sea of Galilee, with pilgrims in white caps on the lakeside promenade" },
       { src: `${DIR}/capernaum-entrance.jpg`, width: 768, height: 1024, caption: "The gate at Capernaum, the town of Jesus", alt: "A black basalt stone gate with a sign reading Capharnaum, the Town of Jesus" },
       { src: `${DIR}/group-photo-on-mosaic-terrace.jpg`, width: 1024, height: 676, caption: "The whole group on a mosaic terrace", alt: "A large group of pilgrims in white shirts and caps posed on steps above a mosaic terrace, with palm trees behind" },

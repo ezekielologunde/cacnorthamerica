@@ -22,6 +22,7 @@ export const PHOTOS = {
   riverbank: { src: `${DIR}/baptismal-robes-by-the-river.jpg`, caption: "Gathered on the riverbank", alt: "Pilgrims in white robes gathered on the stone bank of a tree-lined river" },
   baptism1: { src: `${DIR}/jordan-river-baptism-1.jpg`, caption: "Prayer before baptism", alt: "A man in a white robe raises his hand in prayer over a woman standing waist-deep in the river, as others in white wait nearby" },
   boat: { src: `${DIR}/group-on-a-wooden-boat.jpg`, caption: "Out on the water in a wooden boat", alt: "Pilgrims in white caps sitting side by side on a wooden bench aboard a boat" },
+  boatGroup: { src: `${DIR}/group-on-the-galilee-boat-with-flag.jpg`, portrait: true, caption: "The whole group on the boat across the lake", alt: "A large group of pilgrims in white shirts and caps seated and standing on the deck of a wooden boat on the Sea of Galilee, a Nigerian flag flying at the front", position: "50% 60%" },
   boatSign: { src: `${DIR}/ancient-galilee-boat-sign.jpg`, portrait: true, caption: "By the Sea of Galilee", alt: "Signs for the Ancient Galilee Boat beside the Sea of Galilee, with pilgrims in white caps on the lakeside promenade" },
   capernaum: { src: `${DIR}/capernaum-entrance.jpg`, portrait: true, caption: "The gate at Capernaum", alt: "A black basalt stone gate with a sign reading Capharnaum, the Town of Jesus" },
   terrace: { src: `${DIR}/group-photo-on-mosaic-terrace.jpg`, caption: "The whole group on a mosaic terrace", alt: "A large group of pilgrims in white shirts and caps posed on steps above a mosaic terrace, with palm trees behind" },
@@ -63,4 +64,4 @@ export const EDITION_STRIP: TripPhoto[] = [P.terrace, P.yardenit, P.oldCity, P.m
 
 /** "Life on the pilgrimage" mosaics. */
 export const HUB_MOSAIC: TripPhoto[] = [P.walkAllNations, P.coach, P.baptism1, P.steps, P.terrace, P.ornate, P.aqueduct, P.mary];
-export const EDITION_MOSAIC: TripPhoto[] = [P.guide, P.yardenit, P.jerusalemBench, P.ruins, P.robes, P.deadSeaGroup, P.dome, P.coaches];
+export const EDITION_MOSAIC: TripPhoto[] = [P.boatGroup, P.guide, P.yardenit, P.jerusalemBench, P.ruins, P.robes, P.deadSeaGroup, P.dome];
