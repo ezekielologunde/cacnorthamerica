@@ -36,6 +36,16 @@ Related: [[Project]] · [[Decisions]] · [[Features]] · [[Payments]] · [[Secur
   `public/images/pilgrimage/` (or change the matching `<img src>`), re-render, and
   re-export the JPG/PNG.
 
+## 2026-11-28 -- pilgrimage travel tips and FAQ page
+
+- New page `/events/pilgrimage-2026/travel-tips`: a 7-question FAQ (with FAQPage structured data)
+  and 11 travel-tip cards (passport and entry, luggage, weather and dress, meals, tipping,
+  flights, health, phones and power, safety, itinerary changes). Adapted from the old
+  cacnapilgrimage.org Travel Tips page, updated to the 2027 facts: Israel only, $10/day tips,
+  $184 travel insurance, Israel entry authorization about 60 days before departure.
+  Added to the sitemap. Not yet linked from the main pilgrimage page (pending the flyer PR).
+- Cancellation and refund terms are not published; the FAQ tells people to ask the team.
+
 ## 2026-11-28 -- pilgrimage page: Israel-only content and the travel agent's inclusions
 
 - `/events/pilgrimage-2026`: removed the Egypt highlight (Burning Bush, Mount Horeb),
