@@ -10,6 +10,27 @@ tags: [project/cacnorthamerica]
 
 Related: [[Project]] · [[Decisions]] · [[Features]] · [[Payments]] · [[Security]]
 
+## 2026-11-28 -- pilgrimage: Stories and Videos pages
+
+- New page `/pilgrimage/stories`: pull-quote cards for pilgrims' stories from
+  `lib/pilgrimageStories.ts` (empty to start; only `approved: true` entries show, newest
+  first; add one only with the pilgrim's written yes), an honest empty state, and a
+  "Share your story" form (`components/pilgrimage/StoryForm.tsx`: first name, optional
+  city/church, year went 2019 to 2027 or Not sure, story 20 to 1200 characters, optional
+  email, required consent to publish, honeypot, Turnstile; no photo uploads).
+- New route `POST /api/pilgrimage/story`: the serve route's guard order, validator
+  `lib/pilgrimageStory.ts` (tests in `lib/pilgrimageStory.test.mjs`), escaped notice email
+  to cacnapilgrimage@gmail.com with mailto fallback, sheet row "Pilgrimage Story" in
+  after(). No database table, no migration. Client helper `submitPilgrimageStory` in
+  `lib/forms.ts`.
+- New page `/pilgrimage/videos`: click-to-load youtube-nocookie embeds
+  (`components/pilgrimage/PilgrimageVideoEmbed.tsx`, no autoplay, lazy iframe) from
+  `lib/pilgrimageVideos.ts` (empty to start; IDs checked against `/^[\w-]{11}$/`, tests in
+  `lib/pilgrimageVideos.test.mjs`); the empty state links to the church YouTube channel
+  from `SITE.sameAs`.
+- Both pages are in the sitemap. They carry their own header with a breadcrumb back to
+  `/pilgrimage` until `PilgrimageNav` gains `stories` and `videos` tabs.
+
 ## 2026-11-28 -- pilgrimage moves to /pilgrimage
 
 - The Holy Land Pilgrimage section now lives at `/pilgrimage` (`/itinerary`, `/register`,
