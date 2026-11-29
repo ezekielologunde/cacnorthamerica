@@ -14,8 +14,8 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { Metadata } from "next";
 import { SITE_URL, breadcrumbJsonLd } from "@/lib/site";
 
-const YOUTUBE_URL = "https://youtube.com/@cacnorthamericalatunderegi1330";
-const YOUTUBE_LIVE_URL = "https://www.youtube.com/@cacnorthamericalatunderegi1330/live";
+const YOUTUBE_URL = "https://youtube.com/@cacnorthamerica";
+const YOUTUBE_LIVE_URL = "https://www.youtube.com/@cacnorthamerica/live";
 // The channel's running "ANNUAL PROGRAM" playlist -- ported from the
 // Convention site's /live page during the Phase C content merge (2026-09).
 // Unlike the single-video featured player above (whichever one video the
