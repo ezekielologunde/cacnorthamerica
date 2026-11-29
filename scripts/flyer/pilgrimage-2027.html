@@ -1,0 +1,134 @@
+<!doctype html>
+<!--
+  Holy Land Pilgrimage 2027 flyer: source composition.
+  Render to PNG with headless Chrome (see scripts/flyer/README.md):
+    portrait 1080x1350  -> pilgrimage-2027.html
+    square   1080x1080  -> pilgrimage-2027.html?sq
+  To swap a photo (e.g. for real pilgrim photos later), replace the file in
+  public/images/pilgrimage/ or change the src of the matching <img> below.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Holy Land Pilgrimage 2027 flyer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root { --red:#C81E3A; --red-deep:#7A1128; --gold:#FDC841; --cream:#F5F6FA; --ink:#12141E; --ink-2:#1B1E2C; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html, body { width:1080px; background:var(--ink); }
+  body { height:1350px; overflow:hidden; position:relative; color:var(--cream);
+    font-family:'Plus Jakarta Sans', system-ui, sans-serif; font-weight:500;
+    background:
+      radial-gradient(900px 520px at 100% 0%, rgba(200,30,58,.38), transparent 70%),
+      radial-gradient(700px 480px at 0% 100%, rgba(253,200,65,.10), transparent 70%),
+      var(--ink); }
+  body.sq { height:1080px; }
+  .wrap { position:absolute; inset:0; padding:50px 60px 0; display:flex; flex-direction:column; }
+  .display { font-family:'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif; font-weight:800; letter-spacing:-0.035em; line-height:.9; text-transform:uppercase; }
+
+  .eyebrow { display:flex; align-items:center; gap:16px; font-weight:800; font-size:25px; letter-spacing:.16em; text-transform:uppercase; color:var(--gold); }
+  .eyebrow::before { content:""; width:46px; height:4px; background:var(--red); border-radius:2px; }
+
+  h1 { margin-top:14px; font-size:114px; }
+  h1 .l2 { display:block; font-size:98px; }
+  h1 .yr { color:var(--gold); }
+
+  .collage { position:relative; margin-top:24px; display:grid; gap:10px; grid-template-columns:1fr 1fr 1fr; grid-template-rows:296px 170px; }
+  .collage figure { overflow:hidden; border-radius:18px; position:relative; background:var(--ink-2); }
+  .collage img { width:100%; height:100%; object-fit:cover; display:block; }
+  .collage figure::after { content:""; position:absolute; inset:0; box-shadow:inset 0 0 0 1px rgba(245,246,250,.14); border-radius:18px; }
+  .p-main { grid-column:1 / 4; }
+  .p-main img { object-position:50% 60%; }
+  .p-b img { object-position:0% 0%; }
+  .p-c img { object-position:50% 55%; }
+  .p-d img { object-position:50% 50%; }
+
+  .dates { position:relative; z-index:3; align-self:flex-start; margin-top:-34px; margin-left:22px; background:var(--gold); color:var(--ink);
+    padding:14px 32px 15px; border-radius:16px; font-size:53px; box-shadow:0 14px 34px rgba(0,0,0,.5); transform:rotate(-1.6deg); }
+  .depart { margin:16px 0 0 4px; font-weight:700; font-size:29px; letter-spacing:.01em; }
+  .depart b { color:var(--gold); font-weight:800; }
+
+  .pricerow { margin-top:14px; display:flex; align-items:center; gap:24px; }
+  .price { font-size:122px; color:var(--gold); line-height:.86; }
+  .price small { display:block; font-family:'Plus Jakarta Sans'; font-weight:800; letter-spacing:.02em; text-transform:none; font-size:30px; color:var(--cream); margin-top:10px; line-height:1; }
+  .deposit { flex:1; background:var(--red); border-radius:20px; padding:20px 24px; box-shadow:0 14px 34px rgba(0,0,0,.4); }
+  .deposit .amt { font-size:58px; line-height:.95; }
+  .deposit .txt { font-weight:800; font-size:27px; margin-top:7px; line-height:1.15; }
+
+  .led { margin-top:16px; font-size:26px; line-height:1.35; font-weight:500; }
+  .led b { font-weight:800; color:var(--gold); }
+  .incl { margin-top:8px; font-size:21px; line-height:1.4; color:rgba(245,246,250,.92); }
+
+  footer { margin:auto -60px 0; background:var(--cream); color:var(--ink); padding:16px 60px 18px; display:flex; align-items:center; gap:26px; border-top:8px solid var(--gold); }
+  footer .logo { width:104px; height:104px; flex:none; object-fit:contain; }
+  footer .c { flex:1; line-height:1.3; }
+  footer .mail { font-weight:800; font-size:29px; letter-spacing:-.005em; }
+  footer .ph { font-weight:700; font-size:23px; margin-top:6px; color:#1d2030; }
+  footer .ph span { display:block; }
+  footer .reg { font-weight:800; font-size:20px; letter-spacing:.06em; text-transform:uppercase; color:var(--red-deep); margin-top:6px; }
+
+  /* ---- square ---- */
+  body.sq .wrap { padding-top:38px; }
+  body.sq .eyebrow { font-size:22px; }
+  body.sq h1 { margin-top:12px; font-size:108px; }
+  body.sq h1 .l2 { font-size:92px; }
+  body.sq .collage { margin-top:22px; grid-template-columns:1.9fr 1fr 1fr 1fr; grid-template-rows:312px; }
+  body.sq .p-main { grid-column:auto; }
+  body.sq .dates { font-size:44px; margin-top:-28px; padding:10px 26px 11px; }
+  body.sq .depart { font-size:25px; margin-top:12px; }
+  body.sq .pricerow { margin-top:14px; gap:20px; }
+  body.sq .price { font-size:108px; }
+  body.sq .price small { font-size:25px; margin-top:8px; }
+  body.sq .deposit { padding:14px 20px; }
+  body.sq .deposit .amt { font-size:48px; }
+  body.sq .deposit .txt { font-size:23px; margin-top:5px; }
+  body.sq .led { margin-top:16px; font-size:24px; }
+  body.sq .incl { display:none; }
+  body.sq footer { padding:14px 60px 16px; border-top-width:6px; gap:22px; }
+  body.sq footer .logo { width:92px; height:92px; }
+  body.sq footer .mail { font-size:25px; }
+  body.sq footer .ph { font-size:20px; margin-top:4px; }
+  body.sq footer .reg { display:none; }
+</style>
+</head>
+<body>
+<script>if (location.search.includes('sq')) document.body.classList.add('sq');</script>
+<div class="wrap">
+  <div class="eyebrow">CACNA Latunde Region</div>
+  <h1 class="display">Holy Land<span class="l2">Pilgrimage <span class="yr">2027</span></span></h1>
+
+  <div class="collage">
+    <!-- Photo slots: swap the src to change a photo. Credits: public/images/pilgrimage/CREDITS.md -->
+    <figure class="p-main"><img src="../../public/images/pilgrimage/jerusalem.jpg" alt=""></figure>
+    <figure class="p-b"><img src="../../public/images/pilgrimage/galilee.jpg" alt=""></figure>
+    <figure class="p-c"><img src="../../public/images/pilgrimage/garden-tomb.jpg" alt=""></figure>
+    <figure class="p-d"><img src="../../public/images/pilgrimage/dead-sea.jpg" alt=""></figure>
+  </div>
+
+  <div class="dates display">May 24 &ndash; June 1, 2027</div>
+  <div class="depart">Departing <b>New York (JFK)</b></div>
+
+  <div class="pricerow">
+    <div class="price display">$3,859<small>per person</small></div>
+    <div class="deposit">
+      <div class="amt display">$500 deposit</div>
+      <div class="txt">to register &middot; due now</div>
+    </div>
+  </div>
+
+  <div class="led">Led by <b>Pastor Dr. H.O. Ilufoye</b> and <b>L/Evang. Bola Mustapha</b><br>Hosted by CACNA Latunde Region</div>
+  <div class="incl">Round-trip flights from JFK &middot; 4-star hotels &middot; Breakfast and dinner daily &middot; Licensed English-speaking guide &middot; Private group coach &middot; Entrance fees &middot; Luggage handling</div>
+
+  <footer>
+    <img class="logo" src="../../public/images/logo.png" alt="Christ Apostolic Church">
+    <div class="c">
+      <div class="mail">cacnapilgrimage@gmail.com &nbsp;|&nbsp; @cacnapilgrimage</div>
+      <div class="ph"><span>L/Evang. Bola Mustapha (214) 213-5464</span><span>Pastor Dr. H.O. Ilufoye (443) 226-8748</span></div>
+    </div>
+  </footer>
+</div>
+</body>
+</html>
+

@@ -18,6 +18,24 @@ Related: [[Project]] · [[Decisions]] · [[Features]] · [[Payments]] · [[Secur
   1097-1099 South Orange Ave (was "Mountain of Blessings", 169B Clinton Ave).
   Both now link to their branch pages.
 
+## 2026-11-29 -- pilgrimage: new 2027 flyer replaces the old Nov 2026 / Egypt flyer
+
+- `/events/pilgrimage-2026` now shows a redesigned flyer
+  (`public/images/pilgrimage-2027-flyer-portrait.jpg`, 1080x1350): May 24 - June 1,
+  2027, departing JFK, $3,859 per person, $500 deposit due now, leaders, contacts,
+  no bank details and no Egypt. A 1080x1080 square version and PNG masters sit
+  beside it in `public/images/` for WhatsApp and social posts. The Event JSON-LD
+  `image` and the alt text point at the new flyer. The old
+  `pilgrimage-2026-flyer.jpg` is deleted.
+- Photos are free-licensed Holy Land site photos (no people), not pilgrim photos:
+  two CC0 and two CC BY from Wikimedia Commons. Sources, authors and licences are in
+  `public/images/pilgrimage/CREDITS.md`, with a credit line under the flyer on the page.
+  The owner has no photos from past pilgrimages; real ones can replace these later.
+- Flyer source is `scripts/flyer/pilgrimage-2027.html`, rendered by
+  `scripts/flyer/render.ps1` (headless Chrome). To swap a photo, replace the file in
+  `public/images/pilgrimage/` (or change the matching `<img src>`), re-render, and
+  re-export the JPG/PNG.
+
 ## 2026-11-28 -- pilgrimage page: Israel-only content and the travel agent's inclusions
 
 - `/events/pilgrimage-2026`: removed the Egypt highlight (Burning Bush, Mount Horeb),
