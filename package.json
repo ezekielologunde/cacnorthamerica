@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
-    "test": "node --test lib/cacWorldNews.test.mjs lib/turnstile.test.mjs lib/churches.test.mjs"
+    "test": "node --test lib/cacWorldNews.test.mjs lib/turnstile.test.mjs lib/registrationGift.test.mjs lib/cronAuth.test.mjs lib/blogMerge.test.mjs lib/contentRevalidation.test.mjs lib/navMatch.test.mjs lib/childCare.test.mjs lib/yoruba.test.mjs lib/social/limits.test.mjs lib/social/dispatcher.test.mjs lib/social/adapters.test.mjs lib/social/cloudinary.test.mjs lib/social/supabase-store.test.mjs lib/churches.test.mjs && node scripts/check-adsense.mjs && node scripts/check-network.mjs"
   },
   "dependencies": {
     "@stripe/react-stripe-js": "^7.0.1",
@@ -19,7 +19,7 @@
     "framer-motion": "^12.40.0",
     "lenis": "^1.3.23",
     "lucide-react": "^1.17.0",
-    "next": "16.4.3",
+    "next": "16.4.6",
     "next-intl": "^4.13.2",
     "react": "19.2.4",
     "react-dom": "19.2.4",
@@ -32,7 +32,7 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
-    "eslint-config-next": "16.4.3",
+    "eslint-config-next": "16.4.6",
     "tailwindcss": "^4",
     "typescript": "^5"
   }
