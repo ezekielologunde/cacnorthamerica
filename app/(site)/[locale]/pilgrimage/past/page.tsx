@@ -1,15 +1,21 @@
 import { Nav } from "@/components/navigation/Nav";
-import "@/app/(site)/[locale]/mobile-events-media.css";
+import "@/components/pilgrimage/journey/journey.css";
+import "../hub.css";
 import { FooterExperience } from "@/components/sections/FooterExperience";
-import { PilgrimageHeroBand } from "@/components/pilgrimage/PilgrimageHeroBand";
+import { Reveal } from "@/components/ui/Reveal";
+import { RevealText } from "@/components/ui/RevealText";
+import { MoreOnPilgrimage } from "../MoreOnPilgrimage";
+import Image from "next/image";
 import Link from "next/link";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { SITE_URL, breadcrumbJsonLd } from "@/lib/site";
 import { editionPath, pastEditions } from "@/lib/pilgrimages";
 import { setRequestLocale } from "next-intl/server";
 import type { Metadata } from "next";
 
 // Previous editions, newest first, from lib/pilgrimages.ts. Years only for
-// now: no facts are recorded for them yet.
+// now: no facts are recorded for them yet, and none of the photos we hold is
+// tagged with a year, so no photo is placed under one.
 
 export const revalidate = 3600;
 
@@ -27,9 +33,10 @@ export default async function PilgrimagePastPage({ params }: { params: Promise<{
   const { locale } = await params;
   setRequestLocale(locale);
   const past = pastEditions();
+  const first = past.length > 0 ? past[past.length - 1].year : undefined;
 
   return (
-    <main id="main-content">
+    <main id="main-content" className="pjh">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -44,31 +51,109 @@ export default async function PilgrimagePastPage({ params }: { params: Promise<{
         }}
       />
       <Nav heroDark />
-      <PilgrimageHeroBand
-        title="Past pilgrimages"
-        image="/images/pilgrimage/past/group-among-ancient-ruins.jpg"
-        imageAlt="A large group of CACNA pilgrims in caps posing among ancient stone ruins"
-        intro={<>A journey to the Holy Land every year since 2019.</>}
-      />
-      <section className="mm-sec" style={{ background: "var(--cream)", padding: "clamp(56px,7vw,90px) clamp(20px,5vw,64px)" }}>
-        <div style={{ maxWidth: 720, margin: "0 auto" }}>
-          <h2 style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: "clamp(26px,3.5vw,42px)", color: "var(--ink)", margin: "0 0 20px" }}>By year</h2>
-          <ul style={{ margin: 0, padding: 0, listStyle: "none", display: "flex", flexWrap: "wrap", gap: 12 }}>
-            {past.map((e) => (
-              <li key={e.year}>
-                <Link href={editionPath(e.year)} className="mm-tap" style={{ display: "inline-block", padding: "12px 20px", borderRadius: 14, background: "var(--paper)", border: "1px solid var(--line)", color: "var(--ink)", fontWeight: 800, textDecoration: "none" }}>
-                  {e.year}
-                </Link>
-              </li>
-            ))}
-          </ul>
-          <p style={{ fontSize: 15, color: "var(--ink-soft)", lineHeight: 1.65, margin: "24px 0 0" }}>
-            See the <Link href="/pilgrimage/gallery" style={{ color: "var(--red)", fontWeight: 700 }}>photo gallery</Link>,{" "}
-            <Link href="/pilgrimage/stories" style={{ color: "var(--red)", fontWeight: 700 }}>pilgrim stories</Link> and{" "}
-            <Link href="/pilgrimage/videos" style={{ color: "var(--red)", fontWeight: 700 }}>videos</Link> from earlier groups.
-          </p>
+
+      <section className="pj-hero pjh-hero--sub" aria-labelledby="pjh-past-title">
+        <Image
+          src="/images/pilgrimage/past/group-among-ancient-ruins.jpg"
+          alt="A large group of CACNA pilgrims in caps posing among ancient stone ruins"
+          fill
+          preload
+          sizes="100vw"
+          quality={80}
+          className="pj-hero__img"
+          style={{ objectPosition: "50% 45%" }}
+        />
+        <div className="pj-hero__shade" aria-hidden />
+        <div className="pj-hero__fade" aria-hidden />
+        <div className="pj-hero__glow pj-hero__glow--gold" aria-hidden />
+        <div className="pj-hero__grid">
+          <div>
+            <Link href="/pilgrimage" className="pj-hero__back">
+              <ArrowLeft size={14} strokeWidth={2.5} aria-hidden /> The pilgrimage
+            </Link>
+            <h1 id="pjh-past-title">
+              <RevealText immediate>Past</RevealText>
+              <br />
+              <RevealText immediate delay={0.12} style={{ color: "var(--red)" }}>pilgrimages</RevealText>
+            </h1>
+            <Reveal delay={160}>
+              <p className="pj-hero__lead" style={{ marginBottom: 0 }}>
+                We have gone to the Holy Land every year since 2019. These are the years already behind us, newest first.
+              </p>
+            </Reveal>
+          </div>
         </div>
       </section>
+
+      <section className="pj-sec pj-cream" aria-labelledby="pjh-years-title">
+        <div className="pj-wrap">
+          <div className="pjh-years-head">
+            <Reveal>
+              <h2 id="pjh-years-title" className="pj-h2">
+                By year{first ? "," : ""}
+                {first && (
+                  <>
+                    <br />
+                    <em>back to {first}.</em>
+                  </>
+                )}
+              </h2>
+            </Reveal>
+            <Reveal delay={80}>
+              <p className="pj-lead">
+                Each year has its own page. We are still writing them up, so for now each one points you to the photos and stories
+                we hold.
+              </p>
+            </Reveal>
+          </div>
+          <Reveal>
+            <ol className="pjh-years">
+              {past.map((e) => (
+                <li key={e.year}>
+                  <Link href={editionPath(e.year)} className="pjh-year">
+                    <span className="pjh-year__num">{e.year}</span>
+                    <span className="pjh-year__label">The {e.year} pilgrimage</span>
+                    <span className="pjh-year__go" aria-hidden>
+                      <ArrowRight size={18} strokeWidth={2.5} />
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ol>
+          </Reveal>
+        </div>
+      </section>
+
+      <section className="pj-sec pj-sand" aria-labelledby="pjh-notes-title">
+        <div className="pj-wrap">
+          <Reveal>
+            <h2 id="pjh-notes-title" className="pj-h2">Photos and stories</h2>
+          </Reveal>
+          <div className="pjh-notes">
+            <Reveal>
+              <div className="pj-box pjh-prose" style={{ height: "100%" }}>
+                <h3 className="pj-h3">Not yet sorted by year</h3>
+                <p>
+                  The photographs we have from these years are not yet sorted by year, so for now they hang together in{" "}
+                  <Link href="/pilgrimage/gallery">the gallery</Link>. What pilgrims wrote about their journey is in{" "}
+                  <Link href="/pilgrimage/stories">their stories</Link>.
+                </p>
+              </div>
+            </Reveal>
+            <Reveal delay={80}>
+              <div className="pj-box pjh-prose" style={{ height: "100%" }}>
+                <h3 className="pj-h3">More to come</h3>
+                <p>More years&apos; photos and stories will be added here as pilgrims send them in.</p>
+                <p>
+                  Going this time? <Link href="/pilgrimage">The pilgrimage page</Link> has the trip that is open now.
+                </p>
+              </div>
+            </Reveal>
+          </div>
+        </div>
+      </section>
+
+      <MoreOnPilgrimage omit="past" />
       <FooterExperience />
     </main>
   );
