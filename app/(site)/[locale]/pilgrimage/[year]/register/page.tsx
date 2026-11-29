@@ -1,22 +1,22 @@
 import { Nav } from "@/components/navigation/Nav";
 import "@/app/(site)/[locale]/mobile-events-media.css";
+import "@/components/pilgrimage/journey/journey.css";
+import "./register.css";
 import { FooterExperience } from "@/components/sections/FooterExperience";
-import { PilgrimageNav } from "@/components/pilgrimage/PilgrimageNav";
-import { PilgrimageHeroBand } from "@/components/pilgrimage/PilgrimageHeroBand";
 import { PilgrimageRegisterForm } from "@/components/pilgrimage/PilgrimageRegisterForm";
 import { Reveal } from "@/components/ui/Reveal";
+import { RevealText } from "@/components/ui/RevealText";
+import Image from "next/image";
 import Link from "next/link";
-import { Phone, ShieldCheck } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Phone, ShieldCheck, X } from "lucide-react";
 import { SITE_URL, breadcrumbJsonLd } from "@/lib/site";
 import { PILGRIMAGE_INBOX } from "@/lib/pilgrimageRegistration";
-import { editionPath, editionWithFacts, formatUsd, getEdition, openEdition } from "@/lib/pilgrimages";
+import { currentEdition, editionPath, editionWithFacts, formatUsd, getEdition, openEdition } from "@/lib/pilgrimages";
 import { notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
 import type { Metadata } from "next";
 
 export const revalidate = 3600;
-
-const SECTION_PAD = "clamp(56px,7vw,90px) clamp(20px,5vw,64px)";
 
 export async function generateMetadata({ params }: { params: Promise<{ year: string }> }): Promise<Metadata> {
   const edition = getEdition((await params).year);
@@ -31,22 +31,7 @@ export async function generateMetadata({ params }: { params: Promise<{ year: str
   };
 }
 
-const stepsFor = (deposit: string, zelle: string) => [
-  {
-    title: "Fill in the form",
-    body: "Tell us who is travelling, your room preference and an emergency contact. You get a reference code as soon as you send it.",
-  },
-  {
-    title: `Send the ${deposit} deposit by Zelle`,
-    body: `Zelle ${deposit} per person to ${zelle} and put your reference code (it starts with PIL-) in the memo.`,
-  },
-  {
-    title: "The team confirms",
-    body: "Once your Zelle is matched to your registration, the pilgrimage team gets in touch to confirm your place.",
-  },
-];
-
-// Same wording as the main pilgrimage page (app/(site)/[locale]/pilgrimage/page.tsx).
+// Same wording as the edition page (app/(site)/[locale]/pilgrimage/[year]/page.tsx).
 const included = [
   "Round-trip flights from New York (JFK), airline taxes included as known today",
   "Transfers between the airport and hotels in Israel",
@@ -65,7 +50,42 @@ const notIncluded = [
   "Israel entry authorization: about $7–$20, to be completed at least 60 days before departure",
 ];
 
-const h2Style: React.CSSProperties = { fontFamily: "var(--font-display)", fontWeight: 800, fontSize: "clamp(28px,4vw,48px)", letterSpacing: "-.8px", color: "var(--ink)", margin: "0 0 28px", lineHeight: 1 };
+// Bank transfer details, as on the edition page's payment block. Shown only there and here.
+const WIRE = { bank: "Truist Bank", routing: "055003308", account: "1210006673307" };
+
+const HERO = {
+  src: "/images/pilgrimage/past/group-by-tour-coach.jpg",
+  alt: "CACNA pilgrims in maroon shirts in front of their tour coach on a past pilgrimage",
+};
+
+function MoreOnThePilgrimage({ year }: { year: number }) {
+  const links = [
+    { href: editionPath(year), label: "The journey" },
+    { href: editionPath(year, "itinerary"), label: "Itinerary" },
+    { href: editionPath(year, "travel-tips"), label: "Travel tips & FAQ" },
+    { href: "/pilgrimage/gallery", label: "Photo gallery" },
+    { href: "/pilgrimage/stories", label: "Pilgrim stories" },
+    { href: "/pilgrimage/videos", label: "Videos" },
+    { href: "/pilgrimage/past", label: "Past pilgrimages" },
+  ];
+  return (
+    <section className="pj-sec pj-cream" aria-labelledby="pr-more-title">
+      <div className="pj-wrap">
+        <h2 id="pr-more-title" className="pj-h3">More on the pilgrimage</h2>
+        <ul className="pr-more">
+          {links.map((l) => (
+            <li key={l.href}>
+              <Link href={l.href}>
+                {l.label}
+                <ArrowRight size={18} strokeWidth={2.4} aria-hidden />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
 
 export default async function PilgrimageRegisterPage({
   params,
@@ -81,9 +101,11 @@ export default async function PilgrimageRegisterPage({
   if (!e) return <RegistrationClosed year={edition.year} />;
   const PAGE_PATH = editionPath(e.year, "register");
   const deposit = formatUsd(e.deposit);
+  const price = formatUsd(e.price);
+  const contactNames = e.contacts.map((c) => c.name).join(" or ");
 
   return (
-    <main id="main-content">
+    <main id="main-content" className="pr-page">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -100,110 +122,159 @@ export default async function PilgrimageRegisterPage({
       />
       <Nav heroDark />
 
-      <PilgrimageHeroBand
-        title="Register for the pilgrimage"
-        image="/images/pilgrimage/past/group-by-tour-coach.jpg"
-        imageAlt="CACNA pilgrims in maroon shirts in front of their tour coach on a past pilgrimage"
-        imagePosition="50% 30%"
-        intro={<>{e.destination}, departing {e.departure}. {formatUsd(e.price)} per person, and a {deposit} deposit by Zelle holds your place.</>}
-      />
-
-      <PilgrimageNav current="register" />
-
-      {/* How registering works */}
-      <section aria-labelledby="how-heading" className="mm-sec" style={{ background: "var(--cream)", padding: SECTION_PAD }}>
-        <div style={{ maxWidth: 960, margin: "0 auto" }}>
-          <Reveal>
-            <h2 id="how-heading" style={h2Style}>How registering works</h2>
-          </Reveal>
-          <ol style={{ margin: 0, padding: 0, listStyle: "none", display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,260px),1fr))", gap: 16 }}>
-            {stepsFor(deposit, e.zelle).map((s, i) => (
-              <li key={s.title}>
-                <Reveal delay={i * 60}>
-                  <div style={{ background: "var(--paper)", border: "1px solid var(--line)", borderRadius: 18, padding: "22px 24px", height: "100%", boxSizing: "border-box" }}>
-                    <div aria-hidden style={{ fontSize: 11, fontWeight: 800, letterSpacing: "2px", textTransform: "uppercase", color: "var(--red)", marginBottom: 8 }}>
-                      Step {i + 1}
-                    </div>
-                    <h3 style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: 21, letterSpacing: "-.3px", color: "var(--ink)", margin: "0 0 10px" }}>{s.title}</h3>
-                    <p style={{ fontSize: 15, color: "var(--ink-soft)", lineHeight: 1.65, margin: 0, overflowWrap: "anywhere" }}>{s.body}</p>
-                  </div>
-                </Reveal>
-              </li>
-            ))}
-          </ol>
+      <section className="pj-hero pr-hero" aria-labelledby="pr-title">
+        <Image src={HERO.src} alt={HERO.alt} fill preload sizes="100vw" quality={80} className="pj-hero__img" />
+        <div className="pj-hero__shade" aria-hidden />
+        <div className="pj-hero__fade" aria-hidden />
+        <div className="pj-hero__glow pj-hero__glow--gold" aria-hidden />
+        <div className="pj-hero__grid">
+          <div>
+            <Link href={editionPath(e.year)} className="pj-hero__back">
+              <ArrowLeft size={14} strokeWidth={2.5} aria-hidden /> The {e.year} pilgrimage
+            </Link>
+            <h1 id="pr-title">
+              <RevealText immediate>Register for the</RevealText>
+              <br />
+              <RevealText immediate delay={0.12} style={{ color: "var(--red)" }}>{`${e.year} pilgrimage`}</RevealText>
+            </h1>
+            <Reveal delay={160}>
+              <p className="pj-hero__lead">
+                {e.destination}, {e.dates.label}, departing {e.departure}. <span className="pj-nums">{price}</span> per person, and a{" "}
+                <span className="pj-nums">{deposit}</span> deposit by Zelle holds your place.
+              </p>
+            </Reveal>
+            <Reveal delay={240}>
+              <div className="pj-hero__actions">
+                <a href="#register-form" className="pj-btn pj-btn--gold pr-btn-gold btn-sheen press">Go to the form</a>
+              </div>
+            </Reveal>
+          </div>
         </div>
       </section>
 
-      {/* Form */}
-      <section id="register-form" style={{ background: "var(--cream-2)", padding: SECTION_PAD, scrollMarginTop: 72 }}>
-        <div style={{ maxWidth: 720, margin: "0 auto", background: "var(--paper)", borderRadius: 20, border: "1px solid var(--line)", padding: "clamp(20px,3.5vw,40px)", boxShadow: "0 16px 48px rgba(18,20,30,.06)", position: "relative" }}>
-          <PilgrimageRegisterForm edition={e.year} />
-        </div>
-        <div style={{ maxWidth: 720, margin: "20px auto 0", display: "flex", gap: 12, alignItems: "flex-start", padding: "16px 20px", background: "var(--paper)", border: "1px solid var(--line)", borderRadius: 14, boxSizing: "border-box" }}>
-          <ShieldCheck size={20} color="var(--red)" strokeWidth={2.2} aria-hidden style={{ flexShrink: 0, marginTop: 2 }} />
-          <p style={{ margin: 0, fontSize: 14.5, color: "var(--ink-soft)", lineHeight: 1.65 }}>
-            <strong style={{ color: "var(--ink)" }}>Your privacy.</strong> We never ask for passport numbers or dates of birth on this site. The pilgrimage team collects those privately from each traveler later. What you send here goes only to the pilgrimage team and is used only to organise this trip. See the{" "}
-            <Link href="/privacy" style={{ color: "var(--red)", fontWeight: 700 }}>privacy policy</Link>.
+      {/* How registering works, then the form on its card */}
+      <section className="pj-sec pj-cream" aria-labelledby="pr-how-title">
+        <div className="pj-wrap">
+          <Reveal>
+            <h2 id="pr-how-title" className="pj-h2">How registering works</h2>
+            <p className="pj-lead">Three steps, in this order. The reference code from step one goes in your Zelle memo in step two.</p>
+          </Reveal>
+          <ol className="pr-steps">
+            <li className="pr-step">
+              <span className="pr-step__n" aria-hidden>1</span>
+              <div>
+                <h3>Fill in the form</h3>
+                <p>Tell us who is travelling, your room preference and an emergency contact. You get a reference code as soon as you send it.</p>
+              </div>
+            </li>
+            <li className="pr-step">
+              <span className="pr-step__n" aria-hidden>2</span>
+              <div>
+                <h3>Send the {deposit} deposit by Zelle</h3>
+                <p>Zelle <strong>{deposit} per person</strong> to <strong>{e.zelle}</strong> and put your reference code (it starts with PIL-) in the memo.</p>
+              </div>
+            </li>
+            <li className="pr-step">
+              <span className="pr-step__n" aria-hidden>3</span>
+              <div>
+                <h3>The team confirms</h3>
+                <p>Once your Zelle is matched to your registration, the pilgrimage team gets in touch to confirm your place.</p>
+              </div>
+            </li>
+          </ol>
+
+          <div id="register-form" className="pr-sheet" style={{ scrollMarginTop: 88 }}>
+            <PilgrimageRegisterForm edition={e.year} />
+          </div>
+          <p className="pr-privacy">
+            <ShieldCheck size={20} strokeWidth={2.2} aria-hidden />
+            <span>
+              <strong>Your privacy.</strong> We never ask for passport numbers or dates of birth on this site. The pilgrimage team collects those privately from each traveler later. What you send here goes only to the pilgrimage team and is used only to organise this trip. See the{" "}
+              <Link href="/privacy" className="pr-inline-link">privacy policy</Link>.
+            </span>
           </p>
         </div>
       </section>
 
-      {/* What's included */}
-      <section aria-labelledby="included-heading" className="mm-sec" style={{ background: "var(--cream)", padding: SECTION_PAD }}>
-        <div style={{ maxWidth: 960, margin: "0 auto", display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,420px),1fr))", gap: "clamp(28px,4vw,48px)" }}>
+      {/* Paying by wire, what the price covers */}
+      <section className="pj-sec pj-paper" aria-labelledby="pr-pay-title">
+        <div className="pj-wrap">
+          <div className="pj-pay" style={{ marginTop: 0, alignItems: "start" }}>
+            <Reveal>
+              <h2 id="pr-pay-title" className="pj-h2" style={{ fontSize: "clamp(28px,3.6vw,44px)" }}>Paying by bank transfer instead</h2>
+              <p className="pj-lead">If Zelle does not work for you, the deposit can also go by wire or transfer to the pilgrimage account.</p>
+            </Reveal>
+            <Reveal delay={80}>
+              <div className="pj-box pr-paybox" style={{ borderWidth: 2 }}>
+                <dl className="pr-wire" style={{ marginTop: 0 }}>
+                  <dt>Bank</dt>
+                  <dd>{WIRE.bank}, wire / transfer</dd>
+                  <dt>Routing</dt>
+                  <dd className="pj-nums">{WIRE.routing}</dd>
+                  <dt>Account</dt>
+                  <dd className="pj-nums">{WIRE.account}</dd>
+                </dl>
+                <p>Send all payment confirmations to {contactNames}.</p>
+              </div>
+            </Reveal>
+          </div>
+
           <Reveal>
-            <h2 id="included-heading" style={{ ...h2Style, fontSize: "clamp(26px,3.5vw,42px)", margin: "0 0 24px" }}>What&apos;s included</h2>
-            <ul style={{ margin: 0, padding: 0, listStyle: "none", display: "flex", flexDirection: "column", gap: 12 }}>
-              {included.map((item) => (
-                <li key={item} style={{ display: "flex", gap: 12, alignItems: "flex-start", fontSize: 15, color: "var(--ink-soft)", lineHeight: 1.6 }}>
-                  <span aria-hidden style={{ flexShrink: 0, marginTop: 7, width: 7, height: 7, borderRadius: "50%", background: "var(--gold)", display: "inline-block" }} />
-                  {item}
-                </li>
-              ))}
-            </ul>
+            <h2 id="pr-cost-title" className="pj-h2" style={{ fontSize: "clamp(28px,3.6vw,44px)", marginTop: "clamp(48px,6vw,72px)" }}>What {price} covers</h2>
           </Reveal>
-          <Reveal delay={120}>
-            <div style={{ padding: "20px 22px", background: "var(--paper)", border: "1px solid var(--line)", borderRadius: 16 }}>
-              <h3 style={{ fontSize: 11, fontWeight: 800, letterSpacing: "2px", textTransform: "uppercase", color: "var(--ink-soft)", margin: "0 0 10px" }}>Not included</h3>
-              <ul style={{ margin: 0, padding: 0, listStyle: "none", display: "flex", flexDirection: "column", gap: 8 }}>
-                {notIncluded.map((item) => (
-                  <li key={item} style={{ fontSize: 14, color: "var(--ink-soft)", lineHeight: 1.6 }}>{item}</li>
-                ))}
-              </ul>
-            </div>
-            <p style={{ fontSize: 14.5, color: "var(--ink-soft)", lineHeight: 1.65, margin: "16px 0 0" }}>
-              See the <Link href={editionPath(e.year, "itinerary")} style={{ color: "var(--red)", fontWeight: 700 }}>sample itinerary</Link> and the{" "}
-              <Link href={editionPath(e.year, "travel-tips")} style={{ color: "var(--red)", fontWeight: 700 }}>travel tips &amp; FAQ</Link>.
-            </p>
-          </Reveal>
+          <div className="pj-two" aria-labelledby="pr-cost-title" role="group">
+            <Reveal>
+              <div className="pj-box" style={{ height: "100%", background: "var(--cream)" }}>
+                <h3 className="pj-h3">What&apos;s included</h3>
+                <ul className="pj-list pj-list--yes">
+                  {included.map((item) => <li key={item}><Check size={18} strokeWidth={2.6} aria-hidden /><span><span className="sr-only">Included: </span>{item}</span></li>)}
+                </ul>
+              </div>
+            </Reveal>
+            <Reveal delay={80}>
+              <div className="pj-box" style={{ height: "100%", background: "var(--cream)" }}>
+                <h3 className="pj-h3">Not included</h3>
+                <ul className="pj-list pj-list--no">
+                  {notIncluded.map((item) => <li key={item}><X size={18} strokeWidth={2.6} aria-hidden /><span><span className="sr-only">Not included: </span>{item}</span></li>)}
+                </ul>
+                <p style={{ margin: "14px 0 0", fontSize: 15, color: "var(--ink-soft)", lineHeight: 1.65 }}>
+                  See the <Link href={editionPath(e.year, "itinerary")} className="pr-inline-link">sample itinerary</Link> and the{" "}
+                  <Link href={editionPath(e.year, "travel-tips")} className="pr-inline-link">travel tips &amp; FAQ</Link>.
+                </p>
+              </div>
+            </Reveal>
+          </div>
         </div>
       </section>
 
-      {/* Contact */}
-      <section className="mm-sec" style={{ background: "var(--ink)", padding: SECTION_PAD }}>
-        <div style={{ maxWidth: 720, margin: "0 auto", textAlign: "center" }}>
+      {/* Questions */}
+      <section className="pj-sec pj-dark" aria-labelledby="pr-ask-title">
+        <div className="pj-wrap" style={{ maxWidth: 860 }}>
           <Reveal>
-            <h2 style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: "clamp(30px,4.5vw,56px)", letterSpacing: "-1px", color: "#fff", margin: "0 0 16px", lineHeight: 1 }}>
-              Questions before you register?
-            </h2>
-            <p style={{ fontSize: "clamp(15px,1.8vw,18px)", color: "rgba(245,246,250,.65)", lineHeight: 1.7, margin: "0 0 32px" }}>
+            <h2 id="pr-ask-title" className="pj-h2">Questions before you register?</h2>
+            <p className="pj-lead" style={{ color: "rgba(245,246,250,.86)" }}>
               Email the pilgrimage team at{" "}
-              <a href={`mailto:${PILGRIMAGE_INBOX}?subject=Holy Land Pilgrimage ${e.year} — Registration question`} style={{ color: "var(--gold)", fontWeight: 700, overflowWrap: "anywhere" }}>{PILGRIMAGE_INBOX}</a>{" "}
+              <a href={`mailto:${PILGRIMAGE_INBOX}?subject=Holy Land Pilgrimage ${e.year} — Registration question`} className="pj-link" style={{ display: "inline", overflowWrap: "anywhere" }}>{PILGRIMAGE_INBOX}</a>{" "}
               or call one of the group leaders.
             </p>
-            <div style={{ display: "flex", flexWrap: "wrap", gap: 12, justifyContent: "center" }}>
-              {e.contacts.map((c) => (
-                <a key={c.phone} href={`tel:${c.phone}`} className="mm-tap" style={{ display: "inline-flex", flexWrap: "wrap", alignItems: "center", justifyContent: "center", gap: 10, background: "rgba(245,246,250,.06)", border: "1px solid rgba(245,246,250,.14)", borderRadius: 14, padding: "12px 18px", textDecoration: "none" }}>
-                  <Phone size={16} color="var(--gold)" strokeWidth={2.2} aria-hidden />
-                  <span style={{ color: "var(--cream)", fontWeight: 700, fontSize: 14 }}>{c.name}</span>
-                  <span style={{ color: "var(--gold)", fontWeight: 800, fontSize: 15, fontFamily: "monospace" }}>{c.display}</span>
-                </a>
-              ))}
-            </div>
           </Reveal>
+          <ul className="pj-contacts" style={{ listStyle: "none", padding: 0 }}>
+            {e.contacts.map((c) => (
+              <li key={c.phone}>
+                <a href={`tel:${c.phone}`} className="pj-contact card-lift">
+                  <span className="pj-contact__icon" aria-hidden><Phone size={20} strokeWidth={2.2} /></span>
+                  <span>
+                    <strong>{c.name}</strong>
+                    <span className="pj-nums">{c.display}</span>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
+      <MoreOnThePilgrimage year={e.year} />
       <FooterExperience />
     </main>
   );
@@ -211,16 +282,37 @@ export default async function PilgrimageRegisterPage({
 
 /** A known year that is not taking registrations. */
 function RegistrationClosed({ year }: { year: number }) {
+  const current = currentEdition();
   return (
-    <main id="main-content">
+    <main id="main-content" className="pr-page">
       <Nav heroDark />
-      <PilgrimageHeroBand
-        title={`Registration for ${year} is closed`}
-        image="/images/pilgrimage/past/group-by-tour-coach.jpg"
-        imageAlt="CACNA pilgrims in maroon shirts in front of their tour coach on a past pilgrimage"
-        imagePosition="50% 30%"
-        intro={<>This pilgrimage is not taking registrations. See the <Link href="/pilgrimage" style={{ color: "var(--gold)", fontWeight: 700 }}>pilgrimage page</Link> for the next journey, or email {PILGRIMAGE_INBOX}.</>}
-      />
+      <section className="pj-hero pr-hero" aria-labelledby="pr-closed-title">
+        <Image src={HERO.src} alt={HERO.alt} fill preload sizes="100vw" quality={80} className="pj-hero__img" />
+        <div className="pj-hero__shade" aria-hidden />
+        <div className="pj-hero__fade" aria-hidden />
+        <div className="pj-hero__grid">
+          <div>
+            <Link href="/pilgrimage" className="pj-hero__back">
+              <ArrowLeft size={14} strokeWidth={2.5} aria-hidden /> The pilgrimage
+            </Link>
+            <h1 id="pr-closed-title">
+              Registration for {year}
+              <br />
+              <span style={{ color: "var(--red)" }}>is closed</span>
+            </h1>
+            <p className="pj-hero__lead">
+              This pilgrimage is not taking registrations. See the pilgrimage page for the next journey, or email {PILGRIMAGE_INBOX}.
+            </p>
+            <div className="pj-hero__actions">
+              <Link href={current ? editionPath(current.year) : "/pilgrimage"} className="pj-btn pj-btn--gold pr-btn-gold press">
+                {current ? `The ${current.year} pilgrimage` : "The pilgrimage"}
+              </Link>
+              <a href={`mailto:${PILGRIMAGE_INBOX}`} className="pj-btn pj-btn--ghost pr-btn-ghost press">Email the team</a>
+            </div>
+          </div>
+        </div>
+      </section>
+      <MoreOnThePilgrimage year={current?.year ?? year} />
       <FooterExperience />
     </main>
   );
