@@ -2,7 +2,7 @@
 project: cacnorthamerica
 type: payments
 status: active
-last_updated: 2026-11-06
+last_updated: 2026-11-28
 tags: [project/cacnorthamerica]
 ---
 
@@ -61,6 +61,17 @@ Recipient address lives in `paymentOptions` (`lib/registrationInfo.ts`);
 memo reference `ZEL-` + 8 characters (`lib/zelleReference.ts`). Receipt is
 confirmed manually by staff -- there is no automated Zelle reconciliation.
 Full flow in [[Architecture]] "Paying by Zelle".
+
+## Holy Land Pilgrimage 2027 (manual, off-site)
+
+Separate from convention registration and not processed through Stripe or the
+site's Zelle reference flow. Price $3,859 per person; $500 deposit due now to
+reserve a seat (no second-payment schedule is published). The page
+`/events/pilgrimage-2026` shows a Zelle address and a bank wire/transfer
+option (hard-coded in the page, not in `lib/registrationInfo.ts`); payers send
+their confirmation to the pilgrimage contacts, and staff confirm receipt by
+hand. There is no automated reconciliation or Sheets logging. Dates and price
+history are in [[Changelog]].
 
 ## Logging
 

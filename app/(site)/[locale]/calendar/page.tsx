@@ -47,7 +47,7 @@ function evPlace(id: string) {
 
 function evOffers(id: string) {
   if (id === "holy-land-pilgrimage-2026")
-    return undefined; // price unconfirmed after postponement — no Offer until it is
+    return { "@type": "Offer", price: "3859", priceCurrency: "USD", availability: "https://schema.org/InStock" };
   return { "@type": "Offer", price: "0", priceCurrency: "USD", availability: "https://schema.org/InStock" };
 }
 
