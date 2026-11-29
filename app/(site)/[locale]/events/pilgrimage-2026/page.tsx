@@ -177,14 +177,14 @@ export default async function PilgrimagePage({
               <p style={{ margin: "10px 4px 0", fontSize: 12, lineHeight: 1.5, color: "rgba(245,246,250,.62)" }}>
                 Photos from past CACNA pilgrimages.
               </p>
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 8, marginTop: 14 }}>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: 8, marginTop: 14 }}>
                 {[
                   { src: "/images/pilgrimage/gallery-dead-sea.jpg", alt: "CACNA pilgrims in orange shirts and caps on the shore of the Dead Sea" },
                   { src: "/images/pilgrimage/gallery-jordan.jpg", alt: "CACNA pilgrims in white baptismal robes beside the Jordan River" },
                   { src: "/images/pilgrimage/gallery-jerusalem.jpg", alt: "CACNA pilgrims in yellow shirts resting on a bench in Jerusalem" },
-                ].map((g) => (
-                  <div key={g.src} style={{ position: "relative", aspectRatio: "3 / 2", borderRadius: 12, overflow: "hidden", border: "1px solid rgba(245,246,250,.12)" }}>
-                    <Image src={g.src} alt={g.alt} fill sizes="(max-width: 900px) 33vw, 180px" style={{ objectFit: "cover" }} />
+                ].map((g, gi) => (
+                  <div key={g.src} style={{ position: "relative", gridColumn: gi === 0 ? "1 / -1" : undefined, aspectRatio: "3 / 2", borderRadius: 12, overflow: "hidden", border: "1px solid rgba(245,246,250,.12)" }}>
+                    <Image src={g.src} alt={g.alt} fill sizes="(max-width: 900px) 100vw, 540px" style={{ objectFit: "cover" }} />
                   </div>
                 ))}
               </div>
