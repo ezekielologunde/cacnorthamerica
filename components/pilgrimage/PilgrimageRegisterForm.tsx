@@ -35,7 +35,7 @@ const inputStyle: React.CSSProperties = {
 };
 const labelStyle: React.CSSProperties = { display: "block", fontSize: 14, fontWeight: 600, color: "var(--ink-soft)", marginBottom: 6 };
 const sectionTitle: React.CSSProperties = { fontSize: 11, fontWeight: 800, letterSpacing: "2px", textTransform: "uppercase", color: "var(--red)", margin: "26px 0 12px", padding: 0 };
-const optional = <span style={{ fontWeight: 400, opacity: .6 }}>(optional)</span>;
+const optional = <span style={{ fontWeight: 400, opacity: .85 }}>(optional)</span>;
 const required = <span style={{ color: "var(--red)" }}>*</span>;
 const checkRow: React.CSSProperties = { display: "flex", alignItems: "flex-start", gap: 10, fontSize: 15, color: "var(--ink)", lineHeight: 1.5, cursor: "pointer", minHeight: 44, paddingTop: 10 };
 const checkbox: React.CSSProperties = { width: 20, height: 20, flexShrink: 0, marginTop: 1, accentColor: "var(--red)", cursor: "pointer" };
