@@ -166,7 +166,7 @@ export default async function PilgrimagePage({
               <div style={{ position: "relative", borderRadius: 24, overflow: "hidden", boxShadow: "0 30px 70px rgba(0,0,0,.45)", border: "1px solid rgba(245,246,250,.12)" }}>
                 <Image
                   src="/images/pilgrimage-2027-flyer-portrait.jpg"
-                  alt="Flyer for the CACNA Latunde Region Holy Land Pilgrimage 2027: May 24 to June 1, 2027, departing New York (JFK), $3,859 per person with a $500 deposit due now. Led by Pastor Dr. H.O. Ilufoye and L/Evang. Bola Mustapha."
+                  alt="Flyer for the CACNA Latunde Region Holy Land Pilgrimage 2027: May 24 to June 1, 2027, departing New York (JFK), $3,859 per person with a $500 deposit due now. Led by Pastor Dr. H.O. Ilufoye and L/Evang. Bola Mustapha, directed by Pastor S.O. Oladele and Pastor Dr. T.A.O. Agbeja, with their portraits and photos of past CACNA pilgrims."
                   width={1080}
                   height={1350}
                   sizes="(max-width: 900px) 100vw, 540px"
@@ -175,8 +175,19 @@ export default async function PilgrimagePage({
                 />
               </div>
               <p style={{ margin: "10px 4px 0", fontSize: 12, lineHeight: 1.5, color: "rgba(245,246,250,.62)" }}>
-                Flyer photos: Mount of Olives skyline by Middle East Minorities (CC BY 4.0) and Sea of Galilee sunrise by Grant Barclay (CC BY 2.0), both via Wikimedia Commons; Garden Tomb by Gary Todd and Dead Sea shore by Mustang Joe (CC0). <a href="https://github.com/ezekielologunde/cacnorthamerica/blob/master/public/images/pilgrimage/CREDITS.md" target="_blank" rel="noopener noreferrer" style={{ color: "inherit", textDecoration: "underline" }}>Full credits</a>.
+                Photos from past CACNA pilgrimages.
               </p>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: 8, marginTop: 14 }}>
+                {[
+                  { src: "/images/pilgrimage/gallery-dead-sea.jpg", alt: "CACNA pilgrims in orange shirts and caps on the shore of the Dead Sea" },
+                  { src: "/images/pilgrimage/gallery-jordan.jpg", alt: "CACNA pilgrims in white baptismal robes beside the Jordan River" },
+                  { src: "/images/pilgrimage/gallery-jerusalem.jpg", alt: "CACNA pilgrims in yellow shirts resting on a bench in Jerusalem" },
+                ].map((g, gi) => (
+                  <div key={g.src} style={{ position: "relative", gridColumn: gi === 0 ? "1 / -1" : undefined, aspectRatio: "3 / 2", borderRadius: 12, overflow: "hidden", border: "1px solid rgba(245,246,250,.12)" }}>
+                    <Image src={g.src} alt={g.alt} fill sizes="(max-width: 900px) 100vw, 540px" style={{ objectFit: "cover" }} />
+                  </div>
+                ))}
+              </div>
             </div>
           </Reveal>
         </div>
@@ -197,7 +208,7 @@ export default async function PilgrimagePage({
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(260px,1fr))", gap: 16 }}>
             {[
               { label: "Led by", names: ["Pastor Dr. H.O. Ilufoye", "L/Evang. Bola Mustapha"] },
-              { label: "Directed by", names: ["Pastor S.O. Oladele", "Pastor Dr. T.O.A. Agbeja"] },
+              { label: "Directed by", names: ["Pastor S.O. Oladele", "Pastor Dr. T.A.O. Agbeja"] },
             ].map((g, i) => (
               <Reveal key={i} delay={i * 80}>
                 <div style={{ background: "var(--paper)", border: "1px solid var(--line)", borderRadius: 20, padding: "24px 26px", boxShadow: "0 8px 20px rgba(18,20,30,.06)" }}>

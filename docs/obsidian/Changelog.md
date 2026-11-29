@@ -58,6 +58,37 @@ Related: [[Project]] · [[Decisions]] · [[Features]] · [[Payments]] · [[Secur
   1097-1099 South Orange Ave (was "Mountain of Blessings", 169B Clinton Ave).
   Both now link to their branch pages.
 
+## 2026-11-29 -- pilgrimage flyer: real CACNA pilgrim photos replace the stock photos
+
+- The four Wikimedia crowd photos are gone. The flyer now uses the church's own pilgrim
+  photos from the old pilgrimage site backup (Dead Sea, Jordan River baptism robes, tour
+  bus, evening baptism group), and the pilgrimage page has a three-photo gallery strip
+  under the flyer. Credit line: "Photos from past CACNA pilgrimages". Sources per file in
+  `public/images/pilgrimage/CREDITS.md`. The church should confirm consent to show these
+  members' faces publicly.
+- Agbeja's initials corrected to T.A.O. on the pilgrimage and business-group pages.
+## 2026-11-29 -- pilgrimage flyer: ministers up front, crowd photos instead of empty landscapes
+
+- Flyer v3: the four ministers are now the main faces (larger portraits, directly under the
+  title); four supporting crowd photos of pilgrims replace the empty-scene landscapes
+  (Yardenit baptism site, Qasr el Yahud, Via Dolorosa procession, Western Wall at night).
+  Wide shots of people from behind or small in frame; licences and sources in
+  `public/images/pilgrimage/CREDITS.md`; page alt text and credit line updated.
+- Fixed Ilufoye's portrait: the earlier one was a different man. It now comes from
+  `leaders/hezekiah-ilufoye-2026.jpg`, which matches the old flyer.
+- L/Evang. Bola Mustapha's photo is a crop from the old 2026 flyer (no church-published photo
+  found). Replace `ministers/mustapha.jpg` with a better one when available.
+## 2026-11-29 -- pilgrimage flyer: ministers' portraits added
+
+- The 2027 flyer now carries the four ministers from the old 2026 flyer, as circular
+  portraits with captions: Led by Pastor Dr. H.O. Ilufoye and L/Evang. Bola Mustapha,
+  Directed by Pastor S.O. Oladele and Pastor Dr. T.A.O. Agbeja. Portraits are the
+  church's own site photos (see `public/images/pilgrimage/CREDITS.md`).
+- L/Evang. Bola Mustapha has no photo in the repo, so her slot is a BM monogram until
+  `public/images/pilgrimage/ministers/mustapha.jpg` is supplied and the flyer re-rendered.
+- The optional inclusions line was dropped from the flyer to make room; the page still lists
+  the inclusions. Portrait and square PNG/JPG regenerated; page alt text updated.
+
 ## 2026-11-29 -- pilgrimage: new 2027 flyer replaces the old Nov 2026 / Egypt flyer
 
 - `/events/pilgrimage-2026` now shows a redesigned flyer
