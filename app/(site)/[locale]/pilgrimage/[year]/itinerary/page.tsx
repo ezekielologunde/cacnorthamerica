@@ -7,20 +7,23 @@ import { Reveal } from "@/components/ui/Reveal";
 import Link from "next/link";
 import { Info } from "lucide-react";
 import { SITE_URL, breadcrumbJsonLd } from "@/lib/site";
+import { editionPath, editionWithFacts, formatUsd } from "@/lib/pilgrimages";
+import { notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
 import type { Metadata } from "next";
 
 export const revalidate = 3600;
 
-const PAGE_PATH = "/pilgrimage/itinerary";
 const SECTION_PAD = "clamp(56px,7vw,90px) clamp(20px,5vw,64px)";
 
-export async function generateMetadata(): Promise<Metadata> {
+export async function generateMetadata({ params }: { params: Promise<{ year: string }> }): Promise<Metadata> {
+  const e = editionWithFacts((await params).year);
+  if (!e) return {};
   return {
-    title: "Sample Itinerary: Holy Land Pilgrimage 2027 | CACNA Latunde Region",
+    title: `Sample Itinerary: Holy Land Pilgrimage ${e.year} | CACNA Latunde Region`,
     description:
-      "A sample day-by-day plan for the CACNA Latunde Region Holy Land Pilgrimage in Israel, May 24 to June 1, 2027: Caesarea, the Sea of Galilee, Nazareth, Jericho, Jerusalem, Bethlehem, Masada and the Dead Sea.",
-    alternates: { canonical: `${SITE_URL}${PAGE_PATH}` },
+      `A sample day-by-day plan for the CACNA Latunde Region Holy Land Pilgrimage in Israel, ${e.dates.label}: Caesarea, the Sea of Galilee, Nazareth, Jericho, Jerusalem, Bethlehem, Masada and the Dead Sea.`,
+    alternates: { canonical: `${SITE_URL}${editionPath(e.year, "itinerary")}` },
   };
 }
 
@@ -101,9 +104,12 @@ const days: { title: string; stops: string[]; note?: string }[] = [
 export default async function PilgrimageItineraryPage({
   params,
 }: {
-  params: Promise<{ locale: string }>;
+  params: Promise<{ locale: string; year: string }>;
 }) {
-  const { locale } = await params;
+  const { locale, year } = await params;
+  const e = editionWithFacts(year);
+  if (!e) notFound();
+  const PAGE_PATH = editionPath(e.year, "itinerary");
   setRequestLocale(locale);
 
   return (
@@ -116,6 +122,7 @@ export default async function PilgrimageItineraryPage({
               { name: "Home", path: "/" },
               { name: "Events", path: "/calendar" },
               { name: "Holy Land Pilgrimage", path: "/pilgrimage" },
+              { name: String(e.year), path: editionPath(e.year) },
               { name: "Sample itinerary", path: PAGE_PATH },
             ]),
           ).replace(/</g, "\\u003c"),
@@ -183,13 +190,13 @@ export default async function PilgrimageItineraryPage({
               Ready to walk where Jesus walked?
             </h2>
             <p style={{ fontSize: "clamp(15px,1.8vw,18px)", color: "rgba(245,246,250,.65)", lineHeight: 1.7, margin: "0 0 32px" }}>
-              Register online, then hold your place with the $500 deposit by Zelle.
+              Register online, then hold your place with the {formatUsd(e.deposit)} deposit by Zelle.
             </p>
             <div className="mm-actions" style={{ display: "flex", flexWrap: "wrap", gap: 14, justifyContent: "center" }}>
-              <Link href="/pilgrimage/register" className="btn-sheen press" style={{ display: "inline-flex", alignItems: "center", gap: 9, background: "var(--gold)", color: "var(--ink)", fontWeight: 800, fontSize: 16, padding: "16px 30px", borderRadius: 999, textDecoration: "none" }}>
+              <Link href={editionPath(e.year, "register")} className="btn-sheen press" style={{ display: "inline-flex", alignItems: "center", gap: 9, background: "var(--gold)", color: "var(--ink)", fontWeight: 800, fontSize: 16, padding: "16px 30px", borderRadius: 999, textDecoration: "none" }}>
                 Register now →
               </Link>
-              <Link href="/pilgrimage/travel-tips" className="press" style={{ display: "inline-flex", alignItems: "center", gap: 9, background: "rgba(245,246,250,.08)", color: "var(--cream)", fontWeight: 700, fontSize: 15, padding: "16px 28px", borderRadius: 999, textDecoration: "none", border: "1px solid rgba(245,246,250,.18)" }}>
+              <Link href={editionPath(e.year, "travel-tips")} className="press" style={{ display: "inline-flex", alignItems: "center", gap: 9, background: "rgba(245,246,250,.08)", color: "var(--cream)", fontWeight: 700, fontSize: 15, padding: "16px 28px", borderRadius: 999, textDecoration: "none", border: "1px solid rgba(245,246,250,.18)" }}>
                 Travel tips &amp; FAQ
               </Link>
             </div>

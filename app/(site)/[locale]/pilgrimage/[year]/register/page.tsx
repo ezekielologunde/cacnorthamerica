@@ -8,32 +8,37 @@ import { Reveal } from "@/components/ui/Reveal";
 import Link from "next/link";
 import { Phone, ShieldCheck } from "lucide-react";
 import { SITE_URL, breadcrumbJsonLd } from "@/lib/site";
-import { PILGRIMAGE_DEPOSIT, PILGRIMAGE_INBOX, PILGRIMAGE_PRICE, PILGRIMAGE_ZELLE } from "@/lib/pilgrimageRegistration";
+import { PILGRIMAGE_INBOX } from "@/lib/pilgrimageRegistration";
+import { editionPath, editionWithFacts, formatUsd, getEdition, openEdition } from "@/lib/pilgrimages";
+import { notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
 import type { Metadata } from "next";
 
 export const revalidate = 3600;
 
-const PAGE_PATH = "/pilgrimage/register";
 const SECTION_PAD = "clamp(56px,7vw,90px) clamp(20px,5vw,64px)";
 
-export async function generateMetadata(): Promise<Metadata> {
+export async function generateMetadata({ params }: { params: Promise<{ year: string }> }): Promise<Metadata> {
+  const edition = getEdition((await params).year);
+  if (!edition) return {};
+  const e = openEdition(edition.year) ? editionWithFacts(edition.year) : undefined;
   return {
-    title: "Register: Holy Land Pilgrimage 2027 | CACNA Latunde Region",
-    description:
-      "Register for the CACNA Latunde Region Holy Land Pilgrimage, May 24 to June 1, 2027, departing JFK. $3,859 per person; hold your place with a $500 deposit by Zelle.",
-    alternates: { canonical: `${SITE_URL}${PAGE_PATH}` },
+    title: `Register: Holy Land Pilgrimage ${edition.year} | CACNA Latunde Region`,
+    description: e
+      ? `Register for the CACNA Latunde Region Holy Land Pilgrimage, ${e.dates.label}, departing ${e.departure}. ${formatUsd(e.price)} per person; hold your place with a ${formatUsd(e.deposit)} deposit by Zelle.`
+      : `Registration for the ${edition.year} CACNA Latunde Region Holy Land Pilgrimage is closed.`,
+    alternates: { canonical: `${SITE_URL}${editionPath(edition.year, "register")}` },
   };
 }
 
-const steps = [
+const stepsFor = (deposit: string, zelle: string) => [
   {
     title: "Fill in the form",
     body: "Tell us who is travelling, your room preference and an emergency contact. You get a reference code as soon as you send it.",
   },
   {
-    title: `Send the ${PILGRIMAGE_DEPOSIT} deposit by Zelle`,
-    body: `Zelle ${PILGRIMAGE_DEPOSIT} per person to ${PILGRIMAGE_ZELLE} and put your reference code (it starts with PIL-) in the memo.`,
+    title: `Send the ${deposit} deposit by Zelle`,
+    body: `Zelle ${deposit} per person to ${zelle} and put your reference code (it starts with PIL-) in the memo.`,
   },
   {
     title: "The team confirms",
@@ -60,20 +65,22 @@ const notIncluded = [
   "Israel entry authorization: about $7–$20, to be completed at least 60 days before departure",
 ];
 
-const contacts = [
-  { name: "L/Evang. Bola Mustapha", phone: "2142135464", display: "(214) 213-5464" },
-  { name: "Pastor Dr. H.O. Ilufoye", phone: "4432268748", display: "(443) 226-8748" },
-];
-
 const h2Style: React.CSSProperties = { fontFamily: "var(--font-display)", fontWeight: 800, fontSize: "clamp(28px,4vw,48px)", letterSpacing: "-.8px", color: "var(--ink)", margin: "0 0 28px", lineHeight: 1 };
 
 export default async function PilgrimageRegisterPage({
   params,
 }: {
-  params: Promise<{ locale: string }>;
+  params: Promise<{ locale: string; year: string }>;
 }) {
-  const { locale } = await params;
+  const { locale, year } = await params;
   setRequestLocale(locale);
+
+  const edition = getEdition(year);
+  if (!edition) notFound();
+  const e = openEdition(edition.year) ? editionWithFacts(edition.year) : undefined;
+  if (!e) return <RegistrationClosed year={edition.year} />;
+  const PAGE_PATH = editionPath(e.year, "register");
+  const deposit = formatUsd(e.deposit);
 
   return (
     <main id="main-content">
@@ -85,6 +92,7 @@ export default async function PilgrimageRegisterPage({
               { name: "Home", path: "/" },
               { name: "Events", path: "/calendar" },
               { name: "Holy Land Pilgrimage", path: "/pilgrimage" },
+              { name: String(e.year), path: editionPath(e.year) },
               { name: "Register", path: PAGE_PATH },
             ]),
           ).replace(/</g, "\\u003c"),
@@ -97,7 +105,7 @@ export default async function PilgrimageRegisterPage({
         image="/images/pilgrimage/past/group-by-tour-coach.jpg"
         imageAlt="CACNA pilgrims in maroon shirts in front of their tour coach on a past pilgrimage"
         imagePosition="50% 30%"
-        intro={<>Israel, departing New York (JFK). {PILGRIMAGE_PRICE} per person, and a {PILGRIMAGE_DEPOSIT} deposit by Zelle holds your place.</>}
+        intro={<>{e.destination}, departing {e.departure}. {formatUsd(e.price)} per person, and a {deposit} deposit by Zelle holds your place.</>}
       />
 
       <PilgrimageNav current="register" />
@@ -109,7 +117,7 @@ export default async function PilgrimageRegisterPage({
             <h2 id="how-heading" style={h2Style}>How registering works</h2>
           </Reveal>
           <ol style={{ margin: 0, padding: 0, listStyle: "none", display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,260px),1fr))", gap: 16 }}>
-            {steps.map((s, i) => (
+            {stepsFor(deposit, e.zelle).map((s, i) => (
               <li key={s.title}>
                 <Reveal delay={i * 60}>
                   <div style={{ background: "var(--paper)", border: "1px solid var(--line)", borderRadius: 18, padding: "22px 24px", height: "100%", boxSizing: "border-box" }}>
@@ -129,7 +137,7 @@ export default async function PilgrimageRegisterPage({
       {/* Form */}
       <section id="register-form" style={{ background: "var(--cream-2)", padding: SECTION_PAD, scrollMarginTop: 72 }}>
         <div style={{ maxWidth: 720, margin: "0 auto", background: "var(--paper)", borderRadius: 20, border: "1px solid var(--line)", padding: "clamp(20px,3.5vw,40px)", boxShadow: "0 16px 48px rgba(18,20,30,.06)", position: "relative" }}>
-          <PilgrimageRegisterForm />
+          <PilgrimageRegisterForm edition={e.year} />
         </div>
         <div style={{ maxWidth: 720, margin: "20px auto 0", display: "flex", gap: 12, alignItems: "flex-start", padding: "16px 20px", background: "var(--paper)", border: "1px solid var(--line)", borderRadius: 14, boxSizing: "border-box" }}>
           <ShieldCheck size={20} color="var(--red)" strokeWidth={2.2} aria-hidden style={{ flexShrink: 0, marginTop: 2 }} />
@@ -164,8 +172,8 @@ export default async function PilgrimageRegisterPage({
               </ul>
             </div>
             <p style={{ fontSize: 14.5, color: "var(--ink-soft)", lineHeight: 1.65, margin: "16px 0 0" }}>
-              See the <Link href="/pilgrimage/itinerary" style={{ color: "var(--red)", fontWeight: 700 }}>sample itinerary</Link> and the{" "}
-              <Link href="/pilgrimage/travel-tips" style={{ color: "var(--red)", fontWeight: 700 }}>travel tips &amp; FAQ</Link>.
+              See the <Link href={editionPath(e.year, "itinerary")} style={{ color: "var(--red)", fontWeight: 700 }}>sample itinerary</Link> and the{" "}
+              <Link href={editionPath(e.year, "travel-tips")} style={{ color: "var(--red)", fontWeight: 700 }}>travel tips &amp; FAQ</Link>.
             </p>
           </Reveal>
         </div>
@@ -180,11 +188,11 @@ export default async function PilgrimageRegisterPage({
             </h2>
             <p style={{ fontSize: "clamp(15px,1.8vw,18px)", color: "rgba(245,246,250,.65)", lineHeight: 1.7, margin: "0 0 32px" }}>
               Email the pilgrimage team at{" "}
-              <a href={`mailto:${PILGRIMAGE_INBOX}?subject=Holy Land Pilgrimage 2027 — Registration question`} style={{ color: "var(--gold)", fontWeight: 700, overflowWrap: "anywhere" }}>{PILGRIMAGE_INBOX}</a>{" "}
+              <a href={`mailto:${PILGRIMAGE_INBOX}?subject=Holy Land Pilgrimage ${e.year} — Registration question`} style={{ color: "var(--gold)", fontWeight: 700, overflowWrap: "anywhere" }}>{PILGRIMAGE_INBOX}</a>{" "}
               or call one of the group leaders.
             </p>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 12, justifyContent: "center" }}>
-              {contacts.map((c) => (
+              {e.contacts.map((c) => (
                 <a key={c.phone} href={`tel:${c.phone}`} className="mm-tap" style={{ display: "inline-flex", flexWrap: "wrap", alignItems: "center", justifyContent: "center", gap: 10, background: "rgba(245,246,250,.06)", border: "1px solid rgba(245,246,250,.14)", borderRadius: 14, padding: "12px 18px", textDecoration: "none" }}>
                   <Phone size={16} color="var(--gold)" strokeWidth={2.2} aria-hidden />
                   <span style={{ color: "var(--cream)", fontWeight: 700, fontSize: 14 }}>{c.name}</span>
@@ -196,6 +204,23 @@ export default async function PilgrimageRegisterPage({
         </div>
       </section>
 
+      <FooterExperience />
+    </main>
+  );
+}
+
+/** A known year that is not taking registrations. */
+function RegistrationClosed({ year }: { year: number }) {
+  return (
+    <main id="main-content">
+      <Nav heroDark />
+      <PilgrimageHeroBand
+        title={`Registration for ${year} is closed`}
+        image="/images/pilgrimage/past/group-by-tour-coach.jpg"
+        imageAlt="CACNA pilgrims in maroon shirts in front of their tour coach on a past pilgrimage"
+        imagePosition="50% 30%"
+        intro={<>This pilgrimage is not taking registrations. See the <Link href="/pilgrimage" style={{ color: "var(--gold)", fontWeight: 700 }}>pilgrimage page</Link> for the next journey, or email {PILGRIMAGE_INBOX}.</>}
+      />
       <FooterExperience />
     </main>
   );

@@ -109,6 +109,7 @@ export async function submitPilgrimageRegistration(
   if (json.method === "mailto") {
     const lines = [
       `Reference: ${reference}`,
+      `Edition: ${String(data.edition ?? "")}`,
       `Lead traveler (as on passport): ${data.fullName}`,
       `Email: ${data.email}`,
       `Phone: ${data.phone}`,

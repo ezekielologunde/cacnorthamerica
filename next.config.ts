@@ -122,13 +122,16 @@ const nextConfig: NextConfig = {
       // Redirects run before proxy.ts, so the /en-prefixed forms are listed
       // too rather than bouncing through next-intl first. They match before
       // app/(site)/[locale]/events/[slug] ever sees the old slug.
+      // Since 2026-11 each year has its own edition page (lib/pilgrimages.ts),
+      // so the old event URLs and the interim flat /pilgrimage/{itinerary,
+      // register,travel-tips} go to the 2027 edition. Gallery, stories and
+      // videos stay shared at /pilgrimage/*.
       ...["", "/en"].flatMap((prefix) => [
-        { source: `${prefix}/events/pilgrimage-2026`, destination: "/pilgrimage", permanent: true },
-        {
-          source: `${prefix}/events/pilgrimage-2026/:sub(itinerary|register|travel-tips|gallery|stories|videos)`,
-          destination: "/pilgrimage/:sub",
-          permanent: true,
-        },
+        { source: `${prefix}/events/pilgrimage-2026`, destination: "/pilgrimage/2027", permanent: true },
+        { source: `${prefix}/events/pilgrimage-2026/:sub(itinerary|register|travel-tips)`, destination: "/pilgrimage/2027/:sub", permanent: true },
+        { source: `${prefix}/events/pilgrimage-2026/:sub(gallery|stories|videos)`, destination: "/pilgrimage/:sub", permanent: true },
+        { source: `${prefix}/events/pilgrimage-2026/:path*`, destination: "/pilgrimage/2027", permanent: true },
+        { source: `${prefix}/pilgrimage/:sub(itinerary|register|travel-tips)`, destination: "/pilgrimage/2027/:sub", permanent: true },
       ]),
       { source: "/media", destination: "/online", permanent: true },
       { source: "/media/", destination: "/online", permanent: true },

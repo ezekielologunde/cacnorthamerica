@@ -46,7 +46,8 @@ const optionCard = (active: boolean): React.CSSProperties => ({
   fontSize: 15, fontWeight: 600, color: "var(--ink)", cursor: "pointer", lineHeight: 1.4, transition: "border-color .15s, background .15s",
 });
 
-export function PilgrimageRegisterForm() {
+/** edition: the year this page registers for; sent with the form and checked by the route. */
+export function PilgrimageRegisterForm({ edition }: { edition: number }) {
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
@@ -105,7 +106,7 @@ export function PilgrimageRegisterForm() {
     const payload = {
       fullName, email, phone, cityState, travelers, companions,
       room, shareWith: room === "share" ? shareWith : "", passport, citizenship, church,
-      emergencyName, emergencyPhone, needs, depositAck, consent,
+      emergencyName, emergencyPhone, needs, depositAck, consent, edition,
       [HONEYPOT_FIELD]: honeypot,
     };
     const check = validatePilgrimageRegistration(payload);

@@ -17,6 +17,7 @@ import {
   type PilgrimageRegistration,
 } from "@/lib/pilgrimageRegistration";
 import { pilgrimageNoticeHtml, sendPilgrimageConfirmation } from "@/lib/pilgrimageEmail";
+import { formatUsd, getEdition } from "@/lib/pilgrimages";
 
 // Holy Land Pilgrimage 2027 registrations from
 // /pilgrimage/register. Same guards, in the same order, as
@@ -52,6 +53,7 @@ async function saveRegistration(reference: string, r: PilgrimageRegistration): P
     needs_note: r.needs || null,
     deposit_ack: r.depositAck,
     consent: r.consent,
+    edition: r.edition,
   });
   if (error) console.error("[pilgrimage] Supabase insert error:", error.message);
 }
@@ -113,6 +115,7 @@ export async function POST(req: Request) {
 
   const fields: Record<string, string> = {
     "Reference": reference,
+    "Edition": String(r.edition),
     "Lead Traveler (as on passport)": r.fullName,
     "Email": r.email,
     "Phone": r.phone,
@@ -129,7 +132,7 @@ export async function POST(req: Request) {
     "Dietary / Mobility / Medical": r.needs,
     "Deposit Understood": "Yes",
     "Contact Consent": "Yes",
-    "Payment": "Awaiting $500 Zelle deposit",
+    "Payment": `Awaiting ${formatUsd(getEdition(r.edition)?.deposit ?? 0)} Zelle deposit`,
   };
 
   const key = process.env.RESEND_API_KEY;
@@ -141,7 +144,7 @@ export async function POST(req: Request) {
     await saveRegistration(reference, r).catch((e) => console.error("[pilgrimage] Supabase save failed:", e));
     // Formula-escaped in lib/sheetsWebhook.ts.
     await logToSheetChecked(PILGRIMAGE_FORM_NAME, fields);
-    if (confirm) await sendPilgrimageConfirmation(r.email, reference, r.travelers);
+    if (confirm) await sendPilgrimageConfirmation(r.email, reference, r.travelers, r.edition);
   });
 
   if (!key) {

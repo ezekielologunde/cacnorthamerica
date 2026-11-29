@@ -1,5 +1,12 @@
 import Link from "next/link";
 import "./pilgrimage.css";
+import { currentEdition, editionPath } from "@/lib/pilgrimages";
+
+// Edition links go to the edition the site features (lib/pilgrimages.ts).
+const ed = (sub?: "itinerary" | "register" | "travel-tips") => {
+  const y = currentEdition()?.year;
+  return y ? editionPath(y, sub) : "/pilgrimage";
+};
 
 // Sub-navigation shared by the Holy Land Pilgrimage pages. Sits directly under
 // the hero. On phones the tabs scroll sideways (with a fade at the right edge
@@ -8,13 +15,13 @@ import "./pilgrimage.css";
 export type PilgrimageSection = "overview" | "itinerary" | "travel-tips" | "gallery" | "stories" | "videos" | "register";
 
 const LINKS: { id: PilgrimageSection; label: string; href: string }[] = [
-  { id: "overview", label: "Journey", href: "/pilgrimage" },
-  { id: "itinerary", label: "Itinerary", href: "/pilgrimage/itinerary" },
-  { id: "travel-tips", label: "Travel Tips", href: "/pilgrimage/travel-tips" },
+  { id: "overview", label: "Journey", href: ed() },
+  { id: "itinerary", label: "Itinerary", href: ed("itinerary") },
+  { id: "travel-tips", label: "Travel Tips", href: ed("travel-tips") },
   { id: "gallery", label: "Gallery", href: "/pilgrimage/gallery" },
   { id: "stories", label: "Stories", href: "/pilgrimage/stories" },
   { id: "videos", label: "Videos", href: "/pilgrimage/videos" },
-  { id: "register", label: "Register", href: "/pilgrimage/register" },
+  { id: "register", label: "Register", href: ed("register") },
 ];
 
 export function PilgrimageNav({ current }: { current: PilgrimageSection }) {

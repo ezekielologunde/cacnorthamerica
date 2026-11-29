@@ -1,3 +1,4 @@
+import { currentEdition, editionPath } from "./pilgrimages.ts";
 import { googleReviews, REVIEW_AVERAGE, REVIEW_COUNT } from "@/lib/reviews";
 import { conventionYears } from "@/lib/conventions";
 
@@ -76,12 +77,15 @@ export const ROUTES: { path: string; priority: number }[] = [
       : []
   ),
   { path: "/pilgrimage", priority: 0.7 },
-  { path: "/pilgrimage/travel-tips", priority: 0.5 },
-  { path: "/pilgrimage/itinerary", priority: 0.5 },
+  // The featured edition's pages (lib/pilgrimages.ts), then the shared ones.
+  ...(["", "/itinerary", "/travel-tips", "/register"] as const).map((sub) => ({
+    path: `${editionPath(currentEdition()!.year)}${sub}`,
+    priority: sub === "" || sub === "/register" ? 0.7 : 0.5,
+  })),
+  { path: "/pilgrimage/past", priority: 0.4 },
   { path: "/pilgrimage/gallery", priority: 0.4 },
   { path: "/pilgrimage/stories", priority: 0.4 },
   { path: "/pilgrimage/videos", priority: 0.4 },
-  { path: "/pilgrimage/register", priority: 0.7 },
   { path: "/events/beyond-the-swipe-2026", priority: 0.5 },
   { path: "/events/hope-for-all-summit-2026", priority: 0.5 },
   { path: "/events/cacna-50th-anniversary-2026", priority: 0.6 },

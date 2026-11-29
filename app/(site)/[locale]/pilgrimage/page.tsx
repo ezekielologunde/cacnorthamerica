@@ -11,7 +11,8 @@ import { pilSerif } from "@/components/pilgrimage/serif";
 import { Reveal } from "@/components/ui/Reveal";
 import Image from "next/image";
 import Link from "next/link";
-import { specialEvents, isEventPast } from "@/lib/events";
+import { specialEvents, isEventPast, PILGRIMAGE_EVENT_ID } from "@/lib/events";
+import { currentEdition, editionPath } from "@/lib/pilgrimages";
 import { SITE, SITE_URL, breadcrumbJsonLd } from "@/lib/site";
 import { setRequestLocale } from "next-intl/server";
 import type { Metadata } from "next";
@@ -27,7 +28,10 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-const ev = specialEvents.find((e) => e.id === "holy-land-pilgrimage-2026")!;
+const ev = specialEvents.find((e) => e.id === PILGRIMAGE_EVENT_ID)!;
+
+// Interim hub: its links go to the edition the site features (lib/pilgrimages.ts).
+const CUR = currentEdition()!.year;
 
 const FLYER = "/images/pilgrimage-2027-flyer-portrait.jpg";
 const FLYER_ALT =
@@ -121,7 +125,7 @@ export default async function PilgrimagePage({
     endDate: "2027-06-01",
     previousStartDate: "2026-11-02",
     eventStatus: "https://schema.org/EventRescheduled",
-    offers: { "@type": "Offer", price: "3859", priceCurrency: "USD", availability: "https://schema.org/InStock", url: `${SITE_URL}/pilgrimage/register` },
+    offers: { "@type": "Offer", price: "3859", priceCurrency: "USD", availability: "https://schema.org/InStock", url: `${SITE_URL}${editionPath(CUR, "register")}` },
     eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
     image: `${SITE_URL}${FLYER}`,
     url: `${SITE_URL}/pilgrimage`,
@@ -156,7 +160,7 @@ export default async function PilgrimagePage({
           </p>
           {!isPast && (
             <div className="pil-hero-actions">
-              <Link href="/pilgrimage/register" className="pil-btn pil-btn--gold">Register ($500 deposit)</Link>
+              <Link href={editionPath(CUR, "register")} className="pil-btn pil-btn--gold">Register ($500 deposit)</Link>
               <a href="#journey" className="pil-btn pil-btn--ghost">See the journey</a>
             </div>
           )}
@@ -254,7 +258,7 @@ export default async function PilgrimagePage({
                         {notIncluded.map((item) => <li key={item}>{item}</li>)}
                       </ul>
                     </div>
-                    <Link href="/pilgrimage/travel-tips" className="pil-link" style={{ marginTop: 12 }}>Read the travel tips &amp; FAQ</Link>
+                    <Link href={editionPath(CUR, "travel-tips")} className="pil-link" style={{ marginTop: 12 }}>Read the travel tips &amp; FAQ</Link>
                   </Reveal>
                 </div>
               </div>
@@ -274,7 +278,7 @@ export default async function PilgrimagePage({
                     <li><span>Send the <strong>$500 deposit by Zelle</strong> to cacnapilgrimage@gmail.com.</span></li>
                     <li><span>Send your payment confirmation to L/Evang. Bola Mustapha or Pastor Dr. H.O. Ilufoye.</span></li>
                   </ol>
-                  {!isPast && <Link href="/pilgrimage/register" className="pil-btn pil-btn--sea">Go to the registration form</Link>}
+                  {!isPast && <Link href={editionPath(CUR, "register")} className="pil-btn pil-btn--sea">Go to the registration form</Link>}
                 </Reveal>
                 <Reveal delay={90}>
                   <div className="pil-pay">
@@ -324,7 +328,7 @@ export default async function PilgrimagePage({
                     </Reveal>
                   ))}
                 </div>
-                <Link href="/pilgrimage/itinerary" className="pil-btn pil-btn--olive">See the day-by-day itinerary</Link>
+                <Link href={editionPath(CUR, "itinerary")} className="pil-btn pil-btn--olive">See the day-by-day itinerary</Link>
               </div>
             </li>
 
@@ -363,14 +367,14 @@ export default async function PilgrimagePage({
             <h2 id="close-title" className="pil-serif">Come and see.</h2>
             <div>
               <p>Seats are limited. Send your $500 deposit and register to hold your place on the May 24 – June 1, 2027 pilgrimage.</p>
-              <Link href="/pilgrimage/register" className="pil-btn pil-btn--gold">Register ($500 deposit)</Link>
+              <Link href={editionPath(CUR, "register")} className="pil-btn pil-btn--gold">Register ($500 deposit)</Link>
             </div>
           </div>
         </section>
       )}
 
       <FooterExperience />
-      {!isPast && <MobileStickyCta href="/pilgrimage/register" label="Register — $500 deposit" external={false} />}
+      {!isPast && <MobileStickyCta href={editionPath(CUR, "register")} label="Register — $500 deposit" external={false} />}
     </main>
   );
 }

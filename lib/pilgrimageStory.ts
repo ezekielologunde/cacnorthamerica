@@ -9,6 +9,7 @@
 
 import { escapeHtml } from "./html.ts";
 import { HONEYPOT_FIELD, looksLikeSpam } from "./spam.ts";
+import { allEditionYears } from "./pilgrimages.ts";
 
 /** Sheets tab (the Apps Script makes one per formName) and email subject. */
 export const STORY_FORM_NAME = "Pilgrimage Story";
@@ -16,8 +17,8 @@ export const STORY_FORM_NAME = "Pilgrimage Story";
 export const STORY_LIMITS = { firstName: 60, place: 120, email: 254, story: 1200 } as const;
 export const STORY_MIN = 20;
 
-/** Years a pilgrim can pick, plus "unsure" ("Not sure"). */
-export const STORY_YEARS = [2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027] as const;
+/** Years a pilgrim can pick (every edition in lib/pilgrimages.ts, oldest first), plus "unsure" ("Not sure"). */
+export const STORY_YEARS: readonly number[] = [...allEditionYears()].sort((a, b) => a - b);
 export const STORY_YEAR_UNSURE = "unsure";
 
 export interface PilgrimageStorySubmission {
@@ -85,7 +86,7 @@ export function validatePilgrimageStory(input: unknown): StoryResult {
   const rawYear = body.year;
   let year: number | null;
   if (rawYear === STORY_YEAR_UNSURE) year = null;
-  else if (typeof rawYear === "string" && /^\d{4}$/.test(rawYear) && (STORY_YEARS as readonly number[]).includes(Number(rawYear))) year = Number(rawYear);
+  else if (typeof rawYear === "string" && /^\d{4}$/.test(rawYear) && STORY_YEARS.includes(Number(rawYear))) year = Number(rawYear);
   else return fail("Please choose the year you went, or Not sure.", "year");
 
   if (text.story.length < STORY_MIN) return fail(`Please write at least ${STORY_MIN} characters.`, "story");

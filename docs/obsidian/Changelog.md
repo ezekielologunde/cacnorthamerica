@@ -10,6 +10,13 @@ tags: [project/cacnorthamerica]
 
 Related: [[Project]] · [[Decisions]] · [[Features]] · [[Payments]] · [[Security]]
 
+## 2026-11-28 -- pilgrimage: edition routes (/pilgrimage/[year])
+
+- Each year is an edition page fed by `lib/pilgrimages.ts`: `/pilgrimage/2027` (the former main page) and `/pilgrimage/2027/{itinerary,register,travel-tips}`; unknown years 404 (`[year]/layout.tsx`, `dynamicParams = false`). Past years without facts get a short page; a closed year's register page says registration is closed. New `/pilgrimage/past` lists past years.
+- 308 redirects: `/events/pilgrimage-2026[/...]` and the flat `/pilgrimage/{itinerary,register,travel-tips}` (with and without `/en`) go to `/pilgrimage/2027/...`.
+- `/api/pilgrimage/register` takes a validated `edition` (registry year open for registration; defaults to the featured edition; 400 otherwise), shown in the team notice and Sheet row. Migration 0029 gains `edition integer not null default 2027` (still not applied).
+- `PILGRIMAGE_EVENT_ID` exported from `lib/events.ts`; Hero, calendar, nav links, sitemap, emails and form constants read the registry.
+
 ## 2026-11-28 -- pilgrimage: Stories and Videos pages
 
 - New page `/pilgrimage/stories`: pull-quote cards for pilgrims' stories from

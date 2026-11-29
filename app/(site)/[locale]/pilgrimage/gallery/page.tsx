@@ -6,6 +6,7 @@ import { PilgrimageHeroBand } from "@/components/pilgrimage/PilgrimageHeroBand";
 import { PhotoLightbox, type GalleryGroup } from "@/components/pilgrimage/PhotoLightbox";
 import { Reveal } from "@/components/ui/Reveal";
 import Link from "next/link";
+import { currentEdition, editionPath } from "@/lib/pilgrimages";
 
 import { SITE_URL, breadcrumbJsonLd } from "@/lib/site";
 import { setRequestLocale } from "next-intl/server";
@@ -135,10 +136,10 @@ export default async function PilgrimageGalleryPage({
               The next Holy Land Pilgrimage is May 24 to June 1, 2027. Reserve your seat with the online form.
             </p>
             <div className="mm-actions" style={{ display: "flex", flexWrap: "wrap", gap: 14, justifyContent: "center", marginBottom: 32 }}>
-              <Link href="/pilgrimage/register" className="btn-sheen press" style={{ display: "inline-flex", alignItems: "center", gap: 9, background: "var(--gold)", color: "var(--ink)", fontWeight: 800, fontSize: 16, padding: "16px 30px", borderRadius: 999, textDecoration: "none" }}>
+              <Link href={editionPath(currentEdition()!.year, "register")} className="btn-sheen press" style={{ display: "inline-flex", alignItems: "center", gap: 9, background: "var(--gold)", color: "var(--ink)", fontWeight: 800, fontSize: 16, padding: "16px 30px", borderRadius: 999, textDecoration: "none" }}>
                 Register for 2027 →
               </Link>
-              <Link href="/pilgrimage/itinerary" className="press" style={{ display: "inline-flex", alignItems: "center", gap: 9, background: "rgba(245,246,250,.08)", color: "var(--cream)", fontWeight: 700, fontSize: 15, padding: "16px 28px", borderRadius: 999, textDecoration: "none", border: "1px solid rgba(245,246,250,.18)" }}>
+              <Link href={editionPath(currentEdition()!.year, "itinerary")} className="press" style={{ display: "inline-flex", alignItems: "center", gap: 9, background: "rgba(245,246,250,.08)", color: "var(--cream)", fontWeight: 700, fontSize: 15, padding: "16px 28px", borderRadius: 999, textDecoration: "none", border: "1px solid rgba(245,246,250,.18)" }}>
                 See the sample itinerary
               </Link>
             </div>

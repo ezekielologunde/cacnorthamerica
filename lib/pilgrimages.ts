@@ -131,3 +131,15 @@ export function openEdition(year: number | string): PilgrimageEdition | undefine
 export function editionPath(year: number, sub?: "itinerary" | "register" | "travel-tips"): string {
   return sub ? `/pilgrimage/${year}/${sub}` : `/pilgrimage/${year}`;
 }
+
+/** An edition with every trip fact recorded: what the edition pages need. */
+export type EditionWithFacts = PilgrimageEdition &
+  Required<Pick<PilgrimageEdition, "dates" | "destination" | "departure" | "price" | "deposit" | "zelle" | "contacts" | "ministers" | "flyer" | "hero">>;
+
+/** The edition for a year if all its trip facts are recorded, else undefined. */
+export function editionWithFacts(year: number | string): EditionWithFacts | undefined {
+  const e = getEdition(year);
+  return e && e.dates && e.destination && e.departure && e.price && e.deposit && e.zelle && e.contacts && e.ministers && e.flyer && e.hero
+    ? (e as EditionWithFacts)
+    : undefined;
+}

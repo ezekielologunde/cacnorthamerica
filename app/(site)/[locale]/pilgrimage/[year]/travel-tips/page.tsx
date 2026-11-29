@@ -7,19 +7,22 @@ import { Reveal } from "@/components/ui/Reveal";
 import Link from "next/link";
 import { Phone } from "lucide-react";
 import { SITE_URL, breadcrumbJsonLd } from "@/lib/site";
+import { editionPath, editionWithFacts } from "@/lib/pilgrimages";
+import { notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
 import type { Metadata } from "next";
 
 export const revalidate = 3600;
 
-const PAGE_PATH = "/pilgrimage/travel-tips";
 
-export async function generateMetadata(): Promise<Metadata> {
+export async function generateMetadata({ params }: { params: Promise<{ year: string }> }): Promise<Metadata> {
+  const e = editionWithFacts((await params).year);
+  if (!e) return {};
   return {
-    title: "Holy Land Pilgrimage 2027: Travel Tips & FAQ | CACNA Latunde Region",
+    title: `Holy Land Pilgrimage ${e.year}: Travel Tips & FAQ | CACNA Latunde Region`,
     description:
-      "Passports, packing, weather, tipping, travel insurance, safety and answers to common questions for the CACNA Latunde Region Holy Land Pilgrimage, May 24 to June 1, 2027.",
-    alternates: { canonical: `${SITE_URL}${PAGE_PATH}` },
+      `Passports, packing, weather, tipping, travel insurance, safety and answers to common questions for the CACNA Latunde Region Holy Land Pilgrimage, ${e.dates.label}.`,
+    alternates: { canonical: `${SITE_URL}${editionPath(e.year, "travel-tips")}` },
   };
 }
 
@@ -139,17 +142,15 @@ const tips: { title: string; body: string[] }[] = [
   },
 ];
 
-const contacts = [
-  { name: "L/Evang. Bola Mustapha", phone: "2142135464", display: "(214) 213-5464" },
-  { name: "Pastor Dr. H.O. Ilufoye", phone: "4432268748", display: "(443) 226-8748" },
-];
-
 export default async function PilgrimageTravelTipsPage({
   params,
 }: {
-  params: Promise<{ locale: string }>;
+  params: Promise<{ locale: string; year: string }>;
 }) {
-  const { locale } = await params;
+  const { locale, year } = await params;
+  const e = editionWithFacts(year);
+  if (!e) notFound();
+  const PAGE_PATH = editionPath(e.year, "travel-tips");
   setRequestLocale(locale);
 
   const faqJsonLd = {
@@ -173,6 +174,7 @@ export default async function PilgrimageTravelTipsPage({
               { name: "Home", path: "/" },
               { name: "Events", path: "/calendar" },
               { name: "Holy Land Pilgrimage", path: "/pilgrimage" },
+              { name: String(e.year), path: editionPath(e.year) },
               { name: "Travel tips & FAQ", path: PAGE_PATH },
             ]),
           ).replace(/</g, "\\u003c"),
@@ -255,15 +257,15 @@ export default async function PilgrimageTravelTipsPage({
               Email the pilgrimage team or call one of the group leaders.
             </p>
             <div className="mm-actions" style={{ display: "flex", flexWrap: "wrap", gap: 14, justifyContent: "center", marginBottom: 32 }}>
-              <a href="mailto:cacnapilgrimage@gmail.com?subject=Holy Land Pilgrimage 2027 — Question" className="btn-sheen press" style={{ display: "inline-flex", alignItems: "center", gap: 9, background: "var(--gold)", color: "var(--ink)", fontWeight: 800, fontSize: 16, padding: "16px 30px", borderRadius: 999, textDecoration: "none" }}>
+              <a href={`mailto:${e.zelle}?subject=Holy Land Pilgrimage ${e.year} — Question`} className="btn-sheen press" style={{ display: "inline-flex", alignItems: "center", gap: 9, background: "var(--gold)", color: "var(--ink)", fontWeight: 800, fontSize: 16, padding: "16px 30px", borderRadius: 999, textDecoration: "none" }}>
                 Email the team →
               </a>
-              <Link href="/pilgrimage" className="press" style={{ display: "inline-flex", alignItems: "center", gap: 9, background: "rgba(245,246,250,.08)", color: "var(--cream)", fontWeight: 700, fontSize: 15, padding: "16px 28px", borderRadius: 999, textDecoration: "none", border: "1px solid rgba(245,246,250,.18)" }}>
+              <Link href={editionPath(e.year)} className="press" style={{ display: "inline-flex", alignItems: "center", gap: 9, background: "rgba(245,246,250,.08)", color: "var(--cream)", fontWeight: 700, fontSize: 15, padding: "16px 28px", borderRadius: 999, textDecoration: "none", border: "1px solid rgba(245,246,250,.18)" }}>
                 Price &amp; registration
               </Link>
             </div>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 12, justifyContent: "center" }}>
-              {contacts.map((c) => (
+              {e.contacts.map((c) => (
                 <a key={c.phone} href={`tel:${c.phone}`} className="mm-tap" style={{ display: "inline-flex", alignItems: "center", gap: 10, background: "rgba(245,246,250,.06)", border: "1px solid rgba(245,246,250,.14)", borderRadius: 14, padding: "12px 18px", textDecoration: "none" }}>
                   <Phone size={16} color="var(--gold)" strokeWidth={2.2} aria-hidden />
                   <span style={{ color: "var(--cream)", fontWeight: 700, fontSize: 14 }}>{c.name}</span>
