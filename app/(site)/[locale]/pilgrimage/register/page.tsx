@@ -2,10 +2,11 @@ import { Nav } from "@/components/navigation/Nav";
 import "@/app/(site)/[locale]/mobile-events-media.css";
 import { FooterExperience } from "@/components/sections/FooterExperience";
 import { PilgrimageNav } from "@/components/pilgrimage/PilgrimageNav";
+import { PilgrimageHeroBand } from "@/components/pilgrimage/PilgrimageHeroBand";
 import { PilgrimageRegisterForm } from "@/components/pilgrimage/PilgrimageRegisterForm";
 import { Reveal } from "@/components/ui/Reveal";
 import Link from "next/link";
-import { ArrowLeft, Phone, ShieldCheck } from "lucide-react";
+import { Phone, ShieldCheck } from "lucide-react";
 import { SITE_URL, breadcrumbJsonLd } from "@/lib/site";
 import { PILGRIMAGE_DEPOSIT, PILGRIMAGE_INBOX, PILGRIMAGE_PRICE, PILGRIMAGE_ZELLE } from "@/lib/pilgrimageRegistration";
 import { setRequestLocale } from "next-intl/server";
@@ -91,28 +92,13 @@ export default async function PilgrimageRegisterPage({
       />
       <Nav heroDark />
 
-      {/* Hero */}
-      <section className="mm-hero" style={{ background: "var(--ink)", padding: "150px clamp(20px,5vw,64px) clamp(56px,8vw,96px)", position: "relative", overflow: "hidden" }}>
-        <div aria-hidden style={{ position: "absolute", top: -100, right: -80, width: 640, height: 520, background: "radial-gradient(circle,rgba(253,200,65,.26),transparent 65%)", pointerEvents: "none" }} />
-        <div style={{ maxWidth: 860, margin: "0 auto", position: "relative", zIndex: 2 }}>
-          <Reveal>
-            <Link href="/pilgrimage" className="mm-tap" style={{ display: "inline-flex", alignItems: "center", gap: 7, fontSize: 13, fontWeight: 700, color: "rgba(245,246,250,.6)", textDecoration: "none", marginBottom: 28 }}>
-              <ArrowLeft size={14} strokeWidth={2.5} aria-hidden /> Back to the pilgrimage
-            </Link>
-          </Reveal>
-          <Reveal>
-            <div style={{ fontSize: 13, fontWeight: 800, letterSpacing: "2px", textTransform: "uppercase", color: "var(--gold)", marginBottom: 14 }}>
-              Holy Land Pilgrimage · May 24 – June 1, 2027
-            </div>
-            <h1 style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: "clamp(38px,6vw,76px)", letterSpacing: "-0.035em", color: "#fff", margin: "0 0 20px", lineHeight: 0.96, textWrap: "balance" }}>
-              Register for the pilgrimage
-            </h1>
-            <p style={{ fontSize: "clamp(16px,1.9vw,20px)", color: "rgba(245,246,250,.72)", lineHeight: 1.7, maxWidth: 640, margin: 0, textWrap: "pretty" }}>
-              Israel, departing New York (JFK). {PILGRIMAGE_PRICE} per person, and a {PILGRIMAGE_DEPOSIT} deposit by Zelle holds your place.
-            </p>
-          </Reveal>
-        </div>
-      </section>
+      <PilgrimageHeroBand
+        title="Register for the pilgrimage"
+        image="/images/pilgrimage/past/group-by-tour-coach.jpg"
+        imageAlt="CACNA pilgrims in maroon shirts in front of their tour coach on a past pilgrimage"
+        imagePosition="50% 30%"
+        intro={<>Israel, departing New York (JFK). {PILGRIMAGE_PRICE} per person, and a {PILGRIMAGE_DEPOSIT} deposit by Zelle holds your place.</>}
+      />
 
       <PilgrimageNav current="register" />
 

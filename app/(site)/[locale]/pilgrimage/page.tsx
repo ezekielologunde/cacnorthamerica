@@ -1,13 +1,16 @@
 import { Nav } from "@/components/navigation/Nav";
 import "@/app/(site)/[locale]/mobile-events-media.css";
+import "@/components/pilgrimage/pilgrimage.css";
 import { PastEventBanner } from "@/components/events/PastEventBanner";
 import { MobileStickyCta } from "@/components/events/MobileStickyCta";
 import { FooterExperience } from "@/components/sections/FooterExperience";
+import { PilgrimageNav } from "@/components/pilgrimage/PilgrimageNav";
+import { DepartureCountdown } from "@/components/pilgrimage/DepartureCountdown";
+import { JourneyPath } from "@/components/pilgrimage/JourneyPath";
+import { pilSerif } from "@/components/pilgrimage/serif";
 import { Reveal } from "@/components/ui/Reveal";
-import { RevealText } from "@/components/ui/RevealText";
 import Image from "next/image";
 import Link from "next/link";
-import { MapPin, Waves, Landmark, Eye, ArrowLeft, Phone, CreditCard } from "lucide-react";
 import { specialEvents, isEventPast } from "@/lib/events";
 import { SITE, SITE_URL, breadcrumbJsonLd } from "@/lib/site";
 import { setRequestLocale } from "next-intl/server";
@@ -26,27 +29,15 @@ export async function generateMetadata(): Promise<Metadata> {
 
 const ev = specialEvents.find((e) => e.id === "holy-land-pilgrimage-2026")!;
 
-const highlights = [
-  {
-    icon: MapPin,
-    label: "Bethlehem, Nazareth & Jerusalem",
-    desc: "Follow Jesus's steps through the towns where He was born, raised, taught, and gave His life and resurrection for the world.",
-  },
-  {
-    icon: Waves,
-    label: "The Dead Sea",
-    desc: "Float in the mineral-rich waters of the lowest point on earth.",
-  },
-  {
-    icon: Landmark,
-    label: "The Garden Tomb",
-    desc: "Celebrate holy communion at the place of the resurrection.",
-  },
-  {
-    icon: Eye,
-    label: "Jericho & Mount of Temptation",
-    desc: "Stand in ancient Jericho — the world's oldest city — and see the wilderness mountain where Jesus overcame every temptation.",
-  },
+const FLYER = "/images/pilgrimage-2027-flyer-portrait.jpg";
+const FLYER_ALT =
+  "Flyer for the CACNA Latunde Region Holy Land Pilgrimage 2027: May 24 to June 1, 2027, departing New York (JFK), $3,859 per person with a $500 deposit due now. Led by Pastor Dr. H.O. Ilufoye and L/Evang. Bola Mustapha, directed by Pastor S.O. Oladele and Pastor Dr. T.A.O. Agbeja, with their portraits and photos of past CACNA pilgrims.";
+
+const ministers = [
+  { name: "Pastor Dr. H.O. Ilufoye", role: "Led by", photo: "/images/pilgrimage/ministers/ilufoye.jpg" },
+  { name: "L/Evang. Bola Mustapha", role: "Led by", photo: "/images/pilgrimage/ministers/mustapha.jpg" },
+  { name: "Pastor S.O. Oladele", role: "Directed by", photo: "/images/pilgrimage/ministers/oladele.jpg" },
+  { name: "Pastor Dr. T.A.O. Agbeja", role: "Directed by", photo: "/images/pilgrimage/ministers/agbeja.jpg" },
 ];
 
 const included = [
@@ -67,6 +58,51 @@ const notIncluded = [
   "Israel entry authorization: about $7–$20, to be completed at least 60 days before departure",
 ];
 
+const places: { name: string; desc: string; photo?: string; alt?: string; position?: string }[] = [
+  {
+    name: "Galilee",
+    desc: "The lake and shore towns where Jesus called His disciples and taught the crowds.",
+    photo: "/images/pilgrimage/past/group-on-a-wooden-boat.jpg",
+    alt: "CACNA pilgrims seated on a wooden boat on the Sea of Galilee",
+  },
+  {
+    name: "Jordan River",
+    desc: "Baptism in the river where Jesus was baptized by John.",
+    photo: "/images/pilgrimage/past/jordan-river-baptism-1.jpg",
+    alt: "CACNA pilgrims in white robes being baptized in the Jordan River",
+    position: "40% 50%",
+  },
+  {
+    name: "Jerusalem",
+    desc: "The Old City, the Mount of Olives, and holy communion at the Garden Tomb.",
+    photo: "/images/pilgrimage/past/jerusalem-old-city-panorama.jpg",
+    alt: "The Old City of Jerusalem seen from the Mount of Olives",
+    position: "50% 70%",
+  },
+  {
+    name: "Bethlehem",
+    desc: "The town where He was born.",
+  },
+  {
+    name: "Masada & the Dead Sea",
+    desc: "The desert fortress, then a float in the waters at the lowest point on earth.",
+    photo: "/images/pilgrimage/past/group-on-the-shore.jpg",
+    alt: "CACNA pilgrims in orange shirts on the shore of the Dead Sea",
+    position: "50% 55%",
+  },
+];
+
+const strip = [
+  { src: "/images/pilgrimage/gallery-dead-sea.jpg", alt: "CACNA pilgrims in orange shirts and caps on the shore of the Dead Sea" },
+  { src: "/images/pilgrimage/gallery-jordan.jpg", alt: "CACNA pilgrims in white baptismal robes beside the Jordan River" },
+  { src: "/images/pilgrimage/gallery-jerusalem.jpg", alt: "CACNA pilgrims in yellow shirts resting on a bench in Jerusalem" },
+];
+
+const contacts = [
+  { name: "L/Evang. Bola Mustapha", phone: "2142135464", display: "(214) 213-5464" },
+  { name: "Pastor Dr. H.O. Ilufoye", phone: "4432268748", display: "(443) 226-8748" },
+];
+
 export default async function PilgrimagePage({
   params,
 }: {
@@ -85,287 +121,256 @@ export default async function PilgrimagePage({
     endDate: "2027-06-01",
     previousStartDate: "2026-11-02",
     eventStatus: "https://schema.org/EventRescheduled",
-    offers: { "@type": "Offer", price: "3859", priceCurrency: "USD", availability: "https://schema.org/InStock", url: `${SITE_URL}/pilgrimage` },
+    offers: { "@type": "Offer", price: "3859", priceCurrency: "USD", availability: "https://schema.org/InStock", url: `${SITE_URL}/pilgrimage/register` },
     eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
-    image: `${SITE_URL}/images/pilgrimage-2027-flyer-portrait.jpg`,
+    image: `${SITE_URL}${FLYER}`,
     url: `${SITE_URL}/pilgrimage`,
     location: { "@type": "Place", name: "Israel (departing JFK)", address: { "@type": "PostalAddress", addressCountry: "IL" } },
     organizer: { "@type": "Church", name: SITE.name, url: SITE_URL },
     performer: { "@type": "Church", name: SITE.name, url: SITE_URL },
   };
   return (
-    <main id="main-content">
+    <main id="main-content" className={pilSerif.variable}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd([{ name: "Home", path: "/" }, { name: "Events", path: "/calendar" }, { name: ev.navLabel ?? ev.title, path: "/pilgrimage" }])).replace(/</g, "\\u003c") }} />
       <Nav heroDark />
       {isPast && <PastEventBanner />}
 
-      {/* Hero */}
-      <section className="mm-hero" style={{ background: "var(--ink)", padding: "150px clamp(20px,5vw,64px) clamp(80px,10vw,120px)", position: "relative", overflow: "hidden" }}>
-        <style>{`
-          .pilgrimage-hero-grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: clamp(32px,5vw,60px); align-items: center; }
-          @media (max-width: 900px) { .pilgrimage-hero-grid { grid-template-columns: 1fr; } }
-        `}</style>
-        <div aria-hidden style={{ position: "absolute", top: -100, right: -80, width: 640, height: 520, background: "radial-gradient(circle,rgba(253,200,65,.3),transparent 65%)", pointerEvents: "none", animation: "gradient-drift 20s ease-in-out infinite" }} />
-        <div aria-hidden style={{ position: "absolute", bottom: -60, left: -60, width: 480, height: 380, background: "radial-gradient(circle,rgba(200,30,58,.12),transparent 65%)", pointerEvents: "none" }} />
-
-        <div className="pilgrimage-hero-grid" style={{ maxWidth: 1140, margin: "0 auto", position: "relative", zIndex: 2 }}>
-          <div>
-            <Reveal>
-              <Link href="/calendar" style={{ display: "inline-flex", alignItems: "center", gap: 7, fontSize: 13, fontWeight: 700, color: "rgba(245,246,250,.6)", textDecoration: "none", marginBottom: 32 }}>
-                <ArrowLeft size={14} strokeWidth={2.5} aria-hidden /> All events
-              </Link>
-            </Reveal>
-
-            <Reveal>
-              <div style={{ fontSize: 13, fontWeight: 800, letterSpacing: "2px", textTransform: "uppercase", color: "var(--gold)", marginBottom: 14 }}>
-                Christ Apostolic Church North America · Latunde Region Pilgrimage
-              </div>
-            </Reveal>
-
-            <Reveal>
-              <div style={{ display: "inline-flex", alignItems: "center", gap: 12, marginBottom: 28 }}>
-                <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", width: 80, height: 80, borderRadius: 20, background: "linear-gradient(150deg,var(--gold),#B8860B)", boxShadow: "0 20px 44px rgba(253,200,65,.4)" }}>
-                  <span style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: 12, color: "#fff", letterSpacing: 1 }}>MAY</span>
-                  <span style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: 24, color: "#fff", lineHeight: 1 }}>24</span>
-                </div>
-                <div>
-                  <div style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: 44, color: "#fff", lineHeight: 1 }}>2027</div>
-                  <div style={{ fontSize: 14, fontWeight: 700, color: "var(--gold)", letterSpacing: 1 }}>MAY 24 – JUNE 1 · RESCHEDULED</div>
-                </div>
-              </div>
-            </Reveal>
-
-            <h1 style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: "clamp(40px,6.5vw,90px)", letterSpacing: "-0.035em", color: "#fff", margin: "0 0 24px", lineHeight: 0.92, textWrap: "balance" }}>
-              <RevealText immediate>Holy Land</RevealText>
-              <br />
-              <RevealText immediate delay={0.12} style={{ color: "var(--red)" }}>
-                Pilgrimage
-              </RevealText>
-            </h1>
-
-            <Reveal delay={200}>
-              <p style={{ fontSize: "clamp(16px,1.9vw,20px)", color: "rgba(245,246,250,.72)", lineHeight: 1.72, maxWidth: 600, margin: "0 0 44px", textWrap: "pretty" }}>
-                Walk where Jesus walked. Stand where Moses stood. The pilgrimage has been rescheduled to May 24 – June 1, 2027. The price is $3,859 per person from JFK, and the $500 deposit to reserve your seat is due now.
-              </p>
-            </Reveal>
-
-            {!isPast && (
-            <Reveal delay={280}>
-              <div className="mm-actions" style={{ display: "flex", flexWrap: "wrap", gap: 14 }}>
-                <a href="mailto:cacnapilgrimage@gmail.com?subject=Holy Land Pilgrimage 2027 — Registration" className="btn-sheen press" style={{ display: "inline-flex", alignItems: "center", gap: 9, background: "var(--gold)", color: "var(--ink)", fontWeight: 800, fontSize: 16, padding: "16px 30px", borderRadius: 999, textDecoration: "none", boxShadow: "0 16px 40px rgba(253,200,65,.4)" }}>
-                  Register — $500 Deposit →
-                </a>
-              </div>
-            </Reveal>
-            )}
-          </div>
-
-          <Reveal delay={160}>
-            <div style={{ maxWidth: 540, marginLeft: "auto", marginRight: "auto" }}>
-              <div style={{ position: "relative", borderRadius: 24, overflow: "hidden", boxShadow: "0 30px 70px rgba(0,0,0,.45)", border: "1px solid rgba(245,246,250,.12)" }}>
-                <Image
-                  src="/images/pilgrimage-2027-flyer-portrait.jpg"
-                  alt="Flyer for the CACNA Latunde Region Holy Land Pilgrimage 2027: May 24 to June 1, 2027, departing New York (JFK), $3,859 per person with a $500 deposit due now. Led by Pastor Dr. H.O. Ilufoye and L/Evang. Bola Mustapha, directed by Pastor S.O. Oladele and Pastor Dr. T.A.O. Agbeja, with their portraits and photos of past CACNA pilgrims."
-                  width={1080}
-                  height={1350}
-                  sizes="(max-width: 900px) 100vw, 540px"
-                  style={{ width: "100%", height: "auto", display: "block" }}
-                  preload
-                />
-              </div>
-              <p style={{ margin: "10px 4px 0", fontSize: 12, lineHeight: 1.5, color: "rgba(245,246,250,.62)" }}>
-                Photos from past CACNA pilgrimages.
-              </p>
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: 8, marginTop: 14 }}>
-                {[
-                  { src: "/images/pilgrimage/gallery-dead-sea.jpg", alt: "CACNA pilgrims in orange shirts and caps on the shore of the Dead Sea" },
-                  { src: "/images/pilgrimage/gallery-jordan.jpg", alt: "CACNA pilgrims in white baptismal robes beside the Jordan River" },
-                  { src: "/images/pilgrimage/gallery-jerusalem.jpg", alt: "CACNA pilgrims in yellow shirts resting on a bench in Jerusalem" },
-                ].map((g, gi) => (
-                  <div key={g.src} style={{ position: "relative", gridColumn: gi === 0 ? "1 / -1" : undefined, aspectRatio: "3 / 2", borderRadius: 12, overflow: "hidden", border: "1px solid rgba(245,246,250,.12)" }}>
-                    <Image src={g.src} alt={g.alt} fill sizes="(max-width: 900px) 100vw, 540px" style={{ objectFit: "cover" }} />
-                  </div>
-                ))}
-              </div>
+      {/* Hero: pilgrims at the Jordan River, graded to dusk */}
+      <section className="pil pil-hero mm-hero">
+        <Image
+          src="/images/pilgrimage/past/baptismal-robes-by-the-river.jpg"
+          alt="CACNA pilgrims in white baptismal robes beside the Jordan River in the evening light, on a past pilgrimage"
+          fill
+          preload
+          sizes="100vw"
+          quality={80}
+          className="pil-hero-img"
+        />
+        <div className="pil-hero-dusk" aria-hidden="true" />
+        <div className="pil-hero-scrim" aria-hidden="true" />
+        <div className="pil-hero-inner">
+          <h1 className="pil-serif">Walk where Jesus walked</h1>
+          <p className="pil-hero-meta">
+            Israel<span aria-hidden="true">·</span>May 24 – June 1, 2027<span aria-hidden="true">·</span>A yearly journey since 2019
+          </p>
+          {!isPast && (
+            <div className="pil-hero-actions">
+              <Link href="/pilgrimage/register" className="pil-btn pil-btn--gold">Register ($500 deposit)</Link>
+              <a href="#journey" className="pil-btn pil-btn--ghost">See the journey</a>
             </div>
-          </Reveal>
+          )}
+          <div className="pil-hero-foot">
+            <DepartureCountdown />
+            <a href="#journey" className="pil-cue" aria-label="Scroll to the journey">
+              <span aria-hidden="true">Scroll</span>
+              <i aria-hidden="true" />
+            </a>
+          </div>
         </div>
       </section>
 
-      {/* Leadership */}
-      <section className="mm-sec" style={{ background: "var(--cream)", padding: "clamp(56px,7vw,90px) clamp(20px,5vw,64px)" }}>
-        <div style={{ maxWidth: 960, margin: "0 auto" }}>
-          <Reveal>
-            <h2 style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: "clamp(28px,4vw,52px)", letterSpacing: "-.8px", color: "var(--ink)", margin: "0 0 16px", lineHeight: 1 }}>
-              From JFK to the Holy Land.
-            </h2>
-            <p style={{ fontSize: "clamp(15px,1.7vw,18px)", color: "var(--ink-soft)", lineHeight: 1.72, maxWidth: 640, margin: "0 0 36px" }}>
-              The route follows the life, death, and resurrection of Jesus Christ across Israel.
-            </p>
-          </Reveal>
+      <PilgrimageNav current="overview" />
 
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(260px,1fr))", gap: 16 }}>
-            {[
-              { label: "Led by", names: ["Pastor Dr. H.O. Ilufoye", "L/Evang. Bola Mustapha"] },
-              { label: "Directed by", names: ["Pastor S.O. Oladele", "Pastor Dr. T.A.O. Agbeja"] },
-            ].map((g, i) => (
-              <Reveal key={i} delay={i * 80}>
-                <div style={{ background: "var(--paper)", border: "1px solid var(--line)", borderRadius: 20, padding: "24px 26px", boxShadow: "0 8px 20px rgba(18,20,30,.06)" }}>
-                  <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: "2px", textTransform: "uppercase", color: "var(--red)", marginBottom: 12 }}>{g.label}</div>
-                  {g.names.map((n, j) => (
-                    <div key={j} style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: 19, color: "var(--ink)", lineHeight: 1.3, marginBottom: 4 }}>{n}</div>
+      {/* The road to the Holy Land: five stations */}
+      <section id="journey" className="pil pil-road-sec" aria-labelledby="journey-title">
+        <div className="pil-road-head">
+          <h2 id="journey-title" className="pil-serif">The road to the Holy Land</h2>
+          <p>From the first conversation to the photos you bring home, the pilgrimage follows one road. Here it is, one station at a time.</p>
+        </div>
+
+        <JourneyPath>
+          <ol className="pil-stations">
+            {/* 1. Discover */}
+            <li className="pil-station" id="discover" aria-labelledby="discover-title">
+              <span className="pil-marker" aria-hidden="true">1</span>
+              <Reveal className="pil-station-head">
+                <h2 id="discover-title" className="pil-serif">Discover</h2>
+                <p className="pil-station-lead">The CACNA Latunde Region pilgrimage to Israel: a yearly journey since 2019, departing New York (JFK) and following the life, death and resurrection of Jesus Christ.</p>
+              </Reveal>
+              <div className="pil-station-body pil-two">
+                <Reveal>
+                  <h3 className="pil-h3">Who leads it</h3>
+                  <ul className="pil-ministers">
+                    {ministers.map((m) => (
+                      <li key={m.name}>
+                        <figure>
+                          <Image src={m.photo} alt={`Portrait of ${m.name}`} width={72} height={72} sizes="72px" />
+                          <figcaption>
+                            <strong>{m.name}</strong>
+                            <span>{m.role}</span>
+                          </figcaption>
+                        </figure>
+                      </li>
+                    ))}
+                  </ul>
+                  <div className="pil-flyer">
+                    <a href={FLYER} target="_blank" rel="noopener noreferrer" className="pil-flyer-thumb" aria-label="View the 2027 pilgrimage flyer full size (opens in a new tab)">
+                      <Image src={FLYER} alt={FLYER_ALT} width={1080} height={1350} sizes="112px" style={{ width: "100%", height: "auto", display: "block" }} />
+                    </a>
+                    <div>
+                      <h3 className="pil-h3" style={{ marginBottom: 0 }}>The 2027 flyer</h3>
+                      <div className="pil-flyer-links">
+                        <a href={FLYER} target="_blank" rel="noopener noreferrer" className="pil-link">View<span className="sr-only"> the flyer (opens in a new tab)</span></a>
+                        <a href={FLYER} download="CACNA-Holy-Land-Pilgrimage-2027-flyer.jpg" className="pil-link">Download<span className="sr-only"> the flyer</span></a>
+                      </div>
+                    </div>
+                  </div>
+                </Reveal>
+                <Reveal delay={90}>
+                  <figure className="pil-discover-photo">
+                    <Image src="/images/pilgrimage/past/group-among-ancient-ruins.jpg" alt="A large group of CACNA pilgrims in caps posing among ancient stone ruins" fill sizes="(max-width: 900px) 100vw, 560px" className="pil-photo" />
+                  </figure>
+                  <p className="pil-caption">Pilgrims among ancient ruins on a past CACNA pilgrimage.</p>
+                </Reveal>
+              </div>
+            </li>
+
+            {/* 2. Prepare */}
+            <li className="pil-station" id="prepare" aria-labelledby="prepare-title">
+              <span className="pil-marker" aria-hidden="true">2</span>
+              <Reveal className="pil-station-head">
+                <h2 id="prepare-title" className="pil-serif">Prepare</h2>
+                <p className="pil-station-lead">One price from JFK covers the flights, hotels, guide and sites. Here is what it includes, and what to budget for yourself.</p>
+              </Reveal>
+              <div className="pil-station-body">
+                <Reveal>
+                  <div className="pil-price">
+                    <p className="pil-price-big pil-serif">$3,859</p>
+                    <p>Per person, departing New York (JFK). <strong>$500 deposit</strong> holds your place and is due now.</p>
+                  </div>
+                </Reveal>
+                <div className="pil-two">
+                  <Reveal>
+                    <h3 className="pil-h3">What&apos;s included</h3>
+                    <ul className="pil-list">
+                      {included.map((item) => <li key={item}>{item}</li>)}
+                    </ul>
+                  </Reveal>
+                  <Reveal delay={90}>
+                    <div className="pil-notinc">
+                      <h3 className="pil-h3">Not included</h3>
+                      <ul className="pil-list pil-list--not">
+                        {notIncluded.map((item) => <li key={item}>{item}</li>)}
+                      </ul>
+                    </div>
+                    <Link href="/pilgrimage/travel-tips" className="pil-link" style={{ marginTop: 12 }}>Read the travel tips &amp; FAQ</Link>
+                  </Reveal>
+                </div>
+              </div>
+            </li>
+
+            {/* 3. Register */}
+            <li className="pil-station" id="register" aria-labelledby="register-title">
+              <span className="pil-marker" aria-hidden="true">3</span>
+              <Reveal className="pil-station-head">
+                <h2 id="register-title" className="pil-serif">Register</h2>
+                <p className="pil-station-lead">A $500 deposit by Zelle reserves your seat. Three steps and you are on the road.</p>
+              </Reveal>
+              <div className="pil-station-body pil-two">
+                <Reveal>
+                  <ol className="pil-steps">
+                    <li><span>Fill in the registration form for each traveller.</span></li>
+                    <li><span>Send the <strong>$500 deposit by Zelle</strong> to cacnapilgrimage@gmail.com.</span></li>
+                    <li><span>Send your payment confirmation to L/Evang. Bola Mustapha or Pastor Dr. H.O. Ilufoye.</span></li>
+                  </ol>
+                  {!isPast && <Link href="/pilgrimage/register" className="pil-btn pil-btn--sea">Go to the registration form</Link>}
+                </Reveal>
+                <Reveal delay={90}>
+                  <div className="pil-pay">
+                    <div>
+                      <h3>Zelle Transfer</h3>
+                      <p className="pil-num">cacnapilgrimage@gmail.com</p>
+                    </div>
+                    <div>
+                      <h3>Truist Bank — Wire / Transfer</h3>
+                      <p>Routing: <span className="pil-num">055003308</span></p>
+                      <p>Account: <span className="pil-num">1210006673307</span></p>
+                    </div>
+                    <div>
+                      <p style={{ marginBottom: 12 }}>Send all payment confirmations to L/Evang. Bola Mustapha or Pastor Dr. H.O. Ilufoye.</p>
+                      <div className="pil-contacts">
+                        {contacts.map((c) => (
+                          <a key={c.phone} href={`tel:${c.phone}`} className="pil-contact">
+                            <span>{c.name}</span>
+                            <strong>{c.display}</strong>
+                          </a>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </Reveal>
+              </div>
+            </li>
+
+            {/* 4. Walk */}
+            <li className="pil-station" id="walk" aria-labelledby="walk-title">
+              <span className="pil-marker" aria-hidden="true">4</span>
+              <Reveal className="pil-station-head">
+                <h2 id="walk-title" className="pil-serif">Walk</h2>
+                <p className="pil-station-lead">From the Sea of Galilee to Jerusalem, on the ground the Gospels describe.</p>
+              </Reveal>
+              <div className="pil-station-body">
+                <div className="pil-places">
+                  {places.map((p, i) => (
+                    <Reveal key={p.name} delay={i * 70} className="pil-place" style={p.photo ? undefined : { background: "var(--pil-sea)" }}>
+                      {p.photo && (
+                        <Image src={p.photo} alt={p.alt ?? ""} fill sizes={i === 0 ? "(max-width: 900px) 100vw, 760px" : "(max-width: 900px) 100vw, 380px"} className="pil-photo" style={p.position ? { objectPosition: p.position } : undefined} />
+                      )}
+                      <div>
+                        <h3 className="pil-serif">{p.name}</h3>
+                        <p>{p.desc}</p>
+                      </div>
+                    </Reveal>
                   ))}
                 </div>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Highlights */}
-      <section className="mm-sec" style={{ background: "var(--ink)", padding: "clamp(56px,7vw,90px) clamp(20px,5vw,64px)" }}>
-        <div style={{ maxWidth: 960, margin: "0 auto" }}>
-          <Reveal style={{ marginBottom: 44 }}>
-            <h2 style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: "clamp(28px,4vw,50px)", letterSpacing: "-.8px", color: "var(--cream)", margin: 0 }}>
-              Pilgrimage highlights
-            </h2>
-          </Reveal>
-          <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-            {highlights.map((h, i) => (
-              <Reveal key={i} delay={i * 60}>
-                <div style={{ display: "flex", gap: "clamp(16px,3vw,28px)", alignItems: "flex-start", background: "rgba(245,246,250,.05)", border: "1px solid rgba(245,246,250,.1)", borderRadius: 20, padding: "clamp(18px,3vw,26px)" }}>
-                  <div style={{ flexShrink: 0, display: "grid", placeItems: "center", width: 50, height: 50, borderRadius: 14, background: "linear-gradient(135deg,var(--gold),#B8860B)", boxShadow: "0 8px 20px rgba(253,200,65,.3)" }}>
-                    <h.icon size={22} color="#fff" strokeWidth={1.9} aria-hidden />
-                  </div>
-                  <div>
-                    <div style={{ fontWeight: 800, fontSize: 18, color: "var(--cream)", marginBottom: 6 }}>{h.label}</div>
-                    <div style={{ fontSize: 15, color: "rgba(245,246,250,.65)", lineHeight: 1.68 }}>{h.desc}</div>
-                  </div>
-                </div>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Package + Pricing */}
-      <section className="mm-sec" style={{ background: "var(--cream-2)", padding: "clamp(56px,7vw,90px) clamp(20px,5vw,64px)" }}>
-        <div style={{ maxWidth: 960, margin: "0 auto", display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,420px),1fr))", gap: "clamp(36px,5vw,60px)" }}>
-
-          {/* Included */}
-          <Reveal>
-            <h2 style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: "clamp(26px,3.5vw,42px)", letterSpacing: "-.6px", color: "var(--ink)", margin: "0 0 24px" }}>
-              What&apos;s included
-            </h2>
-            <ul style={{ margin: 0, padding: 0, listStyle: "none", display: "flex", flexDirection: "column", gap: 12 }}>
-              {included.map((item, i) => (
-                <li key={i} style={{ display: "flex", gap: 12, alignItems: "flex-start", fontSize: 15, color: "var(--ink-soft)", lineHeight: 1.6 }}>
-                  <span style={{ flexShrink: 0, marginTop: 7, width: 7, height: 7, borderRadius: "50%", background: "var(--gold)", display: "inline-block" }} />
-                  {item}
-                </li>
-              ))}
-            </ul>
-            <div style={{ marginTop: 20, padding: "16px 20px", background: "var(--cream)", border: "1px solid var(--line)", borderRadius: 14 }}>
-              <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: "2px", textTransform: "uppercase", color: "var(--ink-soft)", marginBottom: 8 }}>Not included</div>
-              <ul style={{ margin: 0, padding: 0, listStyle: "none", display: "flex", flexDirection: "column", gap: 8 }}>
-                {notIncluded.map((item, i) => (
-                  <li key={i} style={{ fontSize: 14, color: "var(--ink-soft)", lineHeight: 1.6 }}>{item}</li>
-                ))}
-              </ul>
-            </div>
-          </Reveal>
-
-          {/* Pricing + Payment */}
-          <Reveal delay={120}>
-            <div>
-              <h2 style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: "clamp(26px,3.5vw,42px)", letterSpacing: "-.6px", color: "var(--ink)", margin: "0 0 24px" }}>
-                Pricing &amp; payment
-              </h2>
-
-              <div style={{ display: "flex", flexDirection: "column", gap: 10, marginBottom: 28 }}>
-                <div style={{ background: "var(--ink)", borderRadius: 18, padding: "22px 24px" }}>
-                  <div style={{ fontSize: 13, fontWeight: 700, color: "rgba(245,246,250,.5)", marginBottom: 6 }}>Total trip price, per person</div>
-                  <div style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: 48, color: "#fff", letterSpacing: "-1px", lineHeight: 1 }}>$3,859</div>
-                </div>
-                <div style={{ background: "var(--paper)", border: "1px solid var(--line)", borderRadius: 16, padding: "18px 20px" }}>
-                  <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: "1.5px", textTransform: "uppercase", color: "var(--red)", marginBottom: 6 }}>Deposit to register</div>
-                  <div style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: 28, color: "var(--ink)" }}>$500</div>
-                  <div style={{ fontSize: 12, color: "var(--ink-soft)", marginTop: 3 }}>Due now</div>
-                </div>
+                <Link href="/pilgrimage/itinerary" className="pil-btn pil-btn--olive">See the day-by-day itinerary</Link>
               </div>
+            </li>
 
-              <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-                <div style={{ background: "var(--paper)", border: "1px solid var(--line)", borderRadius: 16, padding: "18px 20px" }}>
-                  <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8 }}>
-                    <CreditCard size={18} color="var(--red)" strokeWidth={2} aria-hidden />
-                    <div style={{ fontWeight: 800, fontSize: 15, color: "var(--ink)" }}>Zelle Transfer</div>
+            {/* 5. Remember */}
+            <li className="pil-station" id="remember" aria-labelledby="remember-title">
+              <span className="pil-marker" aria-hidden="true">5</span>
+              <Reveal className="pil-station-head">
+                <h2 id="remember-title" className="pil-serif">Remember</h2>
+                <p className="pil-station-lead">Every year the pilgrims come home with photos, videos and stories. See what earlier groups brought back.</p>
+              </Reveal>
+              <div className="pil-station-body">
+                <Reveal>
+                  <div className="pil-strip">
+                    {strip.map((g, i) => (
+                      <Link key={g.src} href="/pilgrimage/gallery" aria-label={i === 0 ? "Open the photo gallery" : undefined} tabIndex={i === 0 ? undefined : -1}>
+                        <Image src={g.src} alt={g.alt} fill sizes={i === 0 ? "(max-width: 900px) 100vw, 480px" : "(max-width: 900px) 50vw, 340px"} className="pil-photo" />
+                      </Link>
+                    ))}
                   </div>
-                  <div style={{ fontSize: 14, color: "var(--ink-soft)", fontFamily: "monospace" }}>cacnapilgrimage@gmail.com</div>
-                </div>
-                <div style={{ background: "var(--paper)", border: "1px solid var(--line)", borderRadius: 16, padding: "18px 20px" }}>
-                  <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8 }}>
-                    <Landmark size={18} color="var(--red)" strokeWidth={2} aria-hidden />
-                    <div style={{ fontWeight: 800, fontSize: 15, color: "var(--ink)" }}>Truist Bank — Wire / Transfer</div>
-                  </div>
-                  <div style={{ fontSize: 14, color: "var(--ink-soft)", lineHeight: 1.7 }}>
-                    Routing: <strong style={{ color: "var(--ink)", fontFamily: "monospace" }}>055003308</strong><br />
-                    Account: <strong style={{ color: "var(--ink)", fontFamily: "monospace" }}>1210006673307</strong>
-                  </div>
-                </div>
-                <p style={{ fontSize: 13, color: "var(--ink-soft)", margin: 0, lineHeight: 1.6 }}>
-                  Send all payment confirmations to L/Evang. Bola Mustapha or Pastor Dr. H.O. Ilufoye (contacts below).
-                </p>
-              </div>
-            </div>
-          </Reveal>
-        </div>
-      </section>
-
-      {/* Contact CTA */}
-      {!isPast && (
-      <section className="mm-sec" style={{ background: "var(--ink)", padding: "clamp(56px,7vw,90px) clamp(20px,5vw,64px)" }}>
-        <div style={{ maxWidth: 720, margin: "0 auto", textAlign: "center" }}>
-          <Reveal>
-            <div style={{ fontSize: 12, fontWeight: 800, letterSpacing: "2.5px", textTransform: "uppercase", color: "var(--gold)", marginBottom: 20 }}>Reserve your space</div>
-            <h2 style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: "clamp(32px,5vw,68px)", letterSpacing: "-1.2px", color: "#fff", margin: "0 0 20px", lineHeight: 0.96 }}>
-              Seats are limited.
-            </h2>
-            <p style={{ fontSize: "clamp(15px,1.8vw,18px)", color: "rgba(245,246,250,.65)", lineHeight: 1.72, marginBottom: 40 }}>
-              Send your $500 deposit and reach out to one of the contacts below to confirm your registration.
-            </p>
-
-            <div style={{ display: "flex", flexWrap: "wrap", gap: 14, justifyContent: "center", marginBottom: 44 }}>
-              <a href="mailto:cacnapilgrimage@gmail.com?subject=Holy Land Pilgrimage 2027 — Registration" className="btn-sheen press" style={{ display: "inline-flex", alignItems: "center", gap: 9, background: "var(--gold)", color: "var(--ink)", fontWeight: 800, fontSize: 16, padding: "17px 32px", borderRadius: 999, textDecoration: "none", boxShadow: "0 16px 40px rgba(253,200,65,.4)" }}>
-                Email to Register →
-              </a>
-            </div>
-
-            <div style={{ display: "flex", flexWrap: "wrap", gap: 14, justifyContent: "center" }}>
-              {[
-                { name: "L/Evang. Bola Mustapha", phone: "2142135464", display: "(214) 213-5464" },
-                { name: "Pastor Dr. H.O. Ilufoye", phone: "4432268748", display: "(443) 226-8748" },
-              ].map((c, i) => (
-                <Reveal key={i} delay={i * 80}>
-                  <a href={`tel:${c.phone}`} style={{ display: "flex", alignItems: "center", gap: 14, background: "rgba(245,246,250,.07)", border: "1px solid rgba(245,246,250,.14)", borderRadius: 18, padding: "18px 22px", textDecoration: "none" }}>
-                    <div style={{ flexShrink: 0, display: "grid", placeItems: "center", width: 42, height: 42, borderRadius: 12, background: "linear-gradient(135deg,var(--gold),#B8860B)" }}>
-                      <Phone size={19} color="#fff" strokeWidth={2} aria-hidden />
-                    </div>
-                    <div style={{ textAlign: "left" }}>
-                      <div style={{ fontWeight: 700, fontSize: 14, color: "var(--cream)", marginBottom: 2 }}>{c.name}</div>
-                      <div style={{ fontSize: 16, fontWeight: 800, color: "var(--gold)", fontFamily: "monospace" }}>{c.display}</div>
-                    </div>
-                  </a>
                 </Reveal>
-              ))}
-            </div>
-          </Reveal>
-        </div>
+                <div className="pil-more">
+                  <Link href="/pilgrimage/gallery" className="pil-btn pil-btn--olive">Photo gallery</Link>
+                  <Link href="/pilgrimage/stories" className="pil-btn pil-btn--sea">Pilgrim stories</Link>
+                  <Link href="/pilgrimage/videos" className="pil-btn pil-btn--sea">Videos</Link>
+                </div>
+              </div>
+            </li>
+          </ol>
+        </JourneyPath>
       </section>
+
+      {/* Close */}
+      {!isPast && (
+        <section className="pil pil-close" aria-labelledby="close-title">
+          <div className="pil-close-inner">
+            <h2 id="close-title" className="pil-serif">Come and see.</h2>
+            <div>
+              <p>Seats are limited. Send your $500 deposit and register to hold your place on the May 24 – June 1, 2027 pilgrimage.</p>
+              <Link href="/pilgrimage/register" className="pil-btn pil-btn--gold">Register ($500 deposit)</Link>
+            </div>
+          </div>
+        </section>
       )}
 
       <FooterExperience />
-      {!isPast && <MobileStickyCta href="mailto:cacnapilgrimage@gmail.com?subject=Holy Land Pilgrimage 2027 — Registration" label="Register — $500 deposit" external={false} />}
+      {!isPast && <MobileStickyCta href="/pilgrimage/register" label="Register — $500 deposit" external={false} />}
     </main>
   );
 }

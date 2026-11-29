@@ -2,10 +2,11 @@ import { Nav } from "@/components/navigation/Nav";
 import "@/app/(site)/[locale]/mobile-events-media.css";
 import { FooterExperience } from "@/components/sections/FooterExperience";
 import { PilgrimageNav } from "@/components/pilgrimage/PilgrimageNav";
+import { PilgrimageHeroBand } from "@/components/pilgrimage/PilgrimageHeroBand";
 import { PhotoLightbox, type GalleryGroup } from "@/components/pilgrimage/PhotoLightbox";
 import { Reveal } from "@/components/ui/Reveal";
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
+
 import { SITE_URL, breadcrumbJsonLd } from "@/lib/site";
 import { setRequestLocale } from "next-intl/server";
 import type { Metadata } from "next";
@@ -111,28 +112,13 @@ export default async function PilgrimageGalleryPage({
       />
       <Nav heroDark />
 
-      {/* Hero */}
-      <section className="mm-hero" style={{ background: "var(--ink)", padding: "150px clamp(20px,5vw,64px) clamp(56px,8vw,96px)", position: "relative", overflow: "hidden" }}>
-        <div aria-hidden style={{ position: "absolute", top: -100, right: -80, width: 640, height: 520, background: "radial-gradient(circle,rgba(253,200,65,.26),transparent 65%)", pointerEvents: "none" }} />
-        <div style={{ maxWidth: 860, margin: "0 auto", position: "relative", zIndex: 2 }}>
-          <Reveal>
-            <Link href="/pilgrimage" className="mm-tap" style={{ display: "inline-flex", alignItems: "center", gap: 7, fontSize: 13, fontWeight: 700, color: "rgba(245,246,250,.6)", textDecoration: "none", marginBottom: 28 }}>
-              <ArrowLeft size={14} strokeWidth={2.5} aria-hidden /> Back to the pilgrimage
-            </Link>
-          </Reveal>
-          <Reveal>
-            <div style={{ fontSize: 13, fontWeight: 800, letterSpacing: "2px", textTransform: "uppercase", color: "var(--gold)", marginBottom: 14 }}>
-              Photos from the Holy Land
-            </div>
-            <h1 style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: "clamp(38px,6vw,76px)", letterSpacing: "-0.035em", color: "#fff", margin: "0 0 20px", lineHeight: 0.96, textWrap: "balance" }}>
-              Previous Pilgrimages
-            </h1>
-            <p style={{ fontSize: "clamp(16px,1.9vw,20px)", color: "rgba(245,246,250,.72)", lineHeight: 1.7, maxWidth: 640, margin: 0, textWrap: "pretty" }}>
-              These photos are from past CACNA pilgrimages to the Holy Land, including the 2023 trip. Tap any photo to see it larger.
-            </p>
-          </Reveal>
-        </div>
-      </section>
+      <PilgrimageHeroBand
+        title="Previous Pilgrimages"
+        image="/images/pilgrimage/past/group-photo-on-mosaic-terrace.jpg"
+        imageAlt="CACNA pilgrims gathered for a group photo on a mosaic terrace among palm trees"
+        imagePosition="50% 60%"
+        intro={<>These photos are from past CACNA pilgrimages to the Holy Land, including the 2023 trip. Tap any photo to see it larger.</>}
+      />
 
       <PilgrimageNav current="gallery" />
 
