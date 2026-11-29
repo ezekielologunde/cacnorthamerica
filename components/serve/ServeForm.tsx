@@ -26,7 +26,7 @@ const inputStyle: React.CSSProperties = {
   fontFamily: "var(--font-body)",
 };
 const labelStyle: React.CSSProperties = { display: "block", fontSize: 14, fontWeight: 600, color: "var(--ink-soft)", marginBottom: 6 };
-const optional = <span style={{ fontWeight: 400, opacity: .6 }}>(optional)</span>;
+const optional = <span style={{ fontWeight: 400, opacity: .85 }}>(optional)</span>;
 const required = <span style={{ color: "var(--red)" }}>*</span>;
 const checkRow: React.CSSProperties = { display: "flex", alignItems: "flex-start", gap: 10, fontSize: 15, color: "var(--ink)", lineHeight: 1.5, cursor: "pointer", minHeight: 44, paddingTop: 10 };
 const checkbox: React.CSSProperties = { width: 20, height: 20, flexShrink: 0, marginTop: 1, accentColor: "var(--red)", cursor: "pointer" };
@@ -134,7 +134,7 @@ export function ServeForm() {
       </div>
 
       <fieldset style={{ border: "none", padding: 0, margin: "0 0 18px" }}>
-        <legend style={{ ...labelStyle, marginBottom: 8, padding: 0 }}>Which teams would you like to serve on? {required} <span style={{ fontWeight: 400, opacity: .6 }}>Choose as many as you like.</span></legend>
+        <legend style={{ ...labelStyle, marginBottom: 8, padding: 0 }}>Which teams would you like to serve on? {required} <span style={{ fontWeight: 400, opacity: .85 }}>Choose as many as you like.</span></legend>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(min(100%,200px),1fr))", gap: 8 }}>
           {SERVE_TEAMS.map((team, i) => {
             const active = teams.includes(team.id);
