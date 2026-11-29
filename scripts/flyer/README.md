@@ -22,4 +22,4 @@ bank or Zelle details to the flyer.
 
 ## Minister portraits
 
-The four ministers' portraits are in `public/images/pilgrimage/ministers/`. L/Evang. Bola Mustapha's `mustapha.jpg` is a crop from the old 2026 flyer: overwrite it with a better square photo and re-render. (If the file is missing, a BM monogram shows instead.) The four crowd photos (`yardenit`, `jordan`, `via-dolorosa`, `western-wall`) are supporting imagery; credits are in `CREDITS.md`.
+The four ministers' portraits are in `public/images/pilgrimage/ministers/`. L/Evang. Bola Mustapha's `mustapha.jpg` is a crop from the old 2026 flyer: overwrite it with a better square photo and re-render. (If the file is missing, a BM monogram shows instead.) The four `pilgrims-*` photos are real CACNA pilgrim photos (supporting imagery); sources are in `CREDITS.md`.

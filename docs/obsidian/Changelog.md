@@ -18,6 +18,15 @@ Related: [[Project]] · [[Decisions]] · [[Features]] · [[Payments]] · [[Secur
   1097-1099 South Orange Ave (was "Mountain of Blessings", 169B Clinton Ave).
   Both now link to their branch pages.
 
+## 2026-11-29 -- pilgrimage flyer: real CACNA pilgrim photos replace the stock photos
+
+- The four Wikimedia crowd photos are gone. The flyer now uses the church's own pilgrim
+  photos from the old pilgrimage site backup (Dead Sea, Jordan River baptism robes, tour
+  bus, evening baptism group), and the pilgrimage page has a three-photo gallery strip
+  under the flyer. Credit line: "Photos from past CACNA pilgrimages". Sources per file in
+  `public/images/pilgrimage/CREDITS.md`. The church should confirm consent to show these
+  members' faces publicly.
+- Agbeja's initials corrected to T.A.O. on the pilgrimage and business-group pages.
 ## 2026-11-29 -- pilgrimage flyer: ministers up front, crowd photos instead of empty landscapes
 
 - Flyer v3: the four ministers are now the main faces (larger portraits, directly under the
