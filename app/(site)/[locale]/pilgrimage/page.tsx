@@ -20,7 +20,7 @@ export async function generateMetadata(): Promise<Metadata> {
     title: "Holy Land Pilgrimage — May 24 to June 1, 2027 | CACNA Latunde Region",
     description:
       "CACNA Latunde Region Pilgrimage to the Holy Land, May 24 to June 1, 2027. From JFK, $3,859 per person; $500 deposit due now. Led by Pastor Dr. H.O. Ilufoye & L/Evang. Bola Mustapha.",
-    alternates: { canonical: `${SITE_URL}/events/pilgrimage-2026` },
+    alternates: { canonical: `${SITE_URL}/pilgrimage` },
   };
 }
 
@@ -85,10 +85,10 @@ export default async function PilgrimagePage({
     endDate: "2027-06-01",
     previousStartDate: "2026-11-02",
     eventStatus: "https://schema.org/EventRescheduled",
-    offers: { "@type": "Offer", price: "3859", priceCurrency: "USD", availability: "https://schema.org/InStock", url: `${SITE_URL}/events/pilgrimage-2026` },
+    offers: { "@type": "Offer", price: "3859", priceCurrency: "USD", availability: "https://schema.org/InStock", url: `${SITE_URL}/pilgrimage` },
     eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
     image: `${SITE_URL}/images/pilgrimage-2027-flyer-portrait.jpg`,
-    url: `${SITE_URL}/events/pilgrimage-2026`,
+    url: `${SITE_URL}/pilgrimage`,
     location: { "@type": "Place", name: "Israel (departing JFK)", address: { "@type": "PostalAddress", addressCountry: "IL" } },
     organizer: { "@type": "Church", name: SITE.name, url: SITE_URL },
     performer: { "@type": "Church", name: SITE.name, url: SITE_URL },
@@ -96,7 +96,7 @@ export default async function PilgrimagePage({
   return (
     <main id="main-content">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd([{ name: "Home", path: "/" }, { name: "Events", path: "/calendar" }, { name: ev.navLabel ?? ev.title, path: "/events/pilgrimage-2026" }])).replace(/</g, "\\u003c") }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd([{ name: "Home", path: "/" }, { name: "Events", path: "/calendar" }, { name: ev.navLabel ?? ev.title, path: "/pilgrimage" }])).replace(/</g, "\\u003c") }} />
       <Nav heroDark />
       {isPast && <PastEventBanner />}
 

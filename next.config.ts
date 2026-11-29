@@ -116,6 +116,20 @@ const nextConfig: NextConfig = {
       { source: "/dccs/", destination: "/zones", permanent: true },
       { source: "/events", destination: "/calendar", permanent: true },
       { source: "/events/", destination: "/calendar", permanent: true },
+      // The Holy Land Pilgrimage moved from /events/pilgrimage-2026 to its own
+      // section at /pilgrimage (2026-11). The old URLs are on flyers, emails
+      // and in Google, so each goes straight to its new page (308, one hop).
+      // Redirects run before proxy.ts, so the /en-prefixed forms are listed
+      // too rather than bouncing through next-intl first. They match before
+      // app/(site)/[locale]/events/[slug] ever sees the old slug.
+      ...["", "/en"].flatMap((prefix) => [
+        { source: `${prefix}/events/pilgrimage-2026`, destination: "/pilgrimage", permanent: true },
+        {
+          source: `${prefix}/events/pilgrimage-2026/:sub(itinerary|register|travel-tips|gallery|stories|videos)`,
+          destination: "/pilgrimage/:sub",
+          permanent: true,
+        },
+      ]),
       { source: "/media", destination: "/online", permanent: true },
       { source: "/media/", destination: "/online", permanent: true },
       { source: "/global", destination: "/leadership#global-family", permanent: true },
@@ -184,8 +198,8 @@ const nextConfig: NextConfig = {
           ["/sermons/lord", "/online"],
           ["/portfolio-item/2026-cacna-annual-convention", "/events/cacna-2026"],
           ["/2026-cacna-national-convention", "/events/cacna-2026"],
-          ["/portfolio-item/2026-cac-north-america-pilgrim-tour", "/events/pilgrimage-2026"],
-          ["/2026-cac-north-america-pilgrim-tour", "/events/pilgrimage-2026"],
+          ["/portfolio-item/2026-cac-north-america-pilgrim-tour", "/pilgrimage"],
+          ["/2026-cac-north-america-pilgrim-tour", "/pilgrimage"],
           ["/retreat", "/events/ministers-retreat-2027"],
           ["/portfolio-item/retreat", "/events/ministers-retreat-2027"],
           ["/portfolio-item/leadership-retreat", "/events/ministers-retreat-2027"],

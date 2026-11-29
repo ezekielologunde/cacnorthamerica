@@ -153,7 +153,7 @@ export const specialEvents: ChurchEvent[] = [
     desc: "CACNA Latunde Region Pilgrimage to the Holy Land, rescheduled from November 2026 to May 24 – June 1, 2027. Departing JFK. Price $3,859 per person · $500 deposit due now. Contact: cacnapilgrimage@gmail.com | @cacnapilgrimage",
     dateLabel: "May 24 – June 1, 2027", timeLabel: "Departing JFK", month: "MAY", day: "24",
     startLocal: "20270524T060000", endLocal: "20270601T230000",
-    href: "/events/pilgrimage-2026", navLabel: "Holy Land Pilgrimage",
+    href: "/pilgrimage", navLabel: "Holy Land Pilgrimage",
   },
 ];
 

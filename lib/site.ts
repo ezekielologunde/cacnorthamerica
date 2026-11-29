@@ -75,11 +75,11 @@ export const ROUTES: { path: string; priority: number }[] = [
         ]
       : []
   ),
-  { path: "/events/pilgrimage-2026", priority: 0.7 },
-  { path: "/events/pilgrimage-2026/travel-tips", priority: 0.5 },
-  { path: "/events/pilgrimage-2026/itinerary", priority: 0.5 },
-  { path: "/events/pilgrimage-2026/gallery", priority: 0.4 },
-  { path: "/events/pilgrimage-2026/register", priority: 0.7 },
+  { path: "/pilgrimage", priority: 0.7 },
+  { path: "/pilgrimage/travel-tips", priority: 0.5 },
+  { path: "/pilgrimage/itinerary", priority: 0.5 },
+  { path: "/pilgrimage/gallery", priority: 0.4 },
+  { path: "/pilgrimage/register", priority: 0.7 },
   { path: "/events/beyond-the-swipe-2026", priority: 0.5 },
   { path: "/events/hope-for-all-summit-2026", priority: 0.5 },
   { path: "/events/cacna-50th-anniversary-2026", priority: 0.6 },

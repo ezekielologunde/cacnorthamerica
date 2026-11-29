@@ -19,7 +19,7 @@ import {
 import { pilgrimageNoticeHtml, sendPilgrimageConfirmation } from "@/lib/pilgrimageEmail";
 
 // Holy Land Pilgrimage 2027 registrations from
-// /events/pilgrimage-2026/register. Same guards, in the same order, as
+// /pilgrimage/register. Same guards, in the same order, as
 // app/api/serve/route.ts: rate limit, form header, JSON, honeypot, Turnstile,
 // validation (lib/pilgrimageRegistration.ts), then the team notice. The save,
 // sheet row and registrant confirmation run in after(), once the response is

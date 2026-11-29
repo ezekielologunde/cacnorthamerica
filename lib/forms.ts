@@ -83,7 +83,7 @@ export async function submitServeSignup(
   return "sent";
 }
 
-/** Holy Land Pilgrimage registration (/events/pilgrimage-2026/register).
+/** Holy Land Pilgrimage registration (/pilgrimage/register).
  *  Returns the server-made reference for the Zelle memo, and whether the
  *  team notice was sent or handed to the visitor's email app. `reference` is
  *  empty only when the server quietly dropped the post as spam. */

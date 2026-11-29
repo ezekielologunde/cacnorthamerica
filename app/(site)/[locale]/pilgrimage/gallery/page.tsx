@@ -12,7 +12,7 @@ import type { Metadata } from "next";
 
 export const revalidate = 3600;
 
-const PAGE_PATH = "/events/pilgrimage-2026/gallery";
+const PAGE_PATH = "/pilgrimage/gallery";
 const DIR = "/images/pilgrimage/past";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -103,7 +103,7 @@ export default async function PilgrimageGalleryPage({
             breadcrumbJsonLd([
               { name: "Home", path: "/" },
               { name: "Events", path: "/calendar" },
-              { name: "Holy Land Pilgrimage", path: "/events/pilgrimage-2026" },
+              { name: "Holy Land Pilgrimage", path: "/pilgrimage" },
               { name: "Previous pilgrimages", path: PAGE_PATH },
             ]),
           ).replace(/</g, "\\u003c"),
@@ -116,7 +116,7 @@ export default async function PilgrimageGalleryPage({
         <div aria-hidden style={{ position: "absolute", top: -100, right: -80, width: 640, height: 520, background: "radial-gradient(circle,rgba(253,200,65,.26),transparent 65%)", pointerEvents: "none" }} />
         <div style={{ maxWidth: 860, margin: "0 auto", position: "relative", zIndex: 2 }}>
           <Reveal>
-            <Link href="/events/pilgrimage-2026" className="mm-tap" style={{ display: "inline-flex", alignItems: "center", gap: 7, fontSize: 13, fontWeight: 700, color: "rgba(245,246,250,.6)", textDecoration: "none", marginBottom: 28 }}>
+            <Link href="/pilgrimage" className="mm-tap" style={{ display: "inline-flex", alignItems: "center", gap: 7, fontSize: 13, fontWeight: 700, color: "rgba(245,246,250,.6)", textDecoration: "none", marginBottom: 28 }}>
               <ArrowLeft size={14} strokeWidth={2.5} aria-hidden /> Back to the pilgrimage
             </Link>
           </Reveal>
@@ -149,10 +149,10 @@ export default async function PilgrimageGalleryPage({
               The next Holy Land Pilgrimage is May 24 to June 1, 2027. Reserve your seat with the online form.
             </p>
             <div className="mm-actions" style={{ display: "flex", flexWrap: "wrap", gap: 14, justifyContent: "center", marginBottom: 32 }}>
-              <Link href="/events/pilgrimage-2026/register" className="btn-sheen press" style={{ display: "inline-flex", alignItems: "center", gap: 9, background: "var(--gold)", color: "var(--ink)", fontWeight: 800, fontSize: 16, padding: "16px 30px", borderRadius: 999, textDecoration: "none" }}>
+              <Link href="/pilgrimage/register" className="btn-sheen press" style={{ display: "inline-flex", alignItems: "center", gap: 9, background: "var(--gold)", color: "var(--ink)", fontWeight: 800, fontSize: 16, padding: "16px 30px", borderRadius: 999, textDecoration: "none" }}>
                 Register for 2027 →
               </Link>
-              <Link href="/events/pilgrimage-2026/itinerary" className="press" style={{ display: "inline-flex", alignItems: "center", gap: 9, background: "rgba(245,246,250,.08)", color: "var(--cream)", fontWeight: 700, fontSize: 15, padding: "16px 28px", borderRadius: 999, textDecoration: "none", border: "1px solid rgba(245,246,250,.18)" }}>
+              <Link href="/pilgrimage/itinerary" className="press" style={{ display: "inline-flex", alignItems: "center", gap: 9, background: "rgba(245,246,250,.08)", color: "var(--cream)", fontWeight: 700, fontSize: 15, padding: "16px 28px", borderRadius: 999, textDecoration: "none", border: "1px solid rgba(245,246,250,.18)" }}>
                 See the sample itinerary
               </Link>
             </div>

@@ -41,7 +41,7 @@ export function pilgrimageConfirmationHtml(reference: string, travelers: number)
     heading: "You're registered for the Holy Land Pilgrimage",
     subheading: "May 24 – June 1, 2027 · departing New York (JFK)",
     bodyHtml,
-    ctaHref: `${SITE_URL}/events/pilgrimage-2026`,
+    ctaHref: `${SITE_URL}/pilgrimage`,
     ctaLabel: "Pilgrimage details",
     footerNote: `Sent via cacna.org · Questions? Reply to this email or write to ${escapeHtml(PILGRIMAGE_INBOX)}.`,
   });

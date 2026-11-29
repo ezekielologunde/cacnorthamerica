@@ -6,11 +6,11 @@ import Link from "next/link";
 export type PilgrimageSection = "overview" | "itinerary" | "travel-tips" | "gallery" | "register";
 
 const LINKS: { id: PilgrimageSection; label: string; href: string }[] = [
-  { id: "overview", label: "Overview", href: "/events/pilgrimage-2026" },
-  { id: "itinerary", label: "Itinerary", href: "/events/pilgrimage-2026/itinerary" },
-  { id: "travel-tips", label: "Travel Tips", href: "/events/pilgrimage-2026/travel-tips" },
-  { id: "gallery", label: "Gallery", href: "/events/pilgrimage-2026/gallery" },
-  { id: "register", label: "Register", href: "/events/pilgrimage-2026/register" },
+  { id: "overview", label: "Overview", href: "/pilgrimage" },
+  { id: "itinerary", label: "Itinerary", href: "/pilgrimage/itinerary" },
+  { id: "travel-tips", label: "Travel Tips", href: "/pilgrimage/travel-tips" },
+  { id: "gallery", label: "Gallery", href: "/pilgrimage/gallery" },
+  { id: "register", label: "Register", href: "/pilgrimage/register" },
 ];
 
 export function PilgrimageNav({ current }: { current: PilgrimageSection }) {

@@ -13,7 +13,7 @@ import type { Metadata } from "next";
 
 export const revalidate = 3600;
 
-const PAGE_PATH = "/events/pilgrimage-2026/register";
+const PAGE_PATH = "/pilgrimage/register";
 const SECTION_PAD = "clamp(56px,7vw,90px) clamp(20px,5vw,64px)";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -40,7 +40,7 @@ const steps = [
   },
 ];
 
-// Same wording as the main pilgrimage page (app/(site)/[locale]/events/pilgrimage-2026/page.tsx).
+// Same wording as the main pilgrimage page (app/(site)/[locale]/pilgrimage/page.tsx).
 const included = [
   "Round-trip flights from New York (JFK), airline taxes included as known today",
   "Transfers between the airport and hotels in Israel",
@@ -83,7 +83,7 @@ export default async function PilgrimageRegisterPage({
             breadcrumbJsonLd([
               { name: "Home", path: "/" },
               { name: "Events", path: "/calendar" },
-              { name: "Holy Land Pilgrimage", path: "/events/pilgrimage-2026" },
+              { name: "Holy Land Pilgrimage", path: "/pilgrimage" },
               { name: "Register", path: PAGE_PATH },
             ]),
           ).replace(/</g, "\\u003c"),
@@ -96,7 +96,7 @@ export default async function PilgrimageRegisterPage({
         <div aria-hidden style={{ position: "absolute", top: -100, right: -80, width: 640, height: 520, background: "radial-gradient(circle,rgba(253,200,65,.26),transparent 65%)", pointerEvents: "none" }} />
         <div style={{ maxWidth: 860, margin: "0 auto", position: "relative", zIndex: 2 }}>
           <Reveal>
-            <Link href="/events/pilgrimage-2026" className="mm-tap" style={{ display: "inline-flex", alignItems: "center", gap: 7, fontSize: 13, fontWeight: 700, color: "rgba(245,246,250,.6)", textDecoration: "none", marginBottom: 28 }}>
+            <Link href="/pilgrimage" className="mm-tap" style={{ display: "inline-flex", alignItems: "center", gap: 7, fontSize: 13, fontWeight: 700, color: "rgba(245,246,250,.6)", textDecoration: "none", marginBottom: 28 }}>
               <ArrowLeft size={14} strokeWidth={2.5} aria-hidden /> Back to the pilgrimage
             </Link>
           </Reveal>
@@ -178,8 +178,8 @@ export default async function PilgrimageRegisterPage({
               </ul>
             </div>
             <p style={{ fontSize: 14.5, color: "var(--ink-soft)", lineHeight: 1.65, margin: "16px 0 0" }}>
-              See the <Link href="/events/pilgrimage-2026/itinerary" style={{ color: "var(--red)", fontWeight: 700 }}>sample itinerary</Link> and the{" "}
-              <Link href="/events/pilgrimage-2026/travel-tips" style={{ color: "var(--red)", fontWeight: 700 }}>travel tips &amp; FAQ</Link>.
+              See the <Link href="/pilgrimage/itinerary" style={{ color: "var(--red)", fontWeight: 700 }}>sample itinerary</Link> and the{" "}
+              <Link href="/pilgrimage/travel-tips" style={{ color: "var(--red)", fontWeight: 700 }}>travel tips &amp; FAQ</Link>.
             </p>
           </Reveal>
         </div>

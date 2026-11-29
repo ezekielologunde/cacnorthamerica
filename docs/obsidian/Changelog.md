@@ -10,6 +10,15 @@ tags: [project/cacnorthamerica]
 
 Related: [[Project]] · [[Decisions]] · [[Features]] · [[Payments]] · [[Security]]
 
+## 2026-11-28 -- pilgrimage moves to /pilgrimage
+
+- The Holy Land Pilgrimage section now lives at `/pilgrimage` (`/itinerary`, `/register`,
+  `/travel-tips`, `/gallery`). Every `/events/pilgrimage-2026*` URL, with or without `/en`,
+  308-redirects in one hop to its new page (next.config.ts); the old WordPress pilgrim-tour
+  URLs now point straight at `/pilgrimage`. Links in nav, calendar, the homepage hero slide
+  (via lib/events.ts href), the confirmation email, JSON-LD and the sitemap updated. The
+  event id `holy-land-pilgrimage-2026` is unchanged.
+
 ## 2026-11-29 -- pilgrimage: Previous Pilgrimages photo gallery
 
 - New page `/events/pilgrimage-2026/gallery` ("Previous Pilgrimages", "Photos from the
