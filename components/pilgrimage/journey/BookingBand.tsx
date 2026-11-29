@@ -10,7 +10,7 @@ import { Copy, Phone } from "lucide-react";
 
 type Status = "idle" | "copied" | "failed";
 
-// Same fallbacks as components/pilgrimage/road/TicketCopy.tsx: async clipboard,
+// Fallbacks: async clipboard,
 // then execCommand, then select the address so it can be copied by hand.
 function legacyCopy(text: string): boolean {
   const area = document.createElement("textarea");
