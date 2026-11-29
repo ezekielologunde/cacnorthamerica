@@ -29,6 +29,7 @@ export const PHOTOS = {
   mary: { src: `${DIR}/group-by-statue-of-mary.jpg`, portrait: true, caption: "Beside a statue of Mary", alt: "Pilgrims in orange shirts and white caps standing in front of a white statue of Mary with open arms" },
   ornate: { src: `${DIR}/group-inside-ornate-church.jpg`, portrait: true, caption: "A quiet moment in church", alt: "Pilgrims in green shirts and caps seated inside an ornate church hung with chandeliers and lamps" },
   oldCity: { src: `${DIR}/jerusalem-old-city-panorama.jpg`, caption: "Looking across to the Old City", alt: "View across the walls of Jerusalem's Old City to the golden Dome of the Rock under a cloudy sky", position: "50% 68%" },
+  walkAllNations: { src: `${DIR}/pilgrims-walking-to-church-of-all-nations.jpg`, portrait: true, caption: "Walking up to the Church of All Nations", alt: "Pilgrims in yellow shirts and white caps walking toward a Jerusalem church with a large golden mosaic above its columned front" },
   allNations: { src: `${DIR}/mosaic-church-facade.jpg`, portrait: true, caption: "The Church of All Nations", alt: "The Church of All Nations at Gethsemane, with a large golden mosaic above its arched and columned front" },
   ruins: { src: `${DIR}/group-among-ancient-ruins.jpg`, caption: "Among ancient stone ruins", alt: "A large group in navy shirts and white caps posed among ancient stone ruins under a clear blue sky", position: "50% 55%" },
   temptation: { src: `${DIR}/mount-of-temptation-group.jpg`, portrait: true, caption: "At the Mount of Temptation", alt: "Pilgrims in orange shirts standing beneath a sign reading Mount of Temptation, with a rocky mountain behind" },
@@ -61,5 +62,5 @@ export const HUB_STRIP: TripPhoto[] = [P.riverbank, P.guide, P.dome, P.ruins, P.
 export const EDITION_STRIP: TripPhoto[] = [P.terrace, P.yardenit, P.oldCity, P.mary, P.coach, P.boatSign, P.shore, P.steps, P.baptism2, P.allNations, P.jerusalemBench, P.capernaum];
 
 /** "Life on the pilgrimage" mosaics. */
-export const HUB_MOSAIC: TripPhoto[] = [P.coach, P.baptism1, P.steps, P.terrace, P.ornate, P.aqueduct, P.mary, P.boat];
+export const HUB_MOSAIC: TripPhoto[] = [P.walkAllNations, P.coach, P.baptism1, P.steps, P.terrace, P.ornate, P.aqueduct, P.mary];
 export const EDITION_MOSAIC: TripPhoto[] = [P.guide, P.yardenit, P.jerusalemBench, P.ruins, P.robes, P.deadSeaGroup, P.dome, P.coaches];

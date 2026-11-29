@@ -74,6 +74,7 @@ const groups: GalleryGroup[] = [
     photos: [
       { src: `${DIR}/jerusalem-old-city-panorama.jpg`, width: 1600, height: 1200, caption: "Looking across to the Old City", alt: "View across the walls of Jerusalem's Old City to the golden Dome of the Rock under a cloudy sky" },
       { src: `${DIR}/mosaic-church-facade.jpg`, width: 696, height: 926, caption: "The Church of All Nations at Gethsemane", alt: "The Church of All Nations, with a large golden mosaic above its arched and columned front" },
+      { src: `${DIR}/pilgrims-walking-to-church-of-all-nations.jpg`, width: 1200, height: 1600, caption: "Walking up to the Church of All Nations", alt: "Pilgrims in yellow shirts and white caps walking toward a Jerusalem church with a large golden mosaic above its columned front" },
     ],
   },
   {
