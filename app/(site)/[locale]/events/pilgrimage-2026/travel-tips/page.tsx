@@ -1,6 +1,7 @@
 import { Nav } from "@/components/navigation/Nav";
 import "@/app/(site)/[locale]/mobile-events-media.css";
 import { FooterExperience } from "@/components/sections/FooterExperience";
+import { PilgrimageNav } from "@/components/pilgrimage/PilgrimageNav";
 import { Reveal } from "@/components/ui/Reveal";
 import Link from "next/link";
 import { ArrowLeft, Phone } from "lucide-react";
@@ -200,6 +201,8 @@ export default async function PilgrimageTravelTipsPage({
           </Reveal>
         </div>
       </section>
+
+      <PilgrimageNav current="travel-tips" />
 
       {/* FAQ */}
       <section className="mm-sec" style={{ background: "var(--cream)", padding: "clamp(56px,7vw,90px) clamp(20px,5vw,64px)" }}>
