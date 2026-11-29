@@ -14,9 +14,9 @@ import {
 const categoryAccent: Record<ArchiveCategory, string> = {
   Convention: "var(--ember)",
   "Good Women Marathon": "var(--gold)",
-  CACMA: "var(--blue)",
-  Ordination: "#7A5C2E",
-  Other: "rgba(245,246,250,.5)",
+  CACMA: "#8FA2FF", // lighter than --blue so the label reads on the dark card (WCAG 1.4.3)
+  Ordination: "#D1A968",
+  Other: "rgba(245,246,250,.66)",
 };
 
 export function ArchiveBrowser({ entries }: { entries: ArchiveEntry[] }) {
@@ -110,13 +110,13 @@ export function ArchiveBrowser({ entries }: { entries: ArchiveEntry[] }) {
                     >
                       <PlayCircle size={13} strokeWidth={2} aria-hidden /> {entry.category}
                     </span>
-                    <span style={{ fontSize: 11.5, color: "rgba(245,246,250,.45)", fontWeight: 600 }}>{entry.duration}</span>
+                    <span style={{ fontSize: 11.5, color: "rgba(245,246,250,.66)", fontWeight: 600 }}>{entry.duration}</span>
                   </div>
                   <div style={{ fontSize: 15, fontWeight: 700, color: "var(--cream)", lineHeight: 1.4, flex: 1 }}>
                     {entry.title}
                   </div>
                   <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
-                    <span style={{ fontSize: 12, color: "rgba(245,246,250,.4)" }}>{entry.approxViews}</span>
+                    <span style={{ fontSize: 12, color: "rgba(245,246,250,.64)" }}>{entry.approxViews}</span>
                     <span style={{ fontSize: 12.5, fontWeight: 700, color: "var(--gold)" }}>Watch →</span>
                   </div>
                 </a>

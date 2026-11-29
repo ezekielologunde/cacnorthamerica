@@ -41,12 +41,10 @@ export function RevealText({ children, className, style, delay = 0, immediate = 
       variants={container}
       initial="hidden"
       {...(immediate ? { animate: reveal } : { whileInView: "show", viewport: { once: true, margin: "-10% 0px" } })}
-      aria-label={children}
     >
       {words.map((w, i) => (
         <span
           key={i}
-          aria-hidden
           style={{ display: "inline-flex", overflow: "hidden", verticalAlign: "top", paddingBottom: "0.08em", marginRight: "0.26em" }}
         >
           <motion.span variants={word} style={{ display: "inline-block" }}>

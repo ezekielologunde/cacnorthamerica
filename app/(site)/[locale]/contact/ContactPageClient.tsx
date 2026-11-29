@@ -208,13 +208,13 @@ export default function ContactPageClient() {
                       Phone{" "}
                       {isMembershipSubject
                         ? <span style={{ color: "var(--red)" }}>*</span>
-                        : <span style={{ fontWeight: 400, opacity: .6 }}>(optional)</span>}
+                        : <span style={{ fontWeight: 400, opacity: .85 }}>(optional)</span>}
                     </label>
                     <input className="field-input" style={inputStyle} id="c-phone" aria-invalid={errField === "c-phone" || undefined} aria-describedby={errField === "c-phone" ? "c-error" : undefined} type="tel" inputMode="tel" placeholder="+1 (443) 000-0000" value={fields.phone} onChange={update("phone")} autoComplete="tel" />
                   </div>
                   {isMembershipSubject && (
                     <div>
-                      <label htmlFor="c-country" style={labelStyle}>Country <span style={{ fontWeight: 400, opacity: .6 }}>(optional)</span></label>
+                      <label htmlFor="c-country" style={labelStyle}>Country <span style={{ fontWeight: 400, opacity: .85 }}>(optional)</span></label>
                       <select id="c-country" className="field-input" style={{ ...inputStyle, cursor: "pointer" }} value={fields.country} onChange={update("country")} autoComplete="country-name">
                         <option value="">Select country…</option>
                         {COUNTRIES.map(c => <option key={c} value={c}>{c}</option>)}
@@ -238,7 +238,7 @@ export default function ContactPageClient() {
                     </div>
 
                     <div style={{ marginBottom: 12 }}>
-                      <label htmlFor="c-address" style={labelStyle}>Address <span style={{ fontWeight: 400, opacity: .6 }}>(optional)</span></label>
+                      <label htmlFor="c-address" style={labelStyle}>Address <span style={{ fontWeight: 400, opacity: .85 }}>(optional)</span></label>
                       <input className="field-input" style={inputStyle} id="c-address" type="text" placeholder="123 Main Street" autoComplete="street-address" value={fields.address} onChange={update("address")} />
                     </div>
 
@@ -258,7 +258,7 @@ export default function ContactPageClient() {
                     </div>
 
                     <div style={{ marginBottom: 12 }}>
-                      <p style={{ ...labelStyle, marginBottom: 8 }}>Groups / Ministries interested in <span style={{ fontWeight: 400, opacity: .6 }}>(optional)</span></p>
+                      <p style={{ ...labelStyle, marginBottom: 8 }}>Groups / Ministries interested in <span style={{ fontWeight: 400, opacity: .85 }}>(optional)</span></p>
                       <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
                         {GROUPS.map(g => {
                           const active = groups.includes(g);
