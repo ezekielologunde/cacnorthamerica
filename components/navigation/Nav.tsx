@@ -312,7 +312,18 @@ export function Nav({ dark = false, heroDark = false }: NavProps) {
             itself stays full-bleed for its background/border. */}
         <div style={{ maxWidth: 1340, margin: '0 auto', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         {/* Logo */}
-        <Link href="/" className="nav-logo" style={{ display: 'flex', alignItems: 'center', gap: 10, textDecoration: 'none', color: barInk, flexShrink: 0, transition: 'color .4s' }}>
+        <Link
+          href="/"
+          className="nav-logo"
+          onClick={(e) => {
+            // Already home: Next won't scroll for a same-route link, so do it.
+            if (pathname === '/' && !e.metaKey && !e.ctrlKey && !e.shiftKey) {
+              e.preventDefault();
+              if (window.__lenis) window.__lenis.scrollTo(0);
+              else window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+          }}
+          style={{ display: 'flex', alignItems: 'center', gap: 10, textDecoration: 'none', color: barInk, flexShrink: 0, transition: 'color .4s' }}>
           <Image src="/images/logo.png" alt={t('logoAlt')} width={42} height={42} style={{ borderRadius: 12, objectFit: 'cover', flexShrink: 0 }} />
           <span style={{ display: 'flex', flexDirection: 'column', lineHeight: 1, minWidth: 0 }}>
             <span className="nav-logo-kicker" style={{ fontSize: 10, letterSpacing: '2.5px', textTransform: 'uppercase', color: barAccent, fontWeight: 700, transition: 'color .4s' }}>{t('orgKicker')}</span>
