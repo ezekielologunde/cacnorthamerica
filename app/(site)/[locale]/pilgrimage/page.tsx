@@ -19,6 +19,7 @@ import Link from "next/link";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { currentEdition, editionPath, editionWithFacts, formatUsd, pastEditions } from "@/lib/pilgrimages";
 import { SITE, SITE_URL, breadcrumbJsonLd } from "@/lib/site";
+import { REGION_NAME, regionTitle } from "@/lib/region";
 import { setRequestLocale } from "next-intl/server";
 import type { Metadata } from "next";
 
@@ -39,9 +40,9 @@ export async function generateMetadata(): Promise<Metadata> {
       : "";
   return {
     title: cur?.dates
-      ? `Holy Land Pilgrimage — ${cur.dates.label.replace("–", "to")} | CACNA Latunde Region`
-      : "Holy Land Pilgrimage | CACNA Latunde Region",
-    description: `Every year since 2019 the CACNA Latunde Region walks the places of the Gospel together in the Holy Land.${next}`,
+      ? regionTitle(`Holy Land Pilgrimage — ${cur.dates.label.replace("–", "to")}`)
+      : regionTitle("Holy Land Pilgrimage"),
+    description: `Every year since 2019 the CACNA ${REGION_NAME} walks the places of the Gospel together in the Holy Land.${next}`,
     alternates: { canonical: `${SITE_URL}${PAGE_PATH}` },
   };
 }
@@ -73,7 +74,7 @@ export default async function PilgrimagePage({ params }: { params: Promise<{ loc
           "@context": "https://schema.org",
           "@type": "Event",
           name: `Holy Land Pilgrimage ${cur.year}`,
-          description: `CACNA Latunde Region Pilgrimage to the Holy Land, ${cur.dates.label}.${cur.departure ? ` Departing ${cur.departure}.` : ""} ${formatUsd(cur.price)} per person${cur.deposit !== undefined ? `; ${formatUsd(cur.deposit)} deposit` : ""}.`,
+          description: `CACNA ${REGION_NAME} Pilgrimage to the Holy Land, ${cur.dates.label}.${cur.departure ? ` Departing ${cur.departure}.` : ""} ${formatUsd(cur.price)} per person${cur.deposit !== undefined ? `; ${formatUsd(cur.deposit)} deposit` : ""}.`,
           startDate: cur.dates.start,
           endDate: cur.dates.end,
           // 2027 was moved from November 2026; schema.org asks for the old date.
@@ -133,7 +134,7 @@ export default async function PilgrimagePage({ params }: { params: Promise<{ loc
             </h1>
             <Reveal delay={160}>
               <p className="pjc-hero__lead">
-                Since 2019 the CACNA Latunde Region has gone on pilgrimage together as a church family: down into the Jordan where
+                Since 2019 the CACNA {REGION_NAME} has gone on pilgrimage together as a church family: down into the Jordan where
                 Jesus was baptized, along the shore of Galilee where He called His disciples, and up to Jerusalem, where He died and
                 rose again. We read the Scripture where it happened and pray there together.
               </p>
@@ -269,7 +270,7 @@ export default async function PilgrimagePage({ params }: { params: Promise<{ loc
         <div className="pj-wrap">
           <div className="pjc-strip-head">
             <h2 id="pjh-strip-title" className="pj-h2">A church family <em>on the road.</em></h2>
-            <p className="pj-lead">Pilgrims from the CACNA Latunde Region on past journeys to the Holy Land.</p>
+            <p className="pj-lead">Pilgrims from the CACNA {REGION_NAME} on past journeys to the Holy Land.</p>
           </div>
           <PhotoMarquee photos={HUB_STRIP} label="Photo strip from past pilgrimages" />
         </div>

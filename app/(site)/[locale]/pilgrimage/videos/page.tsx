@@ -10,6 +10,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, ExternalLink } from "lucide-react";
 import { SITE, SITE_URL, breadcrumbJsonLd } from "@/lib/site";
+import { regionTitle } from "@/lib/region";
 import { publishedVideos } from "@/lib/pilgrimageVideos";
 import { currentEdition, editionPath, openEdition } from "@/lib/pilgrimages";
 import { setRequestLocale } from "next-intl/server";
@@ -33,7 +34,7 @@ const EMPTY_PHOTO = {
 
 export async function generateMetadata(): Promise<Metadata> {
   return {
-    title: "Pilgrimage Videos: Holy Land Pilgrimage | CACNA Latunde Region",
+    title: regionTitle("Pilgrimage Videos: Holy Land Pilgrimage"),
     description:
       "Videos from past CACNA Holy Land pilgrimages, a yearly tradition since 2019, and a link to the CACNA YouTube channel.",
     alternates: { canonical: `${SITE_URL}${PAGE_PATH}` },

@@ -19,6 +19,7 @@ import { specialEvents, PILGRIMAGE_EVENT_ID } from "@/lib/events";
 import { currentEdition, editionPath, editionWithFacts, formatUsd, getEdition, openEdition } from "@/lib/pilgrimages";
 import { notFound } from "next/navigation";
 import { SITE, SITE_URL, breadcrumbJsonLd } from "@/lib/site";
+import { REGION_NAME, regionTitle } from "@/lib/region";
 import { setRequestLocale } from "next-intl/server";
 import type { Metadata } from "next";
 
@@ -29,10 +30,10 @@ export async function generateMetadata({ params }: { params: Promise<{ year: str
   if (!edition) return {};
   const e = editionWithFacts(edition.year);
   return {
-    title: e ? `Holy Land Pilgrimage — ${e.dates.label} | CACNA Latunde Region` : `Holy Land Pilgrimage ${edition.year} | CACNA Latunde Region`,
+    title: e ? regionTitle(`Holy Land Pilgrimage — ${e.dates.label}`) : regionTitle(`Holy Land Pilgrimage ${edition.year}`),
     description: e
-      ? `CACNA Latunde Region Pilgrimage to the Holy Land, ${e.dates.label}. From ${e.departure}, ${formatUsd(e.price)} per person; ${formatUsd(e.deposit)} deposit. Led by ${e.ministers.filter((m) => m.lead).map((m) => m.name).join(" & ")}.`
-      : `The ${edition.year} CACNA Latunde Region Holy Land Pilgrimage, one of the yearly journeys to Israel since 2019.`,
+      ? `CACNA ${REGION_NAME} Pilgrimage to the Holy Land, ${e.dates.label}. From ${e.departure}, ${formatUsd(e.price)} per person; ${formatUsd(e.deposit)} deposit. Led by ${e.ministers.filter((m) => m.lead).map((m) => m.name).join(" & ")}.`
+      : `The ${edition.year} CACNA ${REGION_NAME} Holy Land Pilgrimage, one of the yearly journeys to Israel since 2019.`,
     alternates: { canonical: `${SITE_URL}${editionPath(edition.year)}` },
   };
 }
@@ -161,7 +162,7 @@ export default async function PilgrimageEditionPage({
             </h1>
             <Reveal delay={160}>
               <p className="pjc-hero__lead">
-                Every year since 2019 the CACNA Latunde Region has gone on pilgrimage to the Holy Land. In {e.year} we go again: into the river where Jesus was baptized, out on the Sea of Galilee, up to Jerusalem, and down to the Dead Sea.
+                Every year since 2019 the CACNA {REGION_NAME} has gone on pilgrimage to the Holy Land. In {e.year} we go again: into the river where Jesus was baptized, out on the Sea of Galilee, up to Jerusalem, and down to the Dead Sea.
               </p>
             </Reveal>
             <Reveal delay={240}>
@@ -203,7 +204,7 @@ export default async function PilgrimageEditionPage({
         <div className="pj-wrap">
           <div className="pjc-strip-head">
             <h2 id="pj-strip-title" className="pj-h2">On the road <em>together.</em></h2>
-            <p className="pj-lead">Pilgrims from the CACNA Latunde Region on past journeys to the Holy Land.</p>
+            <p className="pj-lead">Pilgrims from the CACNA {REGION_NAME} on past journeys to the Holy Land.</p>
           </div>
           <PhotoMarquee photos={EDITION_STRIP} label="Photo strip from past pilgrimages" />
         </div>
@@ -492,7 +493,7 @@ function PastEditionPage({ year }: { year: number }) {
               <span style={{ color: "var(--red)" }}>pilgrimage</span>
             </h1>
             <p className="pj-hero__lead">
-              The Holy Land Pilgrimage has been a yearly journey for the CACNA Latunde Region since 2019. We have not written up {year} on this page yet. The photos, stories and videos pilgrims have brought home over the years are gathered in one place.
+              The Holy Land Pilgrimage has been a yearly journey for the CACNA {REGION_NAME} since 2019. We have not written up {year} on this page yet. The photos, stories and videos pilgrims have brought home over the years are gathered in one place.
             </p>
             <div className="pj-hero__actions">
               <Link href="/pilgrimage/gallery" className="pj-btn pj-btn--gold press">Photo gallery</Link>

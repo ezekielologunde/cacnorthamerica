@@ -20,7 +20,7 @@ export interface ArchiveEntry {
   category: ArchiveCategory;
 }
 
-export const YOUTUBE_CHANNEL_SEARCH_BASE = "https://www.youtube.com/@cacnorthamericalatunderegi1330/search";
+export const YOUTUBE_CHANNEL_SEARCH_BASE = "https://www.youtube.com/@cacnorthamerica/search";
 
 export function archiveSearchUrl(title: string): string {
   return `${YOUTUBE_CHANNEL_SEARCH_BASE}?query=${encodeURIComponent(title)}`;

@@ -1,3 +1,5 @@
+import { REGION_NAME } from "./region.ts";
+
 export interface GivingAccount {
   label: string;
   value: string;
@@ -66,7 +68,7 @@ export const GIVING_CAMPAIGNS: GivingCampaign[] = [
     title: "Creating a brighter tomorrow.",
     name: "Hope For All Initiative",
     description:
-      "Support Hope For All — CACNA Latunde Region's welfare and evangelism initiative, caring for the needy, supporting evangelism and church planting, and organizing a retirement program for ministers.",
+      `Support Hope For All — CACNA ${REGION_NAME}'s welfare and evangelism initiative, caring for the needy, supporting evangelism and church planting, and organizing a retirement program for ministers.`,
     adBlurb: "Caring for the needy, supporting evangelism and church planting, and caring for retired ministers.",
     accounts: [
       { label: "Bank of America", value: "AC# 4460 4872 3291" },

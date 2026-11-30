@@ -1,6 +1,7 @@
 import { SITE } from "@/lib/site";
 import { currentOrNextConvention, conventionChurchEvent } from "@/lib/conventions";
 import { currentEdition, editionPath } from "@/lib/pilgrimages";
+import { REGION_NAME } from "@/lib/region";
 
 const LOCATION = `${SITE.address.street}, ${SITE.address.city}, ${SITE.address.region} ${SITE.address.postalCode}`;
 const TZ = "America/New_York";
@@ -155,7 +156,7 @@ export const specialEvents: ChurchEvent[] = [
   {
     id: PILGRIMAGE_EVENT_ID,
     title: "Holy Land Pilgrimage (May 24 – June 1, 2027)",
-    desc: "CACNA Latunde Region Pilgrimage to the Holy Land, rescheduled from November 2026 to May 24 – June 1, 2027. Departing JFK. Price $3,859 per person · $500 deposit due now. Contact: cacnapilgrimage@gmail.com | @cacnapilgrimage",
+    desc: `CACNA ${REGION_NAME} Pilgrimage to the Holy Land, rescheduled from November 2026 to May 24 – June 1, 2027. Departing JFK. Price $3,859 per person · $500 deposit due now. Contact: cacnapilgrimage@gmail.com | @cacnapilgrimage`,
     dateLabel: "May 24 – June 1, 2027", timeLabel: "Departing JFK", month: "MAY", day: "24",
     startLocal: "20270524T060000", endLocal: "20270601T230000",
     href: editionPath(currentEdition()!.year), navLabel: "Holy Land Pilgrimage",
@@ -175,7 +176,7 @@ export const annualMoments: AnnualMoment[] = [
   { id: "cacna-convention", title: "CACNA Annual Convention", when: "July — CAC Village, PA", desc: "Six days of worship, teaching, and family across every CACNA member church — our flagship gathering, onsite and online." },
   { id: "ministers-retreat", title: "Ministers Retreat", when: "Annually — Regional", desc: "A season of prayer, teaching, and fellowship for CACNA's ministers across the United States, Canada, and South America." },
   { id: "sunday-school-rally", title: "Sunday School Rally", when: "Annually — Regional", desc: "Celebrating and equipping Sunday School departments across every CACNA zone." },
-  { id: "good-women-marathon", title: "Good Women Marathon Fasting & Prayers", when: "February/March — Latunde Region, Annually", desc: "A 7-day annual fasting and prayer marathon for CACNA's Good Women — now in its 14th year, streamed live each evening." },
+  { id: "good-women-marathon", title: "Good Women Marathon Fasting & Prayers", when: `February/March — ${REGION_NAME}, Annually`, desc: "A 7-day annual fasting and prayer marathon for CACNA's Good Women — now in its 14th year, streamed live each evening." },
 ];
 
 function recurRule(ev: ChurchEvent): string | null {

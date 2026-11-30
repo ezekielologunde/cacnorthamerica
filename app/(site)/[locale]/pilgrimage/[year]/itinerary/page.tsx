@@ -10,6 +10,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, Clock, Flag, Info } from "lucide-react";
 import { SITE_URL, breadcrumbJsonLd } from "@/lib/site";
+import { REGION_NAME, regionTitle } from "@/lib/region";
 import { editionPath, editionWithFacts, formatUsd, openEdition } from "@/lib/pilgrimages";
 import { notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
@@ -21,9 +22,9 @@ export async function generateMetadata({ params }: { params: Promise<{ year: str
   const e = editionWithFacts((await params).year);
   if (!e) return {};
   return {
-    title: `Sample Itinerary: Holy Land Pilgrimage ${e.year} | CACNA Latunde Region`,
+    title: regionTitle(`Sample Itinerary: Holy Land Pilgrimage ${e.year}`),
     description:
-      `A sample day-by-day plan for the CACNA Latunde Region Holy Land Pilgrimage in Israel, ${e.dates.label}: Caesarea, the Sea of Galilee, Nazareth, Jericho, Jerusalem, Bethlehem, Masada and the Dead Sea.`,
+      `A sample day-by-day plan for the CACNA ${REGION_NAME} Holy Land Pilgrimage in Israel, ${e.dates.label}: Caesarea, the Sea of Galilee, Nazareth, Jericho, Jerusalem, Bethlehem, Masada and the Dead Sea.`,
     alternates: { canonical: `${SITE_URL}${editionPath(e.year, "itinerary")}` },
   };
 }
