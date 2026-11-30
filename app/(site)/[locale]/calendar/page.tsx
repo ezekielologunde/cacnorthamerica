@@ -201,7 +201,7 @@ export default async function CalendarPage({
                     <p style={{ fontSize: 15.5, color: "rgba(245,246,250,.7)", lineHeight: 1.65, margin: "0 0 18px" }}>{ev.desc}</p>
                     <AddToCalendar ev={ev} dark />
                     {ev.href && (
-                      <Link href={ev.href} className="press" style={{ display: "inline-flex", alignItems: "center", gap: 7, marginTop: 16, fontSize: 14, fontWeight: 700, color: "var(--gold)", textDecoration: "none" }}>
+                      <Link href={ev.href} className="press" style={{ display: "inline-flex", alignItems: "center", gap: 7, minHeight: 44, marginTop: 16, fontSize: 14, fontWeight: 700, color: "var(--gold)", textDecoration: "none" }}>
                         See full details <span aria-hidden style={{ fontSize: 16 }}>→</span>
                       </Link>
                     )}
@@ -234,7 +234,7 @@ export default async function CalendarPage({
                       <h3 style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: "clamp(18px,2.2vw,26px)", letterSpacing: "-.5px", color: "var(--ink-soft)", margin: "0 0 5px" }}>{ev.title}</h3>
                       <div style={{ fontSize: 13, fontWeight: 700, color: "var(--ink-soft)", marginBottom: 8 }}>{ev.dateLabel} · {ev.timeLabel}</div>
                       {ev.href && (
-                        <Link href={ev.href} style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 13, fontWeight: 700, color: "var(--ink-soft)", textDecoration: "none" }}>
+                        <Link href={ev.href} style={{ display: "inline-flex", alignItems: "center", gap: 6, minHeight: 44, fontSize: 13, fontWeight: 700, color: "var(--ink-soft)", textDecoration: "none" }}>
                           View archived page <span aria-hidden>→</span>
                         </Link>
                       )}

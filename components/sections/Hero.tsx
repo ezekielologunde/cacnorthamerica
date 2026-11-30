@@ -3,7 +3,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useRef, useState, useEffect, useMemo, useSyncExternalStore } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
 import { Magnetic } from "@/components/ui/Magnetic";
 import { ImageLightbox } from "@/components/ui/ImageLightbox";
 import { haptic } from "@/lib/haptics";
@@ -175,16 +175,21 @@ export function Hero({ latestPost }: { latestPost?: HeroPost } = {}) {
   const slides = useSlides(latestPost);
 
   const [index, setIndex] = useState(0);
+  // paused: transient (hover / focus / touch). userPaused: the visitor's own
+  // choice via the Pause button or by using a slide control (WCAG 2.2.2).
   const [paused, setPaused] = useState(false);
+  const [userPaused, setUserPaused] = useState(false);
+  const playing = !reduce && !paused && !userPaused && slides.length > 1;
 
   useEffect(() => {
-    if (reduce || paused || slides.length <= 1) return;
+    if (reduce || paused || userPaused || slides.length <= 1) return;
     const id = setInterval(() => setIndex((i) => (i + 1) % slides.length), 7000);
     return () => clearInterval(id);
-  }, [reduce, paused, slides.length]);
+  }, [reduce, paused, userPaused, slides.length]);
 
   function goTo(i: number) {
     haptic("selection");
+    setUserPaused(true);
     setIndex(((i % slides.length) + slides.length) % slides.length);
   }
 
@@ -196,6 +201,9 @@ export function Hero({ latestPost }: { latestPost?: HeroPost } = {}) {
       className="hm-hero"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
+      onFocusCapture={() => setPaused(true)}
+      onBlurCapture={() => setPaused(false)}
+      onTouchStart={() => setPaused(true)}
       style={{
         position: "relative", minHeight: "100vh",
         display: "flex", alignItems: "center",
@@ -235,7 +243,7 @@ export function Hero({ latestPost }: { latestPost?: HeroPost } = {}) {
       <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, height: 200, zIndex: 1, background: "linear-gradient(to bottom,transparent,rgba(0,0,0,.7))" }} />
 
       {/* Slide content */}
-      <div style={{ position: "relative", zIndex: 2, maxWidth: 960, margin: "0 auto", width: "100%", textAlign: "center" }}>
+      <div role="region" aria-roledescription="carousel" aria-label="Featured news and events" style={{ position: "relative", zIndex: 2, maxWidth: 960, margin: "0 auto", width: "100%", textAlign: "center" }}>
         {/* mode="wait" previously blocked each new slide's enter animation
             on the outgoing slide's exit animation fully resolving -- with a
             7s auto-advance interval running indefinitely, that coordination
@@ -254,6 +262,7 @@ export function Hero({ latestPost }: { latestPost?: HeroPost } = {}) {
         <AnimatePresence mode="popLayout">
           <motion.div
             key={slide.key}
+            aria-live={playing ? "off" : "polite"}
             initial={{ opacity: 0, y: reduce ? 0 : 18 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: reduce ? 0 : -18 }}
@@ -370,6 +379,16 @@ export function Hero({ latestPost }: { latestPost?: HeroPost } = {}) {
 
           {/* Dots */}
           <div style={{ position: "absolute", bottom: 34, left: "50%", transform: "translateX(-50%)", zIndex: 3, display: "flex", gap: 9, alignItems: "center" }}>
+            {!reduce && (
+              <button
+                type="button" onClick={() => setUserPaused((p) => !p)}
+                aria-label={userPaused ? "Play slide rotation" : "Pause slide rotation"} aria-pressed={userPaused}
+                className="press hm-pause"
+              >
+                {userPaused ? <Play size={16} strokeWidth={2.2} color="#fff" aria-hidden /> : <Pause size={16} strokeWidth={2.2} color="#fff" aria-hidden />}
+              </button>
+            )}
+            <div role="group" aria-label="Choose slide" style={{ display: "flex", gap: 9, alignItems: "center" }}>
             {slides.map((s, i) => (
               <button
                 key={s.key} type="button" onClick={() => goTo(i)}
@@ -384,6 +403,7 @@ export function Hero({ latestPost }: { latestPost?: HeroPost } = {}) {
                 }}
               />
             ))}
+            </div>
           </div>
         </>
       )}

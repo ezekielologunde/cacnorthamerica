@@ -229,7 +229,7 @@ function UpcomingEventWidget() {
         </div>
       )}
       {ev.href && (
-        <Link className="mm-tap" href={ev.href} style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 13, fontWeight: 700, color: "var(--red)", textDecoration: "none", marginTop: 8 }}>
+        <Link className="mm-tap" href={ev.href} style={{ display: "inline-flex", alignItems: "center", gap: 6, minHeight: 44, fontSize: 13, fontWeight: 700, color: "var(--red)", textDecoration: "none", marginTop: 8 }}>
           Event details <ArrowRight size={12} strokeWidth={2.5} aria-hidden />
         </Link>
       )}

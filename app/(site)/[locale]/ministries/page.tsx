@@ -191,7 +191,7 @@ export default async function MinistriesPage({
                   )}
                 </div>
                 <div className="min-card-body" style={{ padding: "24px 26px 26px", display: "flex", flexDirection: "column", flex: 1 }}>
-                  <h3 style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: 22, letterSpacing: "-.4px", color: "var(--ink)", margin: "0 0 10px" }}>{m.name}</h3>
+                  <h2 style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: 22, letterSpacing: "-.4px", color: "var(--ink)", margin: "0 0 10px" }}>{m.name}</h2>
                   <p style={{ fontSize: 15, color: "var(--ink-soft)", lineHeight: 1.65, margin: "0 0 20px" }}>{m.desc}</p>
                   {m.href.startsWith("http") ? (
                     <a href={m.href} target="_blank" rel="noopener noreferrer" className="press min-card-link" style={{ marginTop: "auto", gap: 7, fontSize: 14, fontWeight: 700, color: "var(--red)", textDecoration: "none" }}>

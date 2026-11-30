@@ -49,6 +49,7 @@ export function SearchModal({ open, onClose }: { open: boolean; onClose: () => v
   const [query, setQuery] = useState('');
   const [active, setActive] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
   const results = runSearch(query);
   const updateQuery = (q: string) => { setQuery(q); setActive(0); };
@@ -61,10 +62,32 @@ export function SearchModal({ open, onClose }: { open: boolean; onClose: () => v
     }
   }, [open]);
 
+  // Remember what opened the dialog (the Search button in the nav) and give
+  // focus back to it on close, instead of dropping to <body>.
+  useEffect(() => {
+    if (!open) return;
+    const opener = document.activeElement as HTMLElement | null;
+    return () => { if (opener && opener.isConnected) opener.focus(); };
+  }, [open]);
+
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
       if (!open) return;
       if (e.key === 'Escape') { onClose(); return; }
+      if (e.key === 'Tab') {
+        // Keep Tab / Shift+Tab inside the dialog.
+        const panel = panelRef.current;
+        if (!panel) return;
+        const items = Array.from(panel.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), input:not([disabled])'))
+          .filter(el => el.offsetParent !== null);
+        if (items.length === 0) { e.preventDefault(); return; }
+        const first = items[0];
+        const last = items[items.length - 1];
+        const current = document.activeElement;
+        if (e.shiftKey && (current === first || !panel.contains(current))) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && (current === last || !panel.contains(current))) { e.preventDefault(); first.focus(); }
+        return;
+      }
       if (e.key === 'ArrowDown') { e.preventDefault(); setActive(a => Math.min(a + 1, results.length - 1)); return; }
       if (e.key === 'ArrowUp') { e.preventDefault(); setActive(a => Math.max(a - 1, 0)); return; }
       if (e.key === 'Enter' && results[active]) { router.push(results[active].href); onClose(); }
@@ -90,6 +113,7 @@ export function SearchModal({ open, onClose }: { open: boolean; onClose: () => v
 
       {/* Panel */}
       <div
+        ref={panelRef}
         role="dialog"
         aria-label="Site search"
         aria-modal="true"
@@ -104,6 +128,15 @@ export function SearchModal({ open, onClose }: { open: boolean; onClose: () => v
           overflow: 'hidden',
         }}
       >
+        {/* Announces the result count to screen readers as the query changes. */}
+        <div role="status" aria-live="polite" style={{ position: 'absolute', width: 1, height: 1, margin: -1, padding: 0, overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap', border: 0 }}>
+          {query.trim()
+            ? results.length > 0
+              ? `${results.length} ${results.length === 1 ? 'result' : 'results'}`
+              : `No results for "${query}" on the site`
+            : ''}
+        </div>
+
         {/* Input row */}
         <div style={{
           display: 'flex', alignItems: 'center', gap: 12,
@@ -127,7 +160,7 @@ export function SearchModal({ open, onClose }: { open: boolean; onClose: () => v
             <button
               onClick={() => updateQuery('')}
               aria-label="Clear search"
-              style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 4, color: 'var(--ink-soft)', display: 'flex' }}
+              style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0, width: 44, height: 44, margin: '-12px -12px -12px 0', color: 'var(--ink-soft)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
             >
               <X size={16} strokeWidth={2} />
             </button>
@@ -142,9 +175,9 @@ export function SearchModal({ open, onClose }: { open: boolean; onClose: () => v
 
         {/* Results list */}
         {results.length > 0 && (
-          <ul role="listbox" style={{ listStyle: 'none', margin: 0, padding: '8px 8px', maxHeight: 400, overflowY: 'auto' }}>
+          <ul style={{ listStyle: 'none', margin: 0, padding: '8px 8px', maxHeight: 400, overflowY: 'auto' }}>
             {results.map((item, i) => (
-              <li key={item.href} role="option" aria-selected={i === active}>
+              <li key={item.href}>
                 <a
                   href={item.href}
                   onClick={e => { e.preventDefault(); router.push(item.href); onClose(); }}
@@ -205,7 +238,7 @@ export function SearchModal({ open, onClose }: { open: boolean; onClose: () => v
                 onClick={onClose}
                 style={{
                   display: 'flex', alignItems: 'center', gap: 12,
-                  padding: '10px 14px', borderRadius: 12,
+                  padding: '10px 14px', borderRadius: 12, minHeight: 44,
                   textDecoration: 'none',
                   background: 'var(--cream-2)', border: '1px solid var(--line)',
                 }}
@@ -223,7 +256,7 @@ export function SearchModal({ open, onClose }: { open: boolean; onClose: () => v
                 onClick={onClose}
                 style={{
                   display: 'flex', alignItems: 'center', gap: 12,
-                  padding: '10px 14px', borderRadius: 12,
+                  padding: '10px 14px', borderRadius: 12, minHeight: 44,
                   textDecoration: 'none',
                   background: 'var(--cream-2)', border: '1px solid var(--line)',
                 }}
@@ -253,7 +286,7 @@ export function SearchModal({ open, onClose }: { open: boolean; onClose: () => v
                 style={{
                   fontSize: 13, fontWeight: 700, color: 'var(--ink-soft)',
                   background: 'var(--cream-2)', border: '1px solid var(--line)',
-                  borderRadius: 999, padding: '6px 14px', cursor: 'pointer',
+                  borderRadius: 999, padding: '6px 16px', minHeight: 44, cursor: 'pointer',
                 }}
               >
                 {hint}

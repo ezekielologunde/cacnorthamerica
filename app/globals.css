@@ -48,6 +48,8 @@
     /* Reserve the scrollbar's width so locking scroll (mobile menu, modals)
        doesn't shift the page and the fixed header sideways. */
     scrollbar-gutter: stable;
+    /* Keyboard focus never lands under the fixed bar + nav (WCAG 2.4.11). */
+    scroll-padding-top: calc(var(--bar-h, 0px) + 88px);
   }
 
   /* Anchored targets land below the fixed header (bar + announcement strip)
@@ -393,7 +395,8 @@ textarea.reg-input { padding: 12px 14px; }
 .ed-more[open] > summary { display: none; }
 
 @media (max-width: 960px) {
-  .ed-body { grid-template-columns: 1fr; }
+  .ed-body { grid-template-columns: minmax(0, 1fr); }
+  .ed-main, .ed-side { min-width: 0; }
   .ed-side { position: static; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 16px; }
   .ed-side > aside { margin-bottom: 0; }
   .ed-lead { grid-template-columns: 1fr; }
@@ -498,3 +501,6 @@ textarea.reg-input { padding: 12px 14px; }
 /* Share on WhatsApp: WhatsApp green with dark text (about 8:1). */
 .ed-share.ed-share-wa { background: #25d366; border-color: #25d366; color: #06280f; font-weight: 800; }
 .ed-share.ed-share-wa:hover { background: #1fb858; border-color: #1fb858; color: #06280f; }
+
+/* Focus ring on the dark giving panel: the red ring is only ~3:1 on ink, so use gold there (WCAG 1.4.11). Unlayered, so it beats the base rule. */
+.on-dark-panel :focus-visible { outline-color: var(--gold); }
