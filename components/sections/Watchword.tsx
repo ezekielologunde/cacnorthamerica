@@ -1,4 +1,5 @@
 import { Reveal } from "@/components/ui/Reveal";
+import { NEXT_WATCHWORD } from "@/lib/watchwords";
 import { WatchwordArchive } from "@/components/sections/WatchwordArchive";
 
 export function Watchword() {
@@ -16,6 +17,13 @@ export function Watchword() {
           2026 Watchword · Psalm 119:18 · NKJV &amp; Yorùbá
           <span style={{ width: 26, height: 1, background: "var(--line)" }} aria-hidden />
         </div>
+        <p style={{ margin: "26px auto 0", maxWidth: 640, fontSize: 15, lineHeight: 1.6, color: "var(--ink-soft)" }}>
+          <strong style={{ color: "var(--red)", letterSpacing: "1.2px", textTransform: "uppercase", fontSize: 12.5 }}>Announced for {NEXT_WATCHWORD.year}</strong>
+          <br />
+          &ldquo;{NEXT_WATCHWORD.verseText}&rdquo; — {NEXT_WATCHWORD.verseRef}
+          <br />
+          <span lang="yo" style={{ fontStyle: "italic" }}>&ldquo;{NEXT_WATCHWORD.verseTextYoruba}&rdquo;</span>
+        </p>
         <WatchwordArchive />
       </Reveal>
     </section>
