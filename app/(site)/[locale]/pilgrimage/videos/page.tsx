@@ -35,7 +35,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: "Pilgrimage Videos: Holy Land Pilgrimage | CACNA Latunde Region",
     description:
-      "Videos from past CACNA Holy Land pilgrimages, a yearly tradition since 2019, and a link to the CACNA YouTube channel.",
+      "Videos from past CACNA Holy Land pilgrimages, a yearly tradition since 2014, and a link to the CACNA YouTube channel.",
     alternates: { canonical: `${SITE_URL}${PAGE_PATH}` },
   };
 }

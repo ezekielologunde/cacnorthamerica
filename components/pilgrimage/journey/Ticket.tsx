@@ -12,7 +12,7 @@ const at = (iso: string) => new Date(`${iso}T12:00:00Z`);
 
 export interface TicketProps {
   year: number;
-  /** e.g. "May 24 – June 1, 2027". */
+  /** e.g. "May 24 – 31, 2027". */
   dates: string;
   start: string;
   end: string;

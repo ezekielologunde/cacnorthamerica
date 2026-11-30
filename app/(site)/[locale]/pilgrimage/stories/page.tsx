@@ -115,7 +115,7 @@ export default async function PilgrimageStoriesPage({
             </h1>
             <Reveal delay={160}>
               <p className="pj-hero__lead">
-                What the Holy Land meant to the people who went, in their own words. Every year since 2019 we have gone together; these are the moments pilgrims carried home.
+                What the Holy Land meant to the people who went, in their own words. Every year since 2014 we have gone together; these are the moments pilgrims carried home.
               </p>
             </Reveal>
             <Reveal delay={240}>

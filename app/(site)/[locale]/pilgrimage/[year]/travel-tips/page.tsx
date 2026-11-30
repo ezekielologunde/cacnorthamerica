@@ -148,7 +148,7 @@ export default async function PilgrimageTravelTipsPage({
   const faqs: { q: string; text: string; body?: ReactNode }[] = [
     {
       q: "When is the pilgrimage and where does it leave from?",
-      text: "May 24 to June 1, 2027, departing from New York (JFK). The trip is in Israel.",
+      text: "May 24 to 31, 2027, departing from New York (JFK). The trip is in Israel.",
     },
     {
       q: "How much does it cost?",

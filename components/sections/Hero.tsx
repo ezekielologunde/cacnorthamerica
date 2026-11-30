@@ -105,7 +105,7 @@ function useSlides(latestFromServer?: HeroPost): Slide[] {
       slides.push({
         key: "pilgrimage",
         eyebrow: "Holy Land Pilgrimage",
-        title: "Israel, May 24 – June 1, 2027 · $3,859",
+        title: "Israel, May 24 – 31, 2027 · $3,859",
         desc: "Reserve your seat with a $500 deposit, due now. Flights from JFK are included.",
         cta: { label: "See Details & Register", href: pilgrimage.href ?? "/calendar" },
       });
