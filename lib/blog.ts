@@ -852,6 +852,27 @@ const RAW_POSTS: Omit<BlogPost, "categoryColor" | "accent">[] = [
       "**Purity is lived out together.** The study also stresses guidance, leadership, and mentoring, which shape how we grow and make our communities stronger (Proverbs 27:17). What we do touches our relationships, so treat others with care and build connections that hold people up (Matthew 7:12). Stay in God's Word, stay close to Him in prayer, and take part in practices like Holy Communion that purify us and build up our faith (John 15:3; 1 Corinthians 11:23–26). **Leadership, purification, community, and tradition, held together, help us grow and live faithfully to God's calling.** Pray with the study: _Lord Jesus, thank You for the spiritual leaders and mentors who have guided my faith; Father, forgive and cleanse me, and let the Holy Spirit guide me in keeping pure; guide my spiritual journey and give me Your wisdom through the Holy Spirit; help me use Your Word and Your Blood to gain sanctification and wholeness; and bless and protect spiritual leaders and mentors, in Jesus' name._",
     ],
   },
+  {
+    slug: "endure-till-the-end",
+    title: "Endure Till the End",
+    excerpt:
+      "A Bible study on Matthew 24:13 — why trials are part of the Christian road, how Paul kept going through them, and the three keys James gives for holding on to the end.",
+    date: "November 29, 2026",
+    dateIso: "2026-11-29",
+    category: "Reflection",
+    readTime: "4 min read",
+    body: [
+      "_\"But he that shall endure unto the end, the same shall be saved.\"_ — Matthew 24:13",
+      "Trials and sufferings are part of the Christian journey. God knew what His followers would face, which is why He lists longsuffering among the fruits of the Spirit (Galatians 5:22–23). We are called not only to enjoy the blessings of fellowship with God but also to share in \"the fellowship of His sufferings\" (Philippians 3:10). Teaching on suffering, tribulation, and persecution is often played down today, yet the gospel has not changed: trials for Christ's sake are at the core of the Christian faith.",
+      "**What Jesus requires of those who follow Him.** In Matthew 24:9–13 Jesus warns of persecution, betrayal, hatred, and false prophets who lead many astray, and He says that only the one who endures to the end will be saved. This sits beside His call in Matthew 16:24 to deny ourselves, take up our cross, and follow Him. In Revelation 2:10 He tells the church in Smyrna to be faithful unto death and promises the crown of life, so faithfulness in suffering is something God values and rewards. Saul was told the same at his calling: he would suffer for Christ's name (Acts 9:16).",
+      "**Trials refine us.** Like gold in the fire, our trials purify us and make us ready for the Master's use (Philippians 1:29; 1 Peter 5:10). The study adds one caution: make sure we are suffering for righteousness and not as lawbreakers (1 Peter 2:20–23; 4:15). Jesus describes the last days as a time of tribulation, killing, hatred for His name, betrayal, and widespread deception, and says the love of many will grow cold (Matthew 24:9–12). Some will simply be unable to endure.",
+      "**Paul's example.** Paul chose to endure despite overwhelming odds (Acts 9:15–16; 2 Corinthians 11:25–28). In Acts 20:22–24 he says he is bound in spirit to go to Jerusalem, not knowing what will happen to him except that hardships wait for him. None of it moves him, for two reasons: he does not count his life worth anything compared with his mission, and his aim is to finish his race with joy and complete the ministry he received from the Lord.",
+      "**What kept Paul going.** The first key is self-denial. The more we deny ourselves and put God first (Matthew 16:24; Mark 8:34), the more grace and strength He gives us to endure (2 Corinthians 12:7–10). The second is grace itself. In 2 Corinthians 12:7–10 Paul says God's grace was sufficient for him through infirmities, reproaches, needs, persecutions, and distresses for Christ's sake. That same grace carries us when our own strength fails. Romans 15:4 adds that through the endurance and encouragement the Scriptures give, we have hope.",
+      "**A promise to hold on to.** \"The one who endures to the end will be saved\" (Matthew 24:13). Our perseverance is not in vain (2 Timothy 2:12; Galatians 6:7).",
+      "**James's three keys to endurance (James 5:1–20).** First, value eternal riches: set your heart on heavenly treasure, not passing earthly possessions (James 5:1–6; Matthew 6:19–21). Second, be patient in suffering: wait on God in hardship the way a farmer waits for the precious fruit of the earth (James 5:7–12). Third, keep praying: constant prayer strengthens us to endure patiently in every circumstance (James 5:13–18; Philippians 4:6–7).",
+      "Enduring to the end is a requirement of the Christian faith, especially in hard times like these. Jesus calls us to self-denial, cross-bearing, and perseverance. As the hymn by John W. Peterson reminds us, the road is not easy, but Jesus is with us and lightens every load. We cannot endure trials without Him. So let us accept His Lordship, lean on His grace, and **may the Lord keep us steadfast to the end. Amen!**",
+    ],
+  },
   // Imported from the CACNA newsletter blog (cacnewsletter.blogspot.com, May 6, 2015).
   {
     slug: "cac-village-ready-for-use-2015",
