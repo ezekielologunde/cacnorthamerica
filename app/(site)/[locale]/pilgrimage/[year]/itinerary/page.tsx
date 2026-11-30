@@ -38,12 +38,8 @@ const FLIGHT_NOTE = "Timing depends on the final flight schedule.";
 // pilgrimages, placed only on days whose sites they show.
 const days: { title: string; stops: string[]; note?: string; photos?: DayPhoto[] }[] = [
   {
-    title: "Depart the USA",
-    stops: ["Overnight flight from New York (JFK) to Israel"],
-  },
-  {
-    title: "Arrive in Israel",
-    stops: ["Arrive at Ben Gurion Airport", "Transfer with the group", "Overnight in the Tel Aviv area"],
+    title: "Depart the USA & arrive in Israel",
+    stops: ["Overnight flight from New York (JFK) to Israel", "Arrive at Ben Gurion Airport", "Transfer with the group", "Overnight in the Tel Aviv area"],
   },
   {
     title: "Caesarea, Megiddo & Mount Carmel",
@@ -193,7 +189,7 @@ export default async function PilgrimageItineraryPage({
             </h1>
             <Reveal delay={160}>
               <p className="pj-hero__lead">
-                Nine days in Israel, from the coast and the Sea of Galilee to Jerusalem, Bethlehem and the Dead Sea. {e.dates.label}.
+                Eight days in Israel, from the coast and the Sea of Galilee to Jerusalem, Bethlehem and the Dead Sea. {e.dates.label}.
               </p>
             </Reveal>
             <Reveal delay={240}>

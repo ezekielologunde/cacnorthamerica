@@ -24,7 +24,7 @@ const PAGE_PATH = "/pilgrimage/past";
 export async function generateMetadata(): Promise<Metadata> {
   return {
     title: "Past Pilgrimages | CACNA Latunde Region Holy Land Pilgrimage",
-    description: "The CACNA Latunde Region has made a pilgrimage to the Holy Land every year since 2019. Browse the past years.",
+    description: "The CACNA Latunde Region has made a pilgrimage to the Holy Land every year since 2014. Browse the past years.",
     alternates: { canonical: `${SITE_URL}${PAGE_PATH}` },
   };
 }
@@ -78,7 +78,7 @@ export default async function PilgrimagePastPage({ params }: { params: Promise<{
             </h1>
             <Reveal delay={160}>
               <p className="pj-hero__lead" style={{ marginBottom: 0 }}>
-                We have gone to the Holy Land every year since 2019. These are the years already behind us, newest first.
+                We have gone to the Holy Land every year since 2014. These are the years already behind us, newest first.
               </p>
             </Reveal>
           </div>

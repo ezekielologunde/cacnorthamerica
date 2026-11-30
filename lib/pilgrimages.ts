@@ -62,7 +62,7 @@ export const PILGRIMAGE_EDITIONS: readonly PilgrimageEdition[] = [
   {
     year: 2027,
     status: "open",
-    dates: { start: "2027-05-24", end: "2027-06-01", label: "May 24 – June 1, 2027" },
+    dates: { start: "2027-05-24", end: "2027-05-31", label: "May 24 – 31, 2027" },
     departsAt: "2027-05-24T00:00:00-04:00",
     destination: "Israel",
     departure: "New York (JFK)",
@@ -93,8 +93,8 @@ export const PILGRIMAGE_EDITIONS: readonly PilgrimageEdition[] = [
     },
     registrationOpen: true,
   },
-  // Yearly since 2019. No facts are recorded for these years here yet.
-  ...[2026, 2025, 2024, 2023, 2022, 2021, 2020, 2019].map((year): PilgrimageEdition => ({ year, status: "past", registrationOpen: false })),
+  // Yearly since 2014. No facts are recorded for these years here yet.
+  ...[2026, 2025, 2024, 2023, 2022, 2021, 2020, 2019, 2018, 2017, 2016, 2015, 2014].map((year): PilgrimageEdition => ({ year, status: "past", registrationOpen: false })),
 ];
 
 /** "$3,859" from 3859. */

@@ -23,7 +23,7 @@ import { setRequestLocale } from "next-intl/server";
 import type { Metadata } from "next";
 
 // The evergreen front door of the pilgrimage, the address printed on flyers.
-// It speaks for the yearly tradition (since 2019) and features whichever
+// It speaks for the yearly tradition (since 2014) and features whichever
 // edition lib/pilgrimages.ts marks current; nothing here names a year by hand.
 // Same look as the edition page: colour.css (.pjc) plus ./hub.css (.pjh-*).
 
@@ -41,7 +41,7 @@ export async function generateMetadata(): Promise<Metadata> {
     title: cur?.dates
       ? `Holy Land Pilgrimage — ${cur.dates.label.replace("–", "to")} | CACNA Latunde Region`
       : "Holy Land Pilgrimage | CACNA Latunde Region",
-    description: `Every year since 2019 the CACNA Latunde Region walks the places of the Gospel together in the Holy Land.${next}`,
+    description: `Every year since 2014 the CACNA Latunde Region walks the places of the Gospel together in the Holy Land.${next}`,
     alternates: { canonical: `${SITE_URL}${PAGE_PATH}` },
   };
 }
@@ -49,7 +49,7 @@ export async function generateMetadata(): Promise<Metadata> {
 // The big photo cards on the light band near the end of the page. The photos
 // are not tagged by year, so none sits under a year.
 const onward: { title: string; text: string; href: string; photo: TripPhoto }[] = [
-  { title: "Past pilgrimages", text: "Every year we have gone, back to 2019.", href: "/pilgrimage/past", photo: PHOTOS.ruins },
+  { title: "Past pilgrimages", text: "Every year we have gone, back to 2014.", href: "/pilgrimage/past", photo: PHOTOS.ruins },
   { title: "Photo gallery", text: "The photographs pilgrims bring home from the road.", href: "/pilgrimage/gallery", photo: PHOTOS.terrace },
   { title: "Pilgrim stories", text: "What the journey meant, in the pilgrims' own words.", href: "/pilgrimage/stories", photo: PHOTOS.robes },
   { title: "Videos", text: "Some moments are better watched than read.", href: "/pilgrimage/videos", photo: PHOTOS.boat },
@@ -133,7 +133,7 @@ export default async function PilgrimagePage({ params }: { params: Promise<{ loc
             </h1>
             <Reveal delay={160}>
               <p className="pjc-hero__lead">
-                Since 2019 the CACNA Latunde Region has gone on pilgrimage together as a church family: down into the Jordan where
+                Since 2014 the CACNA Latunde Region has gone on pilgrimage together as a church family: down into the Jordan where
                 Jesus was baptized, along the shore of Galilee where He called His disciples, and up to Jerusalem, where He died and
                 rose again. We read the Scripture where it happened and pray there together.
               </p>
@@ -275,13 +275,13 @@ export default async function PilgrimagePage({ params }: { params: Promise<{ loc
         </div>
       </section>
 
-      {/* The tradition: every year since 2019 */}
+      {/* The tradition: every year since 2014 */}
       <section className="pj-sec pj-sand" aria-labelledby="pjh-since-title">
         <div className="pj-wrap pjh-since">
           <Reveal>
-            <p className="pjh-since__num" aria-hidden>2019</p>
+            <p className="pjh-since__num" aria-hidden>2014</p>
             <h2 id="pjh-since-title" className="pj-h2">
-              Every year <em>since 2019.</em>
+              Every year <em>since 2014.</em>
             </h2>
             <p className="pj-lead">
               The pilgrimage is a yearly journey for the region. Each year a new group goes down to the Jordan, out on the Sea of

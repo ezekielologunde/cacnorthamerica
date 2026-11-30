@@ -32,7 +32,7 @@ export async function generateMetadata({ params }: { params: Promise<{ year: str
     title: e ? `Holy Land Pilgrimage — ${e.dates.label} | CACNA Latunde Region` : `Holy Land Pilgrimage ${edition.year} | CACNA Latunde Region`,
     description: e
       ? `CACNA Latunde Region Pilgrimage to the Holy Land, ${e.dates.label}. From ${e.departure}, ${formatUsd(e.price)} per person; ${formatUsd(e.deposit)} deposit. Led by ${e.ministers.filter((m) => m.lead).map((m) => m.name).join(" & ")}.`
-      : `The ${edition.year} CACNA Latunde Region Holy Land Pilgrimage, one of the yearly journeys to Israel since 2019.`,
+      : `The ${edition.year} CACNA Latunde Region Holy Land Pilgrimage, one of the yearly journeys to Israel since 2014.`,
     alternates: { canonical: `${SITE_URL}${editionPath(edition.year)}` },
   };
 }
@@ -161,7 +161,7 @@ export default async function PilgrimageEditionPage({
             </h1>
             <Reveal delay={160}>
               <p className="pjc-hero__lead">
-                Every year since 2019 the CACNA Latunde Region has gone on pilgrimage to the Holy Land. In {e.year} we go again: into the river where Jesus was baptized, out on the Sea of Galilee, up to Jerusalem, and down to the Dead Sea.
+                Every year since 2014 the CACNA Latunde Region has gone on pilgrimage to the Holy Land. In {e.year} we go again: into the river where Jesus was baptized, out on the Sea of Galilee, up to Jerusalem, and down to the Dead Sea.
               </p>
             </Reveal>
             <Reveal delay={240}>
@@ -492,7 +492,7 @@ function PastEditionPage({ year }: { year: number }) {
               <span style={{ color: "var(--red)" }}>pilgrimage</span>
             </h1>
             <p className="pj-hero__lead">
-              The Holy Land Pilgrimage has been a yearly journey for the CACNA Latunde Region since 2019. We have not written up {year} on this page yet. The photos, stories and videos pilgrims have brought home over the years are gathered in one place.
+              The Holy Land Pilgrimage has been a yearly journey for the CACNA Latunde Region since 2014. We have not written up {year} on this page yet. The photos, stories and videos pilgrims have brought home over the years are gathered in one place.
             </p>
             <div className="pj-hero__actions">
               <Link href="/pilgrimage/gallery" className="pj-btn pj-btn--gold press">Photo gallery</Link>
