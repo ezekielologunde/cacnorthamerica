@@ -106,12 +106,27 @@
 .pjh-card__go { position: absolute; right: 18px; bottom: 22px; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--gold); border: 2px solid var(--ink); color: var(--ink); transition: background-color .2s, color .2s; }
 .pjh-card:hover .pjh-card__go { background: var(--ink); color: var(--gold); }
 
+/* Flyer + videos band. */
+.pjh-watch { display: grid; gap: 32px; margin-top: 28px; }
+.pjh-flyer { margin: 0; justify-self: center; width: min(100%, 380px); }
+.pjh-flyer__link { display: block; border: 2px solid var(--ink); border-radius: 22px; overflow: hidden; box-shadow: 0 24px 60px rgba(18, 20, 30, .16); transition: transform .2s; }
+.pjh-flyer__link:hover { transform: translateY(-3px); }
+.pjh-flyer__link:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+.pjh-flyer__img { display: block; width: 100%; height: auto; }
+.pjh-flyer figcaption { margin-top: 14px; font-size: 16px; color: var(--ink-soft); }
+.pjh-videos { list-style: none; margin: 0; padding: 0; display: grid; gap: 28px; align-content: start; }
+.pjh-video__title { margin: 14px 0 4px; font-family: var(--font-display); font-weight: 800; font-size: clamp(22px, 5.6vw, 28px); line-height: 1.15; color: var(--ink); }
+.pjh-video__text { margin: 0; font-size: 16px; line-height: 1.6; color: var(--ink-soft); }
+.pjh-videos__all .pj-link { min-height: 44px; font-size: 16.5px; }
+
 @media (min-width: 640px) {
   .pjh-feature__actions { flex-direction: row; flex-wrap: wrap; }
   .pjh-since__years { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .pjh-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
 }
 @media (min-width: 900px) {
+  .pjh-watch { grid-template-columns: 380px minmax(0, 1fr); gap: clamp(32px, 5vw, 64px); align-items: start; margin-top: 40px; }
+  .pjh-flyer { justify-self: start; }
   .pjh-feature { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
   .pjh-feature__img { aspect-ratio: auto; min-height: 520px; }
   .pjh-feature__body { padding: 44px; align-self: center; }
@@ -120,6 +135,6 @@
   .pjh-card__img { aspect-ratio: 16 / 10; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .pjh-card, .pjh-card__go, .pjh-since__years a { transition: none; }
-  .pjh-card:hover { transform: none; }
+  .pjh-card, .pjh-card__go, .pjh-since__years a, .pjh-flyer__link { transition: none; }
+  .pjh-card:hover, .pjh-flyer__link:hover { transform: none; }
 }

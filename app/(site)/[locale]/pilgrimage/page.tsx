@@ -3,6 +3,7 @@ import "@/app/(site)/[locale]/mobile-events-media.css";
 import "@/components/pilgrimage/journey/journey.css";
 import "@/components/pilgrimage/journey/colour.css";
 import "./hub.css";
+import "./videos/videos.css";
 import { MobileStickyCta } from "@/components/events/MobileStickyCta";
 import { FooterExperience } from "@/components/sections/FooterExperience";
 import { Reveal } from "@/components/ui/Reveal";
@@ -11,6 +12,8 @@ import { Ticket } from "@/components/pilgrimage/journey/Ticket";
 import { PhotoMarquee } from "@/components/pilgrimage/journey/PhotoMarquee";
 import { HUB_HERO_COLUMNS, HUB_MOSAIC, HUB_STRIP, PHOTOS, type TripPhoto } from "@/components/pilgrimage/journey/photos";
 import { MoreOnPilgrimage } from "./MoreOnPilgrimage";
+import { PilgrimageVideoEmbed } from "@/components/pilgrimage/PilgrimageVideoEmbed";
+import { publishedVideos } from "@/lib/pilgrimageVideos";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight } from "lucide-react";
@@ -62,6 +65,7 @@ export default async function PilgrimagePage({ params }: { params: Promise<{ loc
   const reg = cur ? editionPath(cur.year, "register") : null;
   const years = [...(cur ? [cur.year] : []), ...pastEditions().map((e) => e.year)].sort((a, b) => a - b);
   const feature = PHOTOS.baptism2;
+  const videos = publishedVideos().slice(0, 2);
 
   const eventLd =
     cur?.dates && cur.price !== undefined
@@ -204,6 +208,57 @@ export default async function PilgrimagePage({ params }: { params: Promise<{ loc
                 </div>
               </article>
             </Reveal>
+          </div>
+        </section>
+      )}
+
+      {/* The flyer and the videos, up front: what people share and what people watch */}
+      {(cur?.flyer || videos.length > 0) && (
+        <section className="pj-sec pj-sand pjh-watch-sec" aria-labelledby="pjh-watch-title">
+          <div className="pj-wrap">
+            <Reveal>
+              <h2 id="pjh-watch-title" className="pj-h2">
+                See it. <em>Share it.</em>
+              </h2>
+              <p className="pj-lead">
+                The flyer to pass along, and two videos from the road. Each video loads from YouTube only when you press play.
+              </p>
+            </Reveal>
+            <div className="pjh-watch">
+              {cur?.flyer && (
+                <figure className="pjh-flyer">
+                  <a href={cur.flyer.src} target="_blank" rel="noopener noreferrer" className="pjh-flyer__link">
+                    <Image
+                      src={cur.flyer.src}
+                      alt={cur.flyer.alt}
+                      width={cur.flyer.width}
+                      height={cur.flyer.height}
+                      sizes="(min-width: 900px) 380px, 80vw"
+                      className="pjh-flyer__img"
+                    />
+                    <span className="sr-only"> (opens the full flyer in a new tab)</span>
+                  </a>
+                  <figcaption>
+                    The {cur.year} flyer.{" "}
+                    <a href={cur.flyer.src} download className="pj-link">Download it</a>
+                  </figcaption>
+                </figure>
+              )}
+              {videos.length > 0 && (
+                <ul className="pjh-videos">
+                  {videos.map((v) => (
+                    <li key={v.youtubeId} className="pjh-video">
+                      <PilgrimageVideoEmbed youtubeId={v.youtubeId} title={v.title} />
+                      <h3 className="pjh-video__title">{v.title}</h3>
+                      <p className="pjh-video__text">{v.description}</p>
+                    </li>
+                  ))}
+                  <li className="pjh-videos__all">
+                    <Link href="/pilgrimage/videos" className="pj-link">All pilgrimage videos</Link>
+                  </li>
+                </ul>
+              )}
+            </div>
           </div>
         </section>
       )}
