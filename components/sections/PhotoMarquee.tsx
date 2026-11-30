@@ -50,7 +50,7 @@ export function PhotoMarquee() {
           </h2>
           <button
             type="button" onClick={() => setPlaying((p) => !p)}
-            aria-pressed={!playing} aria-label={playing ? "Pause photo scroll" : "Play photo scroll"}
+            aria-label={playing ? "Pause photo scroll" : "Play photo scroll"}
             className="press"
             style={{ width: 44, height: 44, borderRadius: 999, border: "1px solid var(--line)", background: "var(--cream-2)", color: "var(--ink)", display: "grid", placeItems: "center", cursor: "pointer", padding: 0, flexShrink: 0 }}
           >

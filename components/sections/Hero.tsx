@@ -382,7 +382,7 @@ export function Hero({ latestPost }: { latestPost?: HeroPost } = {}) {
             {!reduce && (
               <button
                 type="button" onClick={() => setUserPaused((p) => !p)}
-                aria-label={userPaused ? "Play slide rotation" : "Pause slide rotation"} aria-pressed={userPaused}
+                aria-label={userPaused ? "Play slide rotation" : "Pause slide rotation"}
                 className="press hm-pause"
               >
                 {userPaused ? <Play size={16} strokeWidth={2.2} color="#fff" aria-hidden /> : <Pause size={16} strokeWidth={2.2} color="#fff" aria-hidden />}
