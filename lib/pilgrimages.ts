@@ -83,7 +83,7 @@ export const PILGRIMAGE_EDITIONS: readonly PilgrimageEdition[] = [
       src: "/images/pilgrimage-2027-flyer-portrait.jpg",
       width: 1080,
       height: 1350,
-      alt: "Flyer for the CACNA Latunde Region Holy Land Pilgrimage 2027: May 24 to June 1, 2027, departing New York (JFK), $3,859 per person with a $500 deposit due now. Led by Pastor Dr. H.O. Ilufoye and L/Evang. Bola Mustapha, directed by Pastor S.O. Oladele and Pastor Dr. T.A.O. Agbeja, with their portraits and photos of past CACNA pilgrims.",
+      alt: "Flyer for the CACNA Latunde Region Holy Land Pilgrimage 2027: May 24 to 31, 2027, departing New York (JFK), $3,859 per person with a $500 deposit due now. Led by Pastor Dr. H.O. Ilufoye and L/Evang. Bola Mustapha, directed by Pastor S.O. Oladele and Pastor Dr. T.A.O. Agbeja, with their portraits and photos of past CACNA pilgrims.",
     },
     hero: {
       src: "/images/pilgrimage/past/baptismal-robes-by-the-river.jpg",
