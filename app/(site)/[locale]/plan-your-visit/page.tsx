@@ -222,7 +222,7 @@ export default async function PlanYourVisitPage({
                     <div key={item.name} style={{ background: "var(--paper)", border: "1px solid var(--line)", borderRadius: 12, padding: "12px 14px" }}>
                       <div style={{ display: "flex", justifyContent: "space-between", gap: 8 }}>
                         <span style={{ fontSize: 15, fontWeight: 700, color: "var(--ink)" }}>{item.name}</span>
-                        <span style={{ fontSize: 13, fontWeight: 700, letterSpacing: "0.5px", textTransform: "uppercase", color: "var(--ink-soft)", whiteSpace: "nowrap" }}>{categoryLabel[item.category]}</span>
+                        <span style={{ fontSize: 13, fontWeight: 700, letterSpacing: "0.5px", textTransform: "uppercase", color: "var(--ink-soft)" }}>{categoryLabel[item.category]}</span>
                       </div>
                       <div style={{ fontSize: 13, color: "var(--ink-soft)", marginTop: 4 }}>{item.address}</div>
                     </div>
