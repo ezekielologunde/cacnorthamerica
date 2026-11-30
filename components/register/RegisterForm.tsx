@@ -218,7 +218,7 @@ export function RegisterForm({ year, startIso, priceMap }: { year: number; start
       </p>
       <input type="text" name={HONEYPOT_FIELD} tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: "absolute", left: "-9999px", width: 1, height: 1, opacity: 0 }} />
       {/* Two big, equal tabs. */}
-      <div role="tablist" aria-label="Registration type" className="reg-seg">
+      <div role="group" aria-label="Registration type" className="reg-seg">
         {([
           { key: "individual", label: t("individualTab") },
           { key: "group", label: t("groupTab") },
@@ -226,8 +226,7 @@ export function RegisterForm({ year, startIso, priceMap }: { year: number; start
           <button
             key={m.key}
             type="button"
-            role="tab"
-            aria-selected={mode === m.key}
+            aria-pressed={mode === m.key}
             onClick={() => setMode(m.key)}
             className={mode === m.key ? "reg-seg-btn on" : "reg-seg-btn"}
           >

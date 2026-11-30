@@ -1,3 +1,6 @@
+"use client";
+import { useState } from "react";
+import { Pause, Play } from "lucide-react";
 import { Reveal } from "@/components/ui/Reveal";
 import { ImageLightbox } from "@/components/ui/ImageLightbox";
 import "./home-mobile.css";
@@ -36,13 +39,23 @@ function Track({ ariaHidden }: { ariaHidden?: boolean }) {
 }
 
 export function PhotoMarquee() {
+  // Visitor-controlled pause (WCAG 2.2.2) -- touch users have no hover/focus.
+  const [playing, setPlaying] = useState(true);
   return (
     <section style={{ background: "var(--paper)", padding: "clamp(48px,6vw,80px) 0", overflow: "hidden" }}>
       <Reveal>
-        <div style={{ textAlign: "center", padding: "0 clamp(20px,5vw,64px)", marginBottom: 30 }}>
+        <div style={{ textAlign: "center", padding: "0 clamp(20px,5vw,64px)", marginBottom: 30, display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "center", gap: 12 }}>
           <h2 style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: "clamp(26px,3.6vw,42px)", letterSpacing: "-1px", margin: "0", color: "var(--ink)" }}>
             Moments from the family.
           </h2>
+          <button
+            type="button" onClick={() => setPlaying((p) => !p)}
+            aria-label={playing ? "Pause photo scroll" : "Play photo scroll"}
+            className="press"
+            style={{ width: 44, height: 44, borderRadius: 999, border: "1px solid var(--line)", background: "var(--cream-2)", color: "var(--ink)", display: "grid", placeItems: "center", cursor: "pointer", padding: 0, flexShrink: 0 }}
+          >
+            {playing ? <Pause size={18} strokeWidth={2.2} aria-hidden /> : <Play size={18} strokeWidth={2.2} aria-hidden />}
+          </button>
         </div>
       </Reveal>
 
@@ -51,11 +64,12 @@ export function PhotoMarquee() {
         .photo-marquee-track { display: flex; width: max-content; animation: marquee-run 42s linear infinite; }
         .photo-marquee-outer:hover .photo-marquee-track,
         .photo-marquee-outer:focus-within .photo-marquee-track { animation-play-state: paused; }
+        .photo-marquee-outer.is-paused .photo-marquee-track { animation-play-state: paused; }
         @media (prefers-reduced-motion: reduce) {
           .photo-marquee-track { animation: none; overflow-x: auto; }
         }
       `}</style>
-      <div className="photo-marquee-outer">
+      <div className={`photo-marquee-outer${playing ? "" : " is-paused"}`}>
         <div className="photo-marquee-track">
           <Track />
           <Track ariaHidden />

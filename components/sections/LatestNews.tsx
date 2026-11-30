@@ -89,7 +89,7 @@ export function LatestNews({ posts: allPosts = POSTS }: { posts?: readonly BlogP
             {rest.map((p, i) => <NewsCard key={p.slug} p={p} delay={(featured.length + i) * 80} />)}
           </div>
         )}
-        <Link href="/blog" className="press hm-only-sm hm-btn-block" style={{ marginTop: 22, alignItems: "center", fontWeight: 800, fontSize: 16, color: "var(--red)", textDecoration: "none", border: "1.5px solid var(--red)", borderRadius: 999 }}>
+        <Link href="/blog" className="press hm-only-sm hm-btn-block" style={{ marginTop: 22, alignItems: "center", minHeight: 44, fontWeight: 800, fontSize: 16, color: "var(--red)", textDecoration: "none", border: "1.5px solid var(--red)", borderRadius: 999 }}>
           See all news <span aria-hidden style={{ marginLeft: 8 }}>→</span>
         </Link>
       </div>

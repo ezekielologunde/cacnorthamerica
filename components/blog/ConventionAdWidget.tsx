@@ -18,7 +18,7 @@ export function ConventionAdWidget() {
 
   return (
     <aside style={{
-      background: "linear-gradient(140deg,var(--red-deep),var(--gold))",
+      background: "linear-gradient(140deg,var(--red-deep),#9a3b00)",
       borderRadius: 20, padding: "24px 26px", position: "relative", overflow: "hidden",
       marginBottom: 24,
     }}>
@@ -26,14 +26,14 @@ export function ConventionAdWidget() {
       <div style={{ position: "relative", zIndex: 2 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 7, marginBottom: 12 }}>
           <Sparkles size={12} strokeWidth={2.5} color="#fff" aria-hidden />
-          <span style={{ fontSize: 9.5, fontWeight: 800, letterSpacing: "2px", textTransform: "uppercase", color: "rgba(255,255,255,.8)" }}>
+          <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: "2px", textTransform: "uppercase", color: "#fff" }}>
             CACNA Convention
           </span>
         </div>
         <div style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: 22, color: "#fff", lineHeight: 1.1, marginBottom: 10 }}>
           CACNA {cy.year} National Convention
         </div>
-        <p style={{ fontSize: 13, color: "rgba(255,255,255,.85)", lineHeight: 1.6, marginBottom: 18 }}>
+        <p style={{ fontSize: 13, color: "#fff", lineHeight: 1.6, marginBottom: 18 }}>
           {cy.theme ? `Theme: "${cy.theme}." ` : hasReg ? "Registration is open. " : "Registration details announced soon. "}
           {dateRangeLabel(cy)} · {CONVENTION_VENUE_SHORT}
         </p>

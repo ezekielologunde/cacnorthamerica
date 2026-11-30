@@ -95,9 +95,9 @@ export function MonthCalendar({ events }: { events: ChurchEvent[] }) {
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 22, flexWrap: "wrap", gap: 12 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
           <CalendarDays size={20} strokeWidth={2} color="var(--red)" aria-hidden />
-          <h3 style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: "clamp(20px,2.4vw,26px)", letterSpacing: "-.4px", color: "var(--ink)", margin: 0 }}>
+          <h2 style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: "clamp(20px,2.4vw,26px)", letterSpacing: "-.4px", color: "var(--ink)", margin: 0 }}>
             {MONTH_NAMES[viewMonth - 1]} {viewYear}
-          </h3>
+          </h2>
         </div>
         <div style={{ display: "flex", gap: 8 }}>
           <button type="button" onClick={() => goMonth(-1)} aria-label="Previous month" className="press"

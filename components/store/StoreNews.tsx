@@ -15,7 +15,7 @@ export function StoreNews() {
           <h2 style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: "clamp(24px,3.2vw,34px)", letterSpacing: "-.6px", margin: 0, color: "var(--ink)" }}>
             Latest news
           </h2>
-          <Link href="/blog" className="press" style={{ fontSize: 13.5, fontWeight: 700, color: "var(--red)", textDecoration: "none" }}>
+          <Link href="/blog" className="press" style={{ display: "inline-flex", alignItems: "center", minHeight: 44, fontSize: 13.5, fontWeight: 700, color: "var(--red)", textDecoration: "none" }}>
             See all news →
           </Link>
         </div>

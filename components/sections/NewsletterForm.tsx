@@ -79,6 +79,8 @@ export function NewsletterForm() {
           id="newsletter-email"
           name="email"
           type="email"
+          inputMode="email"
+          autoComplete="email"
           required
           placeholder="Your email address"
           style={{

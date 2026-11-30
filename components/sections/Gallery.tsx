@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useState, useCallback, type CSSProperties } from "react";
+import { useEffect, useRef, useState, useCallback, type CSSProperties } from "react";
 import Image from "next/image";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { X, ChevronLeft, ChevronRight, Images } from "lucide-react";
 import { haptic } from "@/lib/haptics";
 import { cloudinaryLoader } from "@/lib/cloudinary-loader";
 import { archiveGalleryPhotos } from "@/lib/archiveGalleryPhotos";
+import { useModalFocus } from "@/components/ui/useModalFocus";
 
 // Real photos from the 2025 CACNA Latunde Region General Convention, pulled
 // from the dedicated Convention site's (cacna-convention.vercel.app) own
@@ -111,6 +112,7 @@ export function Gallery() {
   const [loading, setLoading]   = useState(true);
   const [live, setLive]         = useState(false);
   const [open, setOpen]         = useState<number | null>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     fetch("/api/gallery")
@@ -136,7 +138,6 @@ export function Gallery() {
   useEffect(() => {
     if (open === null) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape")     close();
       if (e.key === "ArrowRight") go(1);
       if (e.key === "ArrowLeft")  go(-1);
     };
@@ -147,6 +148,10 @@ export function Gallery() {
       document.body.style.overflow = "";
     };
   }, [open, close, go]);
+
+  // Moves focus into the lightbox, traps Tab, handles Escape and returns
+  // focus to the thumbnail that opened it.
+  useModalFocus(open !== null, dialogRef, close);
 
   if (loading) return <Skeleton />;
 
@@ -193,11 +198,12 @@ export function Gallery() {
           <motion.div
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
             transition={{ duration: 0.25 }}
+            ref={dialogRef} tabIndex={-1}
             onClick={close}
             role="dialog" aria-modal="true" aria-label={photos[open].alt}
             style={{ position: "fixed", inset: 0, zIndex: 200, background: "rgba(10,8,6,.93)", backdropFilter: "blur(8px)", display: "grid", placeItems: "center", padding: "clamp(16px,5vw,64px)" }}
           >
-            <button onClick={(e) => { e.stopPropagation(); close(); }} aria-label="Close gallery" className="press"
+            <button data-autofocus onClick={(e) => { e.stopPropagation(); close(); }} aria-label="Close gallery" className="press"
               style={{ position: "absolute", top: 20, right: 20, width: 48, height: 48, borderRadius: "50%", background: "rgba(255,255,255,.12)", border: "1px solid rgba(255,255,255,.2)", color: "#fff", display: "grid", placeItems: "center", cursor: "pointer", zIndex: 3 }}>
               <X size={22} aria-hidden />
             </button>

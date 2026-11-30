@@ -1,6 +1,7 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
+import { useModalFocus } from "@/components/ui/useModalFocus";
 
 /** Makes any photo clickable to view full-size in an overlay — previously
  *  used only for blog cover photos, now shared across the site (leadership
@@ -10,18 +11,13 @@ export function ImageLightbox({
   src, alt, objectFit = "cover", objectPosition = "center",
 }: { src: string; alt: string; objectFit?: "cover" | "contain"; objectPosition?: string }) {
   const [open, setOpen] = useState(false);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useModalFocus(open, dialogRef, () => setOpen(false));
 
   useEffect(() => {
     if (!open) return;
-    function onKey(e: KeyboardEvent) {
-      if (e.key === "Escape") setOpen(false);
-    }
-    document.addEventListener("keydown", onKey);
     document.body.style.overflow = "hidden";
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = "";
-    };
+    return () => { document.body.style.overflow = ""; };
   }, [open]);
 
   return (
@@ -41,6 +37,8 @@ export function ImageLightbox({
 
       {open && (
         <div
+          ref={dialogRef}
+          tabIndex={-1}
           role="dialog"
           aria-modal="true"
           aria-label={alt}
@@ -54,6 +52,7 @@ export function ImageLightbox({
         >
           <button
             type="button"
+            data-autofocus
             onClick={() => setOpen(false)}
             aria-label="Close"
             className="press"

@@ -24,7 +24,7 @@
   .min-card-banner { height: 64px !important; }
   .min-card-bigicon { display: none !important; }
   .min-card-body { padding: 16px 18px 12px !important; }
-  .min-card-body h3 { font-size: 19px !important; margin-bottom: 6px !important; }
+  .min-card-body h2, .min-card-body h3 { font-size: 19px !important; margin-bottom: 6px !important; }
   .min-card-body p { font-size: 15px !important; margin-bottom: 4px !important; line-height: 1.55 !important; }
   .min-card-link { font-size: 15px !important; }
   .min-section { padding-left: 20px !important; padding-right: 20px !important; }

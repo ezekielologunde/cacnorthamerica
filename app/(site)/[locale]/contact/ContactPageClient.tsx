@@ -186,11 +186,11 @@ export default function ContactPageClient() {
                 <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,200px),1fr))", gap: 12, marginBottom: 12 }}>
                   <div>
                     <label htmlFor="c-name" style={labelStyle}>Your Name <span style={{ color: "var(--red)" }}>*</span></label>
-                    <input className="field-input" style={inputStyle} id="c-name" aria-invalid={errField === "c-name" || undefined} aria-describedby={errField === "c-name" ? "c-error" : undefined} type="text" placeholder="Jane Smith" enterKeyHint="next" value={fields.name} onChange={update("name")} autoComplete="name" />
+                    <input className="field-input" style={inputStyle} id="c-name" aria-required="true" aria-invalid={errField === "c-name" || undefined} aria-describedby={errField === "c-name" ? "c-error" : undefined} type="text" placeholder="Jane Smith" enterKeyHint="next" value={fields.name} onChange={update("name")} autoComplete="name" />
                   </div>
                   <div>
                     <label htmlFor="c-email" style={labelStyle}>Email Address <span style={{ color: "var(--red)" }}>*</span></label>
-                    <input className="field-input" style={inputStyle} id="c-email" aria-invalid={errField === "c-email" || undefined} aria-describedby={errField === "c-email" ? "c-error" : undefined} type="email" inputMode="email" autoCapitalize="none" autoCorrect="off" spellCheck={false} placeholder="you@example.com" enterKeyHint="next" value={fields.email} onChange={update("email")} autoComplete="email" />
+                    <input className="field-input" style={inputStyle} id="c-email" aria-required="true" aria-invalid={errField === "c-email" || undefined} aria-describedby={errField === "c-email" ? "c-error" : undefined} type="email" inputMode="email" autoCapitalize="none" autoCorrect="off" spellCheck={false} placeholder="you@example.com" enterKeyHint="next" value={fields.email} onChange={update("email")} autoComplete="email" />
                   </div>
                 </div>
 

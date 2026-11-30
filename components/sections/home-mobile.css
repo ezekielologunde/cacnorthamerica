@@ -8,6 +8,13 @@
 .hm-dot { min-width: 24px !important; min-height: 24px !important; background: transparent !important; position: relative; }
 .hm-dot::after { content: ""; position: absolute; left: 50%; top: 50%; height: 8px; width: var(--w, 8px); transform: translate(-50%, -50%); border-radius: 999px; background: var(--bg, rgba(255,255,255,.45)); transition: width .3s ease; }
 
+/* Slideshow pause/play control (WCAG 2.2.2): 44px on touch, 32px from tablet up. */
+.hm-pause { width: 44px; height: 44px; border-radius: 999px; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.2); display: grid; place-items: center; cursor: pointer; backdrop-filter: blur(8px); padding: 0; flex-shrink: 0; }
+@media (min-width: 641px) { .hm-pause { width: 32px; height: 32px; } }
+
+/* Text links under sections: 44px tall at every width (was mobile-only). */
+.hm-link { min-height: 44px; display: inline-flex !important; align-items: center; }
+
 @media (max-width: 640px) {
   .hm-only-sm { display: inline-flex; }
   .hm-hide-sm { display: none !important; }
@@ -26,7 +33,6 @@
   .hm-section { padding-top: 56px !important; padding-bottom: 56px !important; }
   .hm-head { margin-bottom: 24px !important; }
   .hm-head h2 { font-size: clamp(30px, 9vw, 38px) !important; letter-spacing: -1px !important; }
-  .hm-link { min-height: 44px; display: inline-flex !important; align-items: center; }
 
   /* Pastor welcome: compact portrait instead of a screen-tall card. */
   .hm-pastor-portrait { height: 220px !important; border-radius: 22px !important; }

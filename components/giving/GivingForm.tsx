@@ -223,7 +223,7 @@ export function GivingForm({ campaigns, recurringOn = false }: { campaigns: Givi
   }
 
   return (
-    <div style={{
+    <div className="on-dark-panel" style={{
       position: "relative", overflow: "hidden",
       borderRadius: 28, padding: "clamp(22px,5.5vw,56px)",
       background: "linear-gradient(135deg,var(--ink),#1C1E2E)", boxShadow: "0 28px 60px rgba(18,20,30,.22)",
@@ -359,6 +359,7 @@ export function GivingForm({ campaigns, recurringOn = false }: { campaigns: Givi
                     key={preset}
                     type="button"
                     onClick={() => { setAmount(preset); setCustomAmount(""); setConfirmedLargeCents(null); }}
+                    aria-pressed={active}
                     className="press"
                     style={{
                       minHeight: 48, padding: "0 8px", borderRadius: 12, fontWeight: 800, fontSize: 16, cursor: "pointer",

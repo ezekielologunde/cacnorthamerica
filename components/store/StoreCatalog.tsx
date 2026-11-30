@@ -93,7 +93,7 @@ export function StoreCatalog({ categories }: { categories: { key: string; label:
     <div style={{ display: "flex", flexDirection: "column", gap: 40 }}>
       {categories.filter((c) => c.products.length > 0).map((category) => (
         <div key={category.key}>
-          <h3 style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: 22, color: "var(--ink)", marginBottom: 18 }}>{category.label}</h3>
+          <h2 style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: 22, color: "var(--ink)", marginBottom: 18 }}>{category.label}</h2>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(240px,1fr))", gap: 22 }}>
             {category.products.map((product) => (
               <div key={product.id} className="card-lift" style={{ display: "flex", flexDirection: "column", background: "var(--paper)", border: "1px solid var(--line)", borderRadius: 20, overflow: "hidden", boxShadow: "0 8px 22px rgba(18,20,30,.10)" }}>
@@ -134,7 +134,7 @@ export function StoreCatalog({ categories }: { categories: { key: string; label:
       ))}
 
       <div style={{ background: "var(--paper)", border: "1px solid var(--line)", borderRadius: 20, padding: "24px 26px", maxWidth: 460, marginLeft: "auto" }}>
-        <h3 style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: 17, color: "var(--ink)", margin: "0 0 14px" }}>{t("cartHeading")}</h3>
+        <h2 style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: 17, color: "var(--ink)", margin: "0 0 14px" }}>{t("cartHeading")}</h2>
         {cart.length === 0 ? (
           <p style={{ fontSize: 14.5, color: "var(--ink-soft)", margin: 0 }}>{t("emptyCart")} {t("emptyCartHint")}</p>
         ) : (

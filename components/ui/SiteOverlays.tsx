@@ -86,7 +86,7 @@ export function SiteOverlays({ bannerAnn }: { bannerAnn?: BannerAnn | null }) {
             padding: '0 clamp(16px,4vw,48px)', gap: 16,
           }}
         >
-          <span style={{ color: bannerAnn.text_color, fontSize: 'clamp(13px,3.6vw,17px)', fontWeight: 800, flex: 1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+          <span style={{ color: bannerAnn.text_color, fontSize: 'clamp(13px,3.6vw,17px)', fontWeight: 800, flex: 1, minWidth: 0, lineHeight: 1.2, whiteSpace: 'normal', overflow: 'hidden', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical' }}>
             {bannerAnn.title}
           </span>
           {bannerAnn.cta_text && bannerAnn.cta_url && (
@@ -124,9 +124,15 @@ export function SiteOverlays({ bannerAnn }: { bannerAnn?: BannerAnn | null }) {
         >
           <div aria-hidden style={{ width: 10, height: 10, borderRadius: '50%', background: 'var(--gold)', flexShrink: 0 }} />
           <div key={currentBarEvent.id} style={{ display: 'flex', alignItems: 'center', gap: 14, flex: 1, minWidth: 0, animation: 'barFade .5s ease' }}>
-            <span style={{ color: 'rgba(245,246,250,.9)', fontSize: 'clamp(13px,3.6vw,17px)', fontWeight: 800, flex: 1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-              {currentBarEvent.navLabel ?? currentBarEvent.title} · {currentBarEvent.dateLabel}
-            </span>
+            {/* Title may truncate; the date never does (WCAG 1.4.10 reflow). */}
+            <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', color: 'rgba(245,246,250,.9)' }}>
+              <span style={{ display: 'block', fontSize: 'clamp(13px,3.6vw,17px)', fontWeight: 800, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                {currentBarEvent.navLabel ?? currentBarEvent.title}
+              </span>
+              <span style={{ display: 'block', fontSize: 12.5, fontWeight: 700, lineHeight: 1.2, whiteSpace: 'normal' }}>
+                {currentBarEvent.dateLabel}
+              </span>
+            </div>
             <Link
               href={currentBarEvent.href!}
               style={{ color: 'var(--gold)', fontSize: 'clamp(12.5px,3.2vw,16px)', fontWeight: 800, textDecoration: 'none', whiteSpace: 'nowrap', flexShrink: 0, display: 'inline-flex', alignItems: 'center', minHeight: 44, padding: '0 6px', margin: '-12px -6px' }}
