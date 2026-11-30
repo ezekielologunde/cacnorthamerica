@@ -175,7 +175,7 @@ export function MonthCalendar({ events }: { events: ChurchEvent[] }) {
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: 16, color: "var(--ink)", marginBottom: 3 }}>{ev.title}</div>
                 <div style={{ fontSize: 13, color: "var(--red)", fontWeight: 700, marginBottom: 6 }}>{ev.dateLabel} · {ev.timeLabel}</div>
-                <p style={{ fontSize: 13.5, color: "var(--ink-soft)", lineHeight: 1.6, margin: 0 }}>{ev.desc}</p>
+                <p style={{ fontSize: 13.5, color: "var(--ink-soft)", lineHeight: 1.6, margin: 0, overflowWrap: "anywhere" }}>{ev.desc}</p>
               </div>
               {ev.href && (
                 <Link href={ev.href} className="press" style={{ flexShrink: 0, fontSize: 13, fontWeight: 700, color: "var(--red)", textDecoration: "none", whiteSpace: "nowrap" }}>
