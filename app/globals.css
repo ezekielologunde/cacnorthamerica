@@ -166,7 +166,7 @@ html.lenis body { height: auto; }
   .r-ft { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 640px) {
-  .r2, .r2c, .r3, .r4, .r-hero, .r-ft, .r-build { grid-template-columns: 1fr; }
+  .r2, .r2c, .r3, .r4, .r-hero, .r-ft, .r-build { grid-template-columns: minmax(0, 1fr); }
   .r2c    { align-items: start; }
   .r-hero { align-items: start; }
   .r-build { gap: 22px; }
