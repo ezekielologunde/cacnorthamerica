@@ -234,7 +234,16 @@ html.lenis body { height: auto; }
 
 /* Soft elevation lift used across premium cards */
 .card-lift { transition: transform .35s var(--ease-out-quint), box-shadow .35s var(--ease-out-quint); will-change: transform; }
-.card-lift:hover { transform: translateY(-6px); }
+/* Lift only for real hover pointers (touch taps leave a sticky :hover that
+ * keeps cards raised). The ::after strip keeps the cursor "inside" the card
+ * after it rises; without it, hovering the bottom edge lifts the card out
+ * from under the pointer, hover drops, the card falls, hover returns, and
+ * the card flickers. will-change:transform makes the card the containing
+ * block for the absolutely-positioned strip. */
+@media (hover: hover) and (pointer: fine) {
+  .card-lift:hover { transform: translateY(-4px); }
+  .card-lift::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 6px; }
+}
 
 /* Watch section's recent-video thumbnail links — server component, so
  * hover state lives in CSS rather than a JS handler. */
