@@ -22,6 +22,16 @@ export const CURRENT_WATCHWORD: WatchwordYear = {
   href: "/blog/cacna-2026-chairmans-address",
 };
 
+/** Announced by Christ Apostolic Church (Nigeria & Overseas) for 2027, from its
+ *  official flier (Psalm 119:17, NKJV). The Yoruba line is transcribed from
+ *  that flier. Becomes CURRENT_WATCHWORD in January 2027. */
+export const NEXT_WATCHWORD: WatchwordYear = {
+  year: 2027,
+  verseRef: "Psalm 119:17 (NKJV)",
+  verseText: "Deal bountifully with Your servant, that I may live and keep Your word.",
+  verseTextYoruba: "Fi ọpọlọpọ ba iranṣẹ rẹ ṣe, ki emi ki o le wa laaye, ki emi ki o le ma pa ọrọ rẹ mọ.",
+};
+
 /** Sorted newest first. 2025 (Psalm 119:22, NKJV) was confirmed directly
  *  from the live cacnorthamerica.com Contact page footer, which displays
  *  each year's Watchword — distinct from the 1989–2024 CED "Watchword to
