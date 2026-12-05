@@ -107,6 +107,18 @@ export default async function ArchivePage({
                   {cy.archiveFlier && (
                     <Image src={cy.archiveFlier.src} alt={cy.archiveFlier.alt} width={cy.archiveFlier.width} height={cy.archiveFlier.height} sizes="(max-width: 760px) 100vw, 420px" style={{ width: "100%", maxWidth: 420, height: "auto", borderRadius: 12, marginTop: 16, display: "block" }} />
                   )}
+                  {cy.photos && (
+                    <figure style={{ margin: "18px 0 0" }}>
+                      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(120px, calc(50% - 4px)), 1fr))", gap: 8 }}>
+                        {cy.photos.items.map((p) => (
+                          <a key={p.src} href={p.src} style={{ display: "block" }}>
+                            <Image src={p.src} alt={p.alt} width={p.width} height={p.height} sizes="(max-width: 760px) 45vw, 230px" style={{ width: "100%", height: "auto", aspectRatio: "4 / 3", objectFit: "cover", borderRadius: 10, display: "block" }} />
+                          </a>
+                        ))}
+                      </div>
+                      <figcaption style={{ marginTop: 8, fontSize: 12.5, color: "var(--ink-soft)" }}>{cy.photos.note}</figcaption>
+                    </figure>
+                  )}
                   {cy.programmeDocument && (
                     <a href={cy.programmeDocument.href} style={{ display: "inline-block", marginTop: 16, fontSize: 13.5, fontWeight: 700, color: "var(--red)", textDecoration: "none" }}>
                       {cy.programmeDocument.label} →

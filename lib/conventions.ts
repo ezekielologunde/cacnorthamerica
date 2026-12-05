@@ -52,6 +52,9 @@ export interface ConventionYear {
   highlights?: string[];
   /** Original flier shown on the archive page once the year is past. */
   archiveFlier?: { src: string; alt: string; width: number; height: number };
+  /** A few photos for the archive card. The note says what is actually known
+   *  about when they were taken. */
+  photos?: { note: string; items: { src: string; alt: string; width: number; height: number }[] };
   /** Original printed programme, linked from the archive page. */
   programmeDocument?: { href: string; label: string };
   /** Fees as published, for years whose date windows aren't all recorded
@@ -82,6 +85,18 @@ export const conventionYears: ConventionYear[] = [
   {
     year: 2018, startIso: "2018-07-09", endIso: "2018-07-14",
     theme: "Love in Action",
+    // From the old site's uploads. The file names date them to 23 July 2018,
+    // nine days after the convention closed; they carry no captions.
+    photos: { note: "Photos shared on July 23, 2018, after the convention.", items: [
+      { src: "/photos/archive/2018/convention-2018-01.jpg", alt: "A packed hall standing in worship, with ministers in the front row and women in white standing beside the keyboard", width: 1400, height: 1050 },
+      { src: "/photos/archive/2018/convention-2018-02.jpg", alt: "The congregation worshipping with raised hands", width: 1400, height: 1050 },
+      { src: "/photos/archive/2018/convention-2018-03.jpg", alt: "Worshippers with raised hands beside the pulpit", width: 1400, height: 1050 },
+      { src: "/photos/archive/2018/convention-2018-04.jpg", alt: "The congregation praying with hands on their heads", width: 1400, height: 1050 },
+      { src: "/photos/archive/2018/convention-2018-05.jpg", alt: "Ministers at the front leading a full hall in worship", width: 1400, height: 1050 },
+      { src: "/photos/archive/2018/convention-2018-06.jpg", alt: "A wide view of the hall during prayer, seen from behind the platform", width: 1400, height: 1050 },
+      { src: "/photos/archive/2018/convention-2018-07.jpg", alt: "A choir in pink and black singing beside the keyboard", width: 1400, height: 1050 },
+      { src: "/photos/archive/2018/convention-2018-08.jpg", alt: "Members of the congregation dancing in the aisle beside the rows of seats", width: 1400, height: 1050 },
+    ] },
     archiveFlier: {
       src: "/photos/archive/cacna-2018-convention-flier.jpg", width: 1200, height: 758,
       alt: "Flier for the CACNA 2018 National Convention, Love in Action, July 9 to 14, 2018, with the daily programme",
