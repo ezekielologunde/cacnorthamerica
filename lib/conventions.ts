@@ -37,7 +37,7 @@ export interface ConventionYear {
   /** Detail page for this year. */
   href: string;
   /** Theme scripture shown beside the theme. */
-  scripture?: { reference: string; text: string };
+  scripture?: { reference: string; text?: string };
   /** The official flyers (web address already points at cacna.org). */
   flyers?: { programme: string; leaders: string; alt: { programme: string; leaders: string } };
   /** The real printed day-by-day programme, Monday to Saturday in order. When
@@ -111,6 +111,7 @@ export const conventionYears: ConventionYear[] = [
   {
     year: 2023, startIso: "2023-07-10", endIso: "2023-07-15",
     theme: "Proving Our Growth Through Sound Doctrine",
+    scripture: { reference: "2 Timothy 2:15" },
     programmeDocument: { href: "/docs/cacna-2023-convention-programme.pdf", label: "2023 convention programme (PDF)" },
     href: "/archive",
   },

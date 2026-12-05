@@ -138,7 +138,7 @@ export default async function CACNAFutureYearPage({ params }: { params: Promise<
               <p style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: "clamp(22px,3vw,34px)", letterSpacing: "-.5px", lineHeight: 1.1, margin: "0 0 14px", background: "linear-gradient(95deg,#FFE08A,#FDC841 45%,#F28C38)", WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent" }}>
                 Theme: “{cy.theme}”
               </p>
-              {cy.scripture && (
+              {cy.scripture?.text && (
                 <p style={{ fontSize: 14.5, color: "rgba(245,246,250,.62)", lineHeight: 1.6, maxWidth: 560, margin: "0 0 22px", fontStyle: "italic" }}>
                   “{cy.scripture.text}” — {cy.scripture.reference}
                 </p>

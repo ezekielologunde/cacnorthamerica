@@ -86,6 +86,7 @@ export default async function ArchivePage({
                   <p style={{ fontSize: 14, color: "var(--ink-soft)", margin: "6px 0 0" }}>
                     {dateRangeLabel(cy)}
                     {cy.venue ? ` · ${cy.venue}` : ""}
+                    {cy.scripture ? ` · ${cy.scripture.reference}` : ""}
                   </p>
                   {feesByCategory.size > 0 && (
                     <div style={{ marginTop: 16, borderTop: "1px solid var(--line)", paddingTop: 14, display: "flex", flexWrap: "wrap", gap: "6px 24px" }}>
