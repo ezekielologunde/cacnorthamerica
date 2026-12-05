@@ -86,6 +86,7 @@ export default async function ArchivePage({
                   <p style={{ fontSize: 14, color: "var(--ink-soft)", margin: "6px 0 0" }}>
                     {dateRangeLabel(cy)}
                     {cy.venue ? ` · ${cy.venue}` : ""}
+                    {cy.scripture ? ` · ${cy.scripture.reference}` : ""}
                   </p>
                   {feesByCategory.size > 0 && (
                     <div style={{ marginTop: 16, borderTop: "1px solid var(--line)", paddingTop: 14, display: "flex", flexWrap: "wrap", gap: "6px 24px" }}>
@@ -100,8 +101,16 @@ export default async function ArchivePage({
                       })}
                     </div>
                   )}
-                  {cy.year === 2026 && (
-                    <Image src="/photos/archive/cacna-2026-convention-flier.jpg" alt="Flier for the CACNA 2026 Annual Convention, The Bible: God’s Message to Man, 13 to 18 July 2026" width={1127} height={1600} sizes="(max-width: 760px) 100vw, 420px" style={{ width: "100%", maxWidth: 420, height: "auto", borderRadius: 12, marginTop: 16, display: "block" }} />
+                  {cy.feeNote && (
+                    <p style={{ marginTop: 16, marginBottom: 0, borderTop: "1px solid var(--line)", paddingTop: 14, fontSize: 13.5, color: "var(--ink-soft)", lineHeight: 1.6 }}>{cy.feeNote}</p>
+                  )}
+                  {cy.archiveFlier && (
+                    <Image src={cy.archiveFlier.src} alt={cy.archiveFlier.alt} width={cy.archiveFlier.width} height={cy.archiveFlier.height} sizes="(max-width: 760px) 100vw, 420px" style={{ width: "100%", maxWidth: 420, height: "auto", borderRadius: 12, marginTop: 16, display: "block" }} />
+                  )}
+                  {cy.programmeDocument && (
+                    <a href={cy.programmeDocument.href} style={{ display: "inline-block", marginTop: 16, fontSize: 13.5, fontWeight: 700, color: "var(--red)", textDecoration: "none" }}>
+                      {cy.programmeDocument.label} →
+                    </a>
                   )}
                   {cy.year === 2026 && (
                     <Link href="/events/cacna-2026/schedule" style={{ display: "inline-block", marginTop: 16, fontSize: 13.5, fontWeight: 700, color: "var(--red)", textDecoration: "none" }}>

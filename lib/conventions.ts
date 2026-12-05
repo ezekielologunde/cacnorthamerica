@@ -37,7 +37,7 @@ export interface ConventionYear {
   /** Detail page for this year. */
   href: string;
   /** Theme scripture shown beside the theme. */
-  scripture?: { reference: string; text: string };
+  scripture?: { reference: string; text?: string };
   /** The official flyers (web address already points at cacna.org). */
   flyers?: { programme: string; leaders: string; alt: { programme: string; leaders: string } };
   /** The real printed day-by-day programme, Monday to Saturday in order. When
@@ -50,17 +50,44 @@ export interface ConventionYear {
   officers?: { name: string; role: string; phone: string }[];
   /** Short notes printed on the flyer (free food, hotels, nightly revival). */
   highlights?: string[];
+  /** Original flier shown on the archive page once the year is past. */
+  archiveFlier?: { src: string; alt: string; width: number; height: number };
+  /** Original printed programme, linked from the archive page. */
+  programmeDocument?: { href: string; label: string };
+  /** Fees as published, for years whose date windows aren't all recorded
+   *  (so they can't be expressed as pricingTiers without inventing dates). */
+  feeNote?: string;
 }
 
 /** Every confirmed convention date, current and future. Add a new year here
  *  as soon as it's announced — everything downstream (nav CTA, events page,
  *  announcement bar) picks it up automatically. */
 export const conventionYears: ConventionYear[] = [
-  // 2019/2020/2022/2024/2025 have no dedicated /events/cacna-YYYY detail page (excluded
+  // 2017-2025 have no dedicated /events/cacna-YYYY detail page (excluded
   // from the [slug] "Save the Date" template via its FUTURE_YEARS filter,
   // since that copy is written for upcoming years, not archived ones) --
-  // href points at the archive listing instead. No pricingTiers recorded for
-  // these three; only 2026's fees were ever digitized.
+  // href points at the archive listing instead. None of them has pricingTiers.
+  // 2017, 2018 and 2023 were recovered from the old cacnaconvention.org.
+  {
+    year: 2017, startIso: "2017-07-10", endIso: "2017-07-15",
+    theme: "God of Wonders",
+    // From the old site's 2017 registration page (Wayback capture 2017-07-30).
+    feeNote: "Registration: ages 31 and older $100; ages 21–30 $50; 20 and under free. Late registration (June 1 – July 9) $150; at the convention ground $200.",
+    archiveFlier: {
+      src: "/photos/archive/cacna-2017-convention-flier.jpg", width: 1350, height: 900,
+      alt: "Flier for the CACNA 2017 National Convention, God of Wonders, July 10 to 15, 2017 at CAC Village, with the daily programme",
+    },
+    href: "/archive",
+  },
+  {
+    year: 2018, startIso: "2018-07-09", endIso: "2018-07-14",
+    theme: "Love in Action",
+    archiveFlier: {
+      src: "/photos/archive/cacna-2018-convention-flier.jpg", width: 1200, height: 758,
+      alt: "Flier for the CACNA 2018 National Convention, Love in Action, July 9 to 14, 2018, with the daily programme",
+    },
+    href: "/archive",
+  },
   {
     year: 2019, startIso: "2019-07-15", endIso: "2019-07-20",
     theme: "That the Scripture Might Be Fulfilled",
@@ -79,6 +106,13 @@ export const conventionYears: ConventionYear[] = [
     year: 2022, startIso: "2022-07-11", endIso: "2022-07-16",
     // From the printed 2022 convention booklet cover (CAC Village, Blue Ridge Summit, PA).
     theme: "Grow in the Grace and Knowledge of Our Lord Jesus",
+    href: "/archive",
+  },
+  {
+    year: 2023, startIso: "2023-07-10", endIso: "2023-07-15",
+    theme: "Proving Our Growth Through Sound Doctrine",
+    scripture: { reference: "2 Timothy 2:15" },
+    programmeDocument: { href: "/docs/cacna-2023-convention-programme.pdf", label: "2023 convention programme (PDF)" },
     href: "/archive",
   },
   {
@@ -115,6 +149,10 @@ export const conventionYears: ConventionYear[] = [
       { category: "young_adult", priceCents: 15000, startsOn: "2026-07-11", endsOn: "2026-07-18" },
       { category: "child", priceCents: 0, startsOn: "2025-10-01", endsOn: "2026-07-18" },
     ],
+    archiveFlier: {
+      src: "/photos/archive/cacna-2026-convention-flier.jpg", width: 1127, height: 1600,
+      alt: "Flier for the CACNA 2026 Annual Convention, The Bible: God’s Message to Man, 13 to 18 July 2026",
+    },
     href: "/events/cacna-2026",
   },
   {
@@ -237,6 +275,12 @@ export function isConventionPast(cy: ConventionYear): boolean {
  *  instead of throwing while a new year gets confirmed). */
 export function currentOrNextConvention(): ConventionYear {
   return conventionYears.find((cy) => !isConventionPast(cy)) ?? conventionYears[conventionYears.length - 1];
+}
+
+/** Years the calendar lists under "Future Convention dates": every one that
+ *  hasn't ended, apart from the one already featured on that page. */
+export function otherUpcomingConventions(activeYear: number): ConventionYear[] {
+  return conventionYears.filter((cy) => cy.year !== activeYear && !isConventionPast(cy));
 }
 
 export type ConventionState = "upcoming" | "live" | "concluded-recent" | "concluded";

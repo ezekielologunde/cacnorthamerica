@@ -10,7 +10,7 @@ import { specialEvents, annualMoments, googleCalUrl, icsDataUri, splitByDate, PI
 import { currentEdition } from "@/lib/pilgrimages";
 import { getPublishedDbEvents } from "@/lib/dbEvents";
 import { SITE, SITE_URL } from "@/lib/site";
-import { conventionYears, currentOrNextConvention, dateRangeLabel, CONVENTION_VENUE_SHORT } from "@/lib/conventions";
+import { otherUpcomingConventions, currentOrNextConvention, dateRangeLabel, CONVENTION_VENUE_SHORT } from "@/lib/conventions";
 import { setRequestLocale } from "next-intl/server";
 import type { Metadata } from "next";
 
@@ -81,7 +81,7 @@ export default async function CalendarPage({
   const { upcoming: upcomingSpecial, past } = splitByDate(allEvents);
 
   const activeYear = currentOrNextConvention().year;
-  const futureConventions = conventionYears.filter((cy) => cy.year !== activeYear);
+  const futureConventions = otherUpcomingConventions(activeYear);
 
   const eventsJsonLd = upcomingSpecial.filter((e) => e.id !== PILGRIMAGE_EVENT_ID).length > 0 ? {
     "@context": "https://schema.org",
