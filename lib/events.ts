@@ -135,6 +135,15 @@ export const specialEvents: ChurchEvent[] = [
     navLabel: "Singles Gala Night",
   },
   {
+    id: "prayer-breakfast-2026",
+    title: "Prayer Breakfast 2026: The God Who Is More Than Enough",
+    desc: "The Latunde Region Youth and Young Adults Ministry Prayer Breakfast on Luke 5:1-7. With Evangelist Cathy Roberts, Minister in Charge, CAC Living Waters, York, PA; Pastor Adekunmi Browne, Regional Youth Coordinator; and Pastor Bolaji Oladunni, Prayer Ministry Team Lead.",
+    dateLabel: "December 12, 2026", timeLabel: "11:00 AM – 1:30 PM ET · On Zoom", month: "DEC", day: "12",
+    startLocal: "20261212T110000", endLocal: "20261212T133000",
+    location: "Zoom Meeting ID 890 073 1751, Passcode CAC",
+    href: "/events/prayer-breakfast-2026", navLabel: "Prayer Breakfast",
+  },
+  {
     id: "operation-impact-brazil-2026",
     title: "Operation Impact Brazil: Preparing the Ground",
     desc: "A 3-day encounter and Zoom prayer meeting hosted by the CAC North America Empowerment Department. \"For a great and effective door has opened to me, and there are many adversaries\" (1 Corinthians 16:9). With Pastor Dr. T.A.O. Agbeja, Regional Superintendent, CAC Latunde Region; Pastor S.O. Oladele, President, CAC Nigeria & Overseas; and Pastor Z.O. Oloba, Regional Revivalist.",
