@@ -140,7 +140,7 @@ export const specialEvents: ChurchEvent[] = [
     desc: "The Latunde Region Youth and Young Adults Ministry Prayer Breakfast on Luke 5:1-7. With Evangelist Cathy Roberts, Minister in Charge, CAC Living Waters, York, PA; Pastor Adekunmi Browne, Regional Youth Coordinator; and Pastor Bolaji Oladunni, Prayer Ministry Team Lead.",
     dateLabel: "December 12, 2026", timeLabel: "11:00 AM – 1:30 PM ET · On Zoom", month: "DEC", day: "12",
     startLocal: "20261212T110000", endLocal: "20261212T133000",
-    location: "Zoom Meeting ID 890 073 1751, Passcode CAC",
+    location: "https://zoom.us/j/8900731751 (Meeting ID 890 073 1751, Passcode CAC)",
     href: "/events/prayer-breakfast-2026", navLabel: "Prayer Breakfast",
   },
   {
