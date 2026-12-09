@@ -853,6 +853,25 @@ const RAW_POSTS: Omit<BlogPost, "categoryColor" | "accent">[] = [
     ],
   },
   {
+    slug: "trusting-gods-provision-and-responding-to-his-discipline",
+    title: "Trusting God's Provision and Responding to His Discipline",
+    excerpt:
+      "Study 40 of the CAC Unified Bible Study Manual, on Numbers 20–21 — water from the rock, Moses' mistake at Meribah and the bronze serpent: trusting God to provide and accepting His correction.",
+    date: "December 8, 2026",
+    dateIso: "2026-12-08",
+    category: "Reflection",
+    readTime: "3 min read",
+    body: [
+      '_"And as Moses lifted up the serpent in the wilderness, even so must the Son of man be lifted up: That whosoever believeth in him should not perish, but have eternal life."_ — John 3:14–15',
+      "Numbers 20 and 21 show God as both **Provider and Disciplinarian**. Israel ran short of water, met closed borders and enemy kings, and complained along the way. Study 40 of the Unified Bible Study Manual draws two lessons from it: **trust God's provision, and respond humbly to His discipline**. To trust is to rest our confidence in His unfailing supply, even when circumstances are hard (Proverbs 3:5–6; Matthew 6:31–33). To respond is to submit to His correction and let Him set us right (Hebrews 12:5–11; Revelation 3:19).",
+      "**Water, and a mistake at Meribah.** The chapter opens with the death of Miriam, a reminder that life is brief even for those close to God (20:1; Psalm 90:10). Then the people complained for lack of water. God told Moses to speak to the rock (20:2–8). Moses struck it twice instead. Water still came out and the people drank, but Moses and Aaron were told they would not bring Israel into the land (20:9–13; Deuteronomy 32:51–52). God's faithfulness to His people did not excuse His leaders from obeying Him.",
+      "**Closed doors and a change of leaders.** Edom refused to let Israel pass, and the people had to go another way (20:14–21). Aaron died on Mount Hor, and his son Eleazar took his place (20:22–29). Opposition and loss did not stop God's plan: His work carries on through a change of leadership.",
+      "**Serpents, and the bronze serpent.** God gave Israel victory over the king of Arad (21:1–3). Then they spoke against God and against Moses, and fiery serpents came among them. The people confessed their sin, and God told Moses to make a serpent of brass and set it on a pole: everyone bitten who looked at it lived (21:4–9). Jesus took this as a picture of His own lifting up, which brings healing and salvation to all who believe (John 3:14–15). The chapter ends with victories over the Amorites and Og king of Bashan, as God kept His promise (21:21–35; Deuteronomy 2:24).",
+      "The study's questions for reflection: _How does Miriam's death remind you of how short life is, and how can it help you trust God's provision more? When life is tough, how do you trust God to provide, and how can you remember His faithfulness? How do you handle it when you realise you have made a mistake in following God's instructions? How can you trust God when you face opposition, knowing that He is still leading you? How does the bronze serpent point to Jesus, and how does looking to Him bring healing in your life?_",
+      "God remains faithful to provide even when we doubt or struggle, and His discipline is meant to lead us to repentance and growth (Philippians 4:19; Hebrews 12:5–6). Obedience matters, and those who lead need humility. Reflect on your struggles, accept God's correction, and remember how faithful He has been (Psalm 37:25). **Trusting God brings victory, and His purpose does not change when leaders do.** Pray with the study: _Lord Jesus, help me to trust Your provision daily and seek You first in all things. Father, give me the humility to accept Your discipline and learn from my mistakes. In times of need, remind me of Your faithfulness and give me a steadfast spirit to follow You. In Jesus' name, amen._",
+    ],
+  },
+  {
     slug: "endure-till-the-end",
     title: "Endure Till the End",
     excerpt:
