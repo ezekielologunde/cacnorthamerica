@@ -32,6 +32,11 @@ const NAV = [
     icon: "M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z",
   },
   {
+    href: "/admin/pilgrimage",
+    label: "Pilgrimage",
+    icon: "M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z",
+  },
+  {
     href: "/admin/gallery",
     label: "Gallery",
     icon: "M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z",
@@ -73,6 +78,22 @@ const NAV = [
   },
 ];
 
+// Grouped by what the person at the desk is doing, so a long list becomes four
+// short ones. Every NAV entry must appear in exactly one section.
+const SECTIONS: { title: string | null; hrefs: string[] }[] = [
+  { title: null, hrefs: ["/admin"] },
+  { title: "Content", hrefs: ["/admin/blog", "/admin/events", "/admin/announcements", "/admin/gallery", "/admin/cac-world-news"] },
+  { title: "People & outreach", hrefs: ["/admin/check-in", "/admin/pilgrimage", "/admin/contact", "/admin/newsletter", "/admin/social", "/admin/forms"] },
+  { title: "Site", hrefs: ["/admin/operations", "/admin/admins"] },
+];
+
+// A NAV entry nobody put in a section still shows, under "More", so a new page
+// can never silently vanish from the menu.
+const PLACED = new Set(SECTIONS.flatMap((s) => s.hrefs));
+const ALL_SECTIONS = NAV.some((n) => !PLACED.has(n.href))
+  ? [...SECTIONS, { title: "More", hrefs: NAV.filter((n) => !PLACED.has(n.href)).map((n) => n.href) }]
+  : SECTIONS;
+
 export default function AdminSidebar({ email }: { email: string }) {
   const pathname = usePathname();
   const router = useRouter();
@@ -87,7 +108,7 @@ export default function AdminSidebar({ email }: { email: string }) {
     <aside style={{
       width: 248,
       minHeight: "100vh",
-      background: "linear-gradient(180deg, #1a1a2e 0%, #12121c 100%)",
+      background: "var(--gradient-band)",
       display: "flex",
       flexDirection: "column",
       flexShrink: 0,
@@ -119,7 +140,7 @@ export default function AdminSidebar({ email }: { email: string }) {
             <p style={{ fontSize: 13, fontWeight: 700, color: "rgba(255,255,255,0.9)", margin: 0, letterSpacing: "-0.01em" }}>
               CACNA
             </p>
-            <p style={{ fontSize: 11, color: "rgba(255,255,255,0.35)", margin: "1px 0 0", letterSpacing: "0.06em", textTransform: "uppercase" }}>
+            <p style={{ fontSize: 11, color: "rgba(255,255,255,0.6)", margin: "1px 0 0", letterSpacing: "0.06em", textTransform: "uppercase" }}>
               Admin Panel
             </p>
           </div>
@@ -128,7 +149,14 @@ export default function AdminSidebar({ email }: { email: string }) {
 
       {/* Nav */}
       <nav style={{ flex: 1, padding: "12px 10px" }}>
-        {NAV.map(({ href, label, icon }) => {
+        {ALL_SECTIONS.map(({ title, hrefs }) => (
+          <div key={title ?? "top"} role={title ? "group" : undefined} aria-labelledby={title ? `nav-${title.replace(/\W+/g, "-")}` : undefined} style={{ marginBottom: 14 }}>
+            {title && (
+              <p id={`nav-${title.replace(/\W+/g, "-")}`} style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.09em", textTransform: "uppercase", color: "rgba(255,255,255,0.55)", margin: "0 0 6px", padding: "0 12px" }}>
+                {title}
+              </p>
+            )}
+            {hrefs.flatMap((h) => NAV.filter((n) => n.href === h)).map(({ href, label, icon }) => {
           const exact = href === "/admin";
           const active = exact ? pathname === href : pathname.startsWith(href);
           return (
@@ -184,7 +212,9 @@ export default function AdminSidebar({ email }: { email: string }) {
               {label}
             </Link>
           );
-        })}
+            })}
+          </div>
+        ))}
       </nav>
 
       {/* Footer */}
@@ -195,7 +225,7 @@ export default function AdminSidebar({ email }: { email: string }) {
           background: "rgba(255,255,255,0.04)",
           marginBottom: 8,
         }}>
-          <p style={{ fontSize: 11, color: "rgba(255,255,255,0.3)", margin: "0 0 2px", letterSpacing: "0.05em", textTransform: "uppercase" }}>Signed in as</p>
+          <p style={{ fontSize: 11, color: "rgba(255,255,255,0.6)", margin: "0 0 2px", letterSpacing: "0.05em", textTransform: "uppercase" }}>Signed in as</p>
           <p style={{ fontSize: 12, color: "rgba(255,255,255,0.6)", margin: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{email}</p>
         </div>
         <button
@@ -205,7 +235,7 @@ export default function AdminSidebar({ email }: { email: string }) {
             padding: "9px 12px",
             background: "transparent",
             border: "none",
-            color: "rgba(255,255,255,0.35)",
+            color: "rgba(255,255,255,0.6)",
             fontSize: 13,
             cursor: "pointer",
             textAlign: "left",
@@ -222,7 +252,7 @@ export default function AdminSidebar({ email }: { email: string }) {
           }}
           onMouseLeave={(e) => {
             e.currentTarget.style.background = "transparent";
-            e.currentTarget.style.color = "rgba(255,255,255,0.35)";
+            e.currentTarget.style.color = "rgba(255,255,255,0.6)";
           }}
         >
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

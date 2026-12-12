@@ -1,41 +1,52 @@
 import { requireAdmin } from "@/lib/supabase/require-admin";
+import { getAdminStats } from "@/lib/adminStats";
+import { resolveCheckinYear } from "@/lib/checkinSearch";
+import { conventionYears } from "@/lib/conventions";
 import DashboardCards from "@/components/admin/DashboardCards";
 
-type AdminClient = Awaited<ReturnType<typeof requireAdmin>>["supabase"];
-
-async function getStats(service: AdminClient) {
-  const [posts, events, contacts, gallery, announcements] = await Promise.all([
-    service.from("blog_posts").select("id", { count: "exact", head: true }),
-    service.from("events").select("id", { count: "exact", head: true }),
-    service.from("contact_submissions").select("id", { count: "exact", head: true }).eq("archived", false),
-    service.from("gallery_images").select("id", { count: "exact", head: true }).eq("published", true),
-    service.from("announcements").select("id", { count: "exact", head: true }).eq("active", true),
-  ]);
-  return {
-    posts: posts.count ?? 0,
-    events: events.count ?? 0,
-    contacts: contacts.count ?? 0,
-    gallery: gallery.count ?? 0,
-    announcements: announcements.count ?? 0,
-  };
-}
-
-export default async function AdminDashboard() {
+export default async function AdminDashboard({
+  searchParams,
+}: {
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+}) {
   const { supabase } = await requireAdmin();
-  const stats = await getStats(supabase);
-  const totalAttention = stats.contacts;
+  const params = await searchParams;
+  const year = resolveCheckinYear(params.year);
+  const stats = await getAdminStats(supabase, year);
 
   return (
-    <div style={{ maxWidth: 900 }}>
-      <div style={{ marginBottom: 36 }}>
-        <h1 style={{ fontSize: 26, fontWeight: 700, color: "var(--ink)", margin: "0 0 6px", letterSpacing: "-0.02em" }}>
-          Dashboard
-        </h1>
-        <p style={{ color: "var(--ink-soft)", fontSize: 14, margin: 0 }}>
-          {totalAttention > 0
-            ? `${totalAttention} item${totalAttention !== 1 ? "s" : ""} need your attention today.`
-            : "Everything is up to date."}
-        </p>
+    <div style={{ maxWidth: 960 }}>
+      <div style={{ marginBottom: 32, display: "flex", justifyContent: "space-between", alignItems: "flex-end", gap: 16, flexWrap: "wrap" }}>
+        <div>
+          <h1 style={{ fontSize: 28, fontWeight: 800, color: "var(--ink)", margin: "0 0 6px", letterSpacing: "-0.025em" }}>
+            Dashboard
+          </h1>
+          <p style={{ color: "var(--ink-soft)", fontSize: 14.5, margin: 0 }}>
+            What needs you today, and where the ministry stands.
+          </p>
+        </div>
+        {/* A plain GET form: works without JavaScript and keeps the year in the URL. */}
+        <form method="get" style={{ display: "flex", alignItems: "center", gap: 8 }}>
+          <label htmlFor="dash-year" style={{ fontSize: 13, fontWeight: 600, color: "var(--ink-soft)" }}>
+            Convention year
+          </label>
+          <select
+            id="dash-year"
+            name="year"
+            defaultValue={String(year)}
+            style={{ minHeight: 44, padding: "0 12px", borderRadius: 10, border: "1.5px solid var(--line)", background: "var(--paper)", color: "var(--ink)", fontSize: 14, fontFamily: "inherit" }}
+          >
+            {conventionYears.map((cy) => (
+              <option key={cy.year} value={cy.year}>{cy.year}</option>
+            ))}
+          </select>
+          <button
+            type="submit"
+            style={{ minHeight: 44, padding: "0 16px", borderRadius: 10, border: "none", background: "var(--red)", color: "white", fontSize: 14, fontWeight: 700, fontFamily: "inherit", cursor: "pointer" }}
+          >
+            Show
+          </button>
+        </form>
       </div>
       <DashboardCards stats={stats} />
     </div>

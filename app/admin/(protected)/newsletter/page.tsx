@@ -24,9 +24,10 @@ export default async function NewsletterPage() {
           )}
         </h1>
         {total > 0 && (
+          // A file download from a route handler, not a page: a plain anchor is right.
+          // eslint-disable-next-line @next/next/no-html-link-for-pages
           <a
-            href={`data:text/csv;charset=utf-8,${["Email,Name,Source,Subscribed", ...active.map((s) => [s.email, s.name ?? "", s.source ?? "", s.subscribed_at ?? ""].map((v) => { const s2 = String(v).replace(/^[=+\-@]/, "'$&"); return s2.includes(",") || s2.includes('"') || s2.includes("\n") ? `"${s2.replace(/"/g, '""')}"` : s2; }).join(","))].join("%0A")}`}
-            download="newsletter-subscribers.csv"
+            href="/admin/export/newsletter"
             style={{ background: "var(--red)", color: "white", padding: "10px 20px", borderRadius: 8, textDecoration: "none", fontSize: 14, fontWeight: 600 }}
           >
             Export CSV
