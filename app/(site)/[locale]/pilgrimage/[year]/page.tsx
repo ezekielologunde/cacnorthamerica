@@ -7,7 +7,7 @@ import { MobileStickyCta } from "@/components/events/MobileStickyCta";
 import { FooterExperience } from "@/components/sections/FooterExperience";
 import { Reveal } from "@/components/ui/Reveal";
 import { RevealText } from "@/components/ui/RevealText";
-import { ZelleCopy } from "@/components/pilgrimage/journey/BookingBand";
+import { ZelleCard } from "@/components/pilgrimage/journey/ZelleCard";
 import { Ticket } from "@/components/pilgrimage/journey/Ticket";
 import { JourneyLine } from "@/components/pilgrimage/journey/JourneyLine";
 import { PhotoMarquee } from "@/components/pilgrimage/journey/PhotoMarquee";
@@ -349,6 +349,8 @@ export default async function PilgrimageEditionPage({
             </Reveal>
           </div>
 
+          <ZelleCard address={e.zelle} deposit={deposit} />
+
           <div className="pj-pay">
             <Reveal>
               <div className="pj-box" style={{ height: "100%" }}>
@@ -362,10 +364,6 @@ export default async function PilgrimageEditionPage({
             </Reveal>
             <Reveal delay={80}>
               <div className="pj-box">
-                <div className="pj-pay__part">
-                  <h4 className="pj-pay__title">Zelle transfer</h4>
-                  <ZelleCopy value={e.zelle} />
-                </div>
                 <div className="pj-pay__part">
                   <h4 className="pj-pay__title">Truist Bank — wire / transfer</h4>
                   <dl className="pj-wire">

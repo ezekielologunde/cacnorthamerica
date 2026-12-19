@@ -62,7 +62,10 @@ export function ZelleCopy({ value, label = "Zelle" }: { value: string; label?: s
   return (
     <p className="pj-copy">
       <span className="pj-copy__label">{label}</span>
-      <span ref={addr} className="pj-copy__addr">{value}</span>
+      <span ref={addr} className="pj-copy__addr">
+        {/* Break after the @ on narrow screens, not in the middle of a word. */}
+        {value.split("@").map((part, i) => (i === 0 ? part : <span key={i}>@<wbr />{part}</span>))}
+      </span>
       <button type="button" className="pj-copy__btn press" onClick={copy} aria-label={`Copy the ${label} address`}>
         <Copy size={15} strokeWidth={2.2} aria-hidden /> Copy
       </button>

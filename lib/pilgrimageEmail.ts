@@ -37,7 +37,7 @@ export function pilgrimageConfirmationHtml(reference: string, travelers: number,
     <p style="margin:6px 0 0;font-size:28px;font-weight:800;color:#12141E;font-family:monospace;letter-spacing:2px">${ref}</p>
     <p style="margin:10px 0 0;font-size:14px;color:#5f5e5a;line-height:1.7">Registration for ${escapeHtml(who)}.</p>
   </div>
-  ${emailCard("Send the deposit by Zelle", `Send the ${escapeHtml(deposit)} deposit by Zelle to <strong style="color:#12141E;font-family:monospace">${escapeHtml(zelle)}</strong> and put <strong style="color:#12141E;font-family:monospace">${ref}</strong> in the Zelle memo.`)}
+  ${emailCard("Send the deposit by Zelle", `Send the ${escapeHtml(deposit)} deposit by Zelle to <strong style="color:#12141E;font-family:monospace;font-size:18px">${escapeHtml(zelle)}</strong> and put <strong style="color:#12141E;font-family:monospace">${ref}</strong> in the Zelle memo.`)}
   <p style="margin:14px 0 0;font-size:14px;color:#5f5e5a;line-height:1.7">The ${escapeHtml(deposit)} deposit by Zelle holds your place. The pilgrimage team will confirm when your payment is matched to this registration.</p>
   <p style="margin:12px 0 0;font-size:14px;color:#5f5e5a;line-height:1.7">We never ask for passport numbers online. The team will collect passport details from you privately later.</p>
   <p style="margin:12px 0 0;font-size:13px;color:#8a8983;line-height:1.7">If you didn't register on cacna.org, you can safely ignore this email.</p>`;

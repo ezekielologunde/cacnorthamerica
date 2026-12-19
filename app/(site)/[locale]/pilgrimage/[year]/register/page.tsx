@@ -2,6 +2,7 @@ import { Nav } from "@/components/navigation/Nav";
 import "@/app/(site)/[locale]/mobile-events-media.css";
 import "@/components/pilgrimage/journey/journey.css";
 import "./register.css";
+import { ZelleCard } from "@/components/pilgrimage/journey/ZelleCard";
 import { FooterExperience } from "@/components/sections/FooterExperience";
 import { PilgrimageRegisterForm } from "@/components/pilgrimage/PilgrimageRegisterForm";
 import { Reveal } from "@/components/ui/Reveal";
@@ -171,7 +172,7 @@ export default async function PilgrimageRegisterPage({
               <span className="pr-step__n" aria-hidden>2</span>
               <div>
                 <h3>Send the {deposit} deposit by Zelle</h3>
-                <p>Zelle <strong>{deposit} per person</strong> to <strong>{e.zelle}</strong> and put your reference code (it starts with PIL-) in the memo.</p>
+                <p>Zelle <strong>{deposit} per person</strong> to the Zelle email in the box below, and put your reference code (it starts with PIL-) in the memo.</p>
               </div>
             </li>
             <li className="pr-step">
@@ -182,6 +183,8 @@ export default async function PilgrimageRegisterPage({
               </div>
             </li>
           </ol>
+
+          <ZelleCard address={e.zelle} deposit={deposit} />
 
           <div id="register-form" className="pr-sheet" style={{ scrollMarginTop: 88 }}>
             <PilgrimageRegisterForm edition={e.year} />

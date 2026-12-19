@@ -58,7 +58,7 @@
   .who .n { font-weight:800; font-size:26px; line-height:1.12; color:var(--cream); letter-spacing:-.005em; }
 
   /* ---- supporting crowd photos ---- */
-  .crowd { margin-top:22px; display:grid; gap:10px; grid-template-columns:repeat(4,1fr); height:250px; }
+  .crowd { margin-top:22px; display:grid; gap:10px; grid-template-columns:repeat(4,1fr); height:165px; }
   .crowd figure { overflow:hidden; border-radius:16px; position:relative; background:var(--ink-2); }
   .crowd img { width:100%; height:100%; object-fit:cover; display:block; }
   .crowd figure::after { content:""; position:absolute; inset:0; box-shadow:inset 0 0 0 1px rgba(245,246,250,.14); border-radius:16px; }
@@ -75,7 +75,15 @@
   .deposit .amt { font-size:54px; line-height:.95; }
   .deposit .txt { font-weight:800; font-size:26px; margin-top:6px; line-height:1.15; }
 
-  .host { margin-top:12px; font-size:22px; font-weight:500; color:rgba(245,246,250,.92); }
+  .host { display:none; margin-top:12px; font-size:22px; font-weight:500; color:rgba(245,246,250,.92); }
+
+
+  /* ---- Zelle band: how to pay the deposit, loud on purpose ---- */
+  .zelle { margin-top:14px; border-radius:20px; padding:14px 26px 15px; background:linear-gradient(135deg,#6D1ED4 0%,#4B0FA0 100%); border:4px solid var(--gold); box-shadow:0 14px 34px rgba(0,0,0,.45); }
+  .zelle .z1 { font-weight:800; font-size:26px; letter-spacing:.06em; text-transform:uppercase; color:var(--gold); }
+  .zelle .z2 { margin-top:4px; font-family:'Bricolage Grotesque', sans-serif; font-weight:800; font-size:56px; line-height:1.02; letter-spacing:-.02em; color:#fff; }
+  .zelle .z3 { margin-top:6px; font-weight:700; font-size:21px; line-height:1.25; color:#fff; }
+  .zelle .z3 b { color:var(--gold); font-weight:800; }
 
   footer { margin:auto -60px 0; background:var(--cream); color:var(--ink); padding:14px 60px 16px; display:flex; align-items:center; gap:26px; border-top:8px solid var(--gold); }
   footer .logo { width:96px; height:96px; flex:none; object-fit:contain; }
@@ -95,7 +103,7 @@
   body.sq .face .mono { font-size:64px; }
   body.sq .who .t { margin-top:11px; font-size:20px; }
   body.sq .who .n { font-size:25px; }
-  body.sq .crowd { margin-top:16px; height:215px; gap:8px; }
+  body.sq .crowd { margin-top:12px; height:140px; gap:8px; }
   body.sq .dates { font-size:38px; margin-top:-20px; padding:8px 24px 9px; }
   body.sq .depart { font-size:22px; margin-top:8px; }
   body.sq .pricerow { margin-top:8px; gap:20px; }
@@ -105,6 +113,10 @@
   body.sq .deposit .amt { font-size:40px; }
   body.sq .deposit .txt { font-size:20px; margin-top:3px; }
   body.sq .host { display:none; }
+  body.sq .zelle { margin-top:8px; padding:9px 22px 10px; border-width:3px; }
+  body.sq .zelle .z1 { font-size:19px; }
+  body.sq .zelle .z2 { font-size:42px; margin-top:2px; }
+  body.sq .zelle .z3 { font-size:16px; margin-top:3px; }
   body.sq footer { padding:10px 60px 12px; border-top-width:6px; gap:22px; }
   body.sq footer .logo { width:76px; height:76px; }
   body.sq footer .mail { font-size:24px; }
@@ -158,6 +170,11 @@
     </div>
   </div>
   <div class="host">Hosted by CACNA Latunde Region</div>
+  <div class="zelle">
+    <div class="z1">Pay the $500 deposit by Zelle</div>
+    <div class="z2">cacnapilgrimage@gmail.com</div>
+    <div class="z3">Register first at <b>cacna.org/pilgrimage/2027/register</b>, then put your <b>PIL- reference code</b> in the Zelle memo.</div>
+  </div>
 
   <footer>
     <img class="logo" src="../../public/images/logo.png" alt="Christ Apostolic Church">
