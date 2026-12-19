@@ -181,3 +181,26 @@
   .pj-road { --pj-p: 1 !important; }
   .pj-pin, .pj-pin.is-ahead { transition: none; transform: none; }
 }
+
+/* ---------- Zelle card: the deposit details, loud on purpose ---------- */
+/* Zelle's own purple, so travellers recognise it at a glance. White on #5A14B8 is about 9:1. */
+.pj-zcard { margin: clamp(24px, 3.5vw, 36px) 0 0; padding: clamp(22px, 3.6vw, 38px); border-radius: 28px; background: linear-gradient(135deg, #6D1ED4 0%, #4B0FA0 100%); color: #fff; border: 4px solid var(--gold); box-shadow: 0 22px 54px rgba(75, 15, 160, .38); }
+.pj-zcard__title { margin: 0 0 clamp(16px, 2.4vw, 24px); font-family: var(--font-display); font-weight: 800; font-size: clamp(30px, 5vw, 52px); letter-spacing: -0.025em; line-height: 1.02; color: var(--gold); text-transform: uppercase; }
+.pj-zcard__grid { display: grid; grid-template-columns: 1fr; gap: clamp(16px, 2.4vw, 24px); align-items: start; }
+.pj-zcard__cell--addr { padding: clamp(14px, 2.4vw, 22px); border-radius: 20px; background: #fff; box-shadow: 0 10px 26px rgba(0, 0, 0, .22); }
+.pj-zcard__cell--addr .pj-zcard__k { color: #4B0FA0; }
+.pj-zcard__row2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: clamp(16px, 2.6vw, 32px); align-items: start; }
+.pj-zcard__k { margin: 0 0 8px; font-size: 14px; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase; color: var(--gold); }
+.pj-zcard .pj-copy { gap: 10px 14px; }
+.pj-zcard .pj-copy__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.pj-zcard .pj-copy__addr { width: 100%; font-family: var(--font-display); font-weight: 800; font-size: clamp(24px, 6vw, 52px); letter-spacing: -0.02em; line-height: 1.1; color: #4B0FA0; }
+.pj-zcard .pj-copy__btn { background: #4B0FA0; border-color: #4B0FA0; color: #fff; font-size: 15px; }
+.pj-zcard .pj-copy__btn:hover { background: #6D1ED4; border-color: #6D1ED4; }
+.pj-zcard .pj-copy__status { color: #1C7A45; font-weight: 800; }
+.pj-zcard__amt { margin: 0; font-family: var(--font-display); font-weight: 800; font-size: clamp(44px, 7vw, 72px); letter-spacing: -0.03em; line-height: .95; color: #fff; }
+.pj-zcard__amt small { display: block; margin-top: 8px; font-family: var(--font-body); font-weight: 700; font-size: 17px; letter-spacing: 0; color: #fff; }
+.pj-zcard__memo { margin: 0; font-size: clamp(16px, 2vw, 19px); line-height: 1.5; font-weight: 700; color: #fff; }
+.pj-zcard__memo strong { color: var(--gold); }
+@media (max-width: 640px) {
+  .pj-zcard__row2 { grid-template-columns: 1fr; }
+}

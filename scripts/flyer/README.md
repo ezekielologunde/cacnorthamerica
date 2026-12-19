@@ -17,8 +17,9 @@ with internet access. Then copy the PNGs to `public/images/` as
 `pilgrimage-2027-flyer-portrait.png` and `pilgrimage-2027-flyer-square.png`, and make
 the compressed JPGs (quality about 86). `scripts/flyer/out/` is not tracked.
 
-If the date, price, contacts or leaders change, edit the HTML and re-render. Do not add
-bank or Zelle details to the flyer.
+If the date, price, contacts or leaders change, edit the HTML and re-render. The flyer shows the Zelle email
+(cacnapilgrimage@gmail.com) in a purple band, because travellers could not find it (owner request,
+2026-12-19). Keep it in step with `lib/pilgrimages.ts`. Do not add bank account or routing numbers.
 
 ## Minister portraits
 
