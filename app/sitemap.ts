@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { SITE_URL, ROUTES } from "@/lib/site";
-import { POSTS } from "@/lib/blog";
+import { POSTS, isThinPost, THIN_POST_WORDS } from "@/lib/blog";
 import { createServiceClient } from "@/lib/supabase/server";
 
 /** Pages whose content turns over often enough to hint "weekly"; the rest are "monthly". */
@@ -32,7 +32,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   // Static blog posts (source of truth for the current blog)
   const staticBlogSlugs = new Set(POSTS.map((p) => p.slug));
-  const staticBlogRoutes: MetadataRoute.Sitemap = POSTS.map((post) =>
+  // Thin posts are noindex (see isThinPost), so they stay out of the sitemap too.
+  const staticBlogRoutes: MetadataRoute.Sitemap = POSTS.filter((post) => !isThinPost(post)).map((post) =>
     entry(`/blog/${post.slug}`, { lastModified: new Date(post.dateIso), changeFrequency: "monthly", priority: 0.6 })
   );
 
@@ -42,11 +43,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const supabase = createServiceClient();
     const { data: posts } = await supabase
       .from("blog_posts")
-      .select("slug, updated_at")
+      .select("slug, updated_at, body")
       .eq("published", true);
 
     dynamicBlogRoutes = (posts ?? [])
       .filter((p) => !staticBlogSlugs.has(p.slug))
+      .filter((p) => (p.body ?? "").split(/\s+/).filter(Boolean).length >= THIN_POST_WORDS)
       .map((p) =>
         entry(`/blog/${p.slug}`, {
           ...(p.updated_at ? { lastModified: new Date(p.updated_at) } : {}),

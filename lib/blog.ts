@@ -1199,3 +1199,21 @@ export function isArchivePost(p: Pick<BlogPost, "dateIso">): boolean {
 export function getPost(slug: string): BlogPost | undefined {
   return POSTS.find((p) => p.slug === slug);
 }
+
+/** A post under this many words is too thin to be worth indexing or putting an
+ *  ad beside. Google AdSense reviews the whole site, and a long run of
+ *  one-paragraph announcements and flier captions reads as "low value
+ *  content". Thin posts stay on the site for people who are looking for them;
+ *  they are just hidden from search results and carry no ads. */
+export const THIN_POST_WORDS = 300;
+
+export function postWordCount(p: Pick<BlogPost, "body">): number {
+  return p.body.join(" ").split(/\s+/).filter(Boolean).length;
+}
+
+export function isThinPost(p: Pick<BlogPost, "body">): boolean {
+  return postWordCount(p) < THIN_POST_WORDS;
+}
+
+/** URL paths of the static posts that are too thin for ads (see AdSenseScript). */
+export const THIN_POST_PATHS: string[] = POSTS.filter(isThinPost).map((p) => `/blog/${p.slug}`);

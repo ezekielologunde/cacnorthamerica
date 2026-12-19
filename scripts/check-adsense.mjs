@@ -30,6 +30,13 @@ for (const p of [
 
 for (const p of ["/blog", "/blog/", "/blog/some-post", "/blog/some-post/"]) check(`ads allowed on ${p}`, !isAdFreePath(p));
 
+// Thin posts (lib/blog.ts) are listed as ad-free even though they sit under /blog.
+const THIN = ["/blog/thin-post"];
+check("no ads on a listed thin post", isAdFreePath("/blog/thin-post", THIN));
+check("no ads on a listed thin post with a trailing slash", isAdFreePath("/blog/thin-post/", THIN));
+check("ads still allowed on a post not in the thin list", !isAdFreePath("/blog/full-post", THIN));
+check("the thin list does not turn ads on elsewhere", isAdFreePath("/giving", THIN));
+
 // One canonical ID feeds both the ad script URL and ads.txt, so they agree.
 const ID = "ca-pub-1234567890123456";
 check("client ID is canonical as given", adsenseClientId(ID) === ID);

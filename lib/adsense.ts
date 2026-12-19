@@ -33,13 +33,14 @@ export function adsTxtBody(clientId: string | undefined): string | null {
 // registration, the store and the legal pages, never loads the script.
 const AD_PAGES = /^\/blog(?:\/|$)/;
 
-/** True when the AdSense script may load on this pathname (blog pages only). */
-export function adsAllowedOnPath(pathname: string): boolean {
+/** True when the AdSense script may load on this pathname (blog pages only,
+ *  minus any blog post listed in adFreePaths: the thin ones, see lib/blog.ts). */
+export function adsAllowedOnPath(pathname: string, adFreePaths: readonly string[] = []): boolean {
   const path = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
-  return AD_PAGES.test(path);
+  return AD_PAGES.test(path) && !adFreePaths.includes(path);
 }
 
 /** True for a pathname on which the AdSense script must not load. */
-export function isAdFreePath(pathname: string): boolean {
-  return !adsAllowedOnPath(pathname);
+export function isAdFreePath(pathname: string, adFreePaths: readonly string[] = []): boolean {
+  return !adsAllowedOnPath(pathname, adFreePaths);
 }

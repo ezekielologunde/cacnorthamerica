@@ -55,6 +55,9 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     title,
     description,
     alternates: { canonical: url },
+    // A year with no theme and no registration yet is a "details to be
+    // announced" stub; keep it out of search results until there is more.
+    ...(cy.theme || cy.registrationUrl ? {} : { robots: { index: false, follow: true } }),
     openGraph: {
       title, description, url, type: "website", siteName: SITE.name,
     },

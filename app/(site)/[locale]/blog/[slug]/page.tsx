@@ -8,7 +8,7 @@ import { createClient } from "@supabase/supabase-js";
 import { ArrowLeft, Share2, ExternalLink } from "lucide-react";
 import { Nav } from "@/components/navigation/Nav";
 import { FooterExperience } from "@/components/sections/FooterExperience";
-import { POSTS, getPost } from "@/lib/blog";
+import { POSTS, getPost, isThinPost } from "@/lib/blog";
 import type { BlogPost } from "@/lib/blog";
 import { SITE_URL, breadcrumbJsonLd } from "@/lib/site";
 import { BylineCompact, BylineFull } from "@/components/blog/Byline";
@@ -95,6 +95,9 @@ export async function generateMetadata({
     title: `${post.title} — CACNA`,
     description: post.excerpt,
     alternates: { canonical: `${SITE_URL}/blog/${post.slug}` },
+    // A very short post stays reachable but is kept out of search results
+    // (see isThinPost in lib/blog.ts).
+    ...(isThinPost(post) ? { robots: { index: false, follow: true } } : {}),
     openGraph: {
       title: post.title,
       description: post.excerpt,
@@ -314,7 +317,7 @@ export default async function BlogSlugPage({
         <div className="ed-post-after">
           <ServeCallout style={{ marginTop: 0 }} />
           <ConventionAdWidget />
-          <BlogAd />
+          {!isThinPost(post) && <BlogAd />}
         </div>
       </div>
 

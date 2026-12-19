@@ -34,6 +34,9 @@ export async function generateMetadata({ params }: { params: Promise<{ year: str
       ? `CACNA Latunde Region Pilgrimage to the Holy Land, ${e.dates.label}. From ${e.departure}, ${formatUsd(e.price)} per person; ${formatUsd(e.deposit)} deposit. Led by ${e.ministers.filter((m) => m.lead).map((m) => m.name).join(" & ")}.`
       : `The ${edition.year} CACNA Latunde Region Holy Land Pilgrimage, one of the yearly journeys to Israel since 2014.`,
     alternates: { canonical: `${SITE_URL}${editionPath(edition.year)}` },
+    // A past year nobody has written up yet shows only links to the shared
+    // galleries; keep it out of search results until it has its own account.
+    ...(e ? {} : { robots: { index: false, follow: true } }),
   };
 }
 

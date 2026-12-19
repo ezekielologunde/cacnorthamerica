@@ -33,6 +33,9 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     title: `${result.leader.full_name} — Christ Apostolic Church North America (CACNA)`,
     description: result.leader.bio ?? `${result.leader.title} — Christ Apostolic Church North America.`,
     alternates: { canonical: `${SITE_URL}/leadership/${slug}` },
+    // A profile with no bio only says "a fuller story is coming soon"; keep it
+    // out of search results until there is a real one.
+    ...(result.leader.bio ? {} : { robots: { index: false, follow: true } }),
   };
 }
 
