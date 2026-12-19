@@ -1,6 +1,7 @@
 import Script from "next/script";
 import { adsenseClientId } from "@/lib/adsense";
 import { gtagInitScript } from "@/lib/analytics";
+import { THIN_POST_PATHS } from "@/lib/blog";
 import { AdSenseScript } from "./AdSenseScript";
 
 // Set these in Vercel → Project → Settings → Environment Variables:
@@ -34,7 +35,7 @@ export function GoogleTags() {
 
       {/* Google AdSense auto-ads — only loads when publisher ID is set, and
           never on admin, receipt or legal pages (see lib/adsense.ts) */}
-      {ADSENSE_ID && <AdSenseScript clientId={ADSENSE_ID} />}
+      {ADSENSE_ID && <AdSenseScript clientId={ADSENSE_ID} adFreePaths={THIN_POST_PATHS} />}
     </>
   );
 }
