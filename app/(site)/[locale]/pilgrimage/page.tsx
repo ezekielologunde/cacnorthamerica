@@ -9,6 +9,7 @@ import { FooterExperience } from "@/components/sections/FooterExperience";
 import { Reveal } from "@/components/ui/Reveal";
 import { RevealText } from "@/components/ui/RevealText";
 import { Ticket } from "@/components/pilgrimage/journey/Ticket";
+import { ZelleCard } from "@/components/pilgrimage/journey/ZelleCard";
 import { PhotoMarquee } from "@/components/pilgrimage/journey/PhotoMarquee";
 import { HUB_HERO_COLUMNS, HUB_MOSAIC, HUB_STRIP, PHOTOS, type TripPhoto } from "@/components/pilgrimage/journey/photos";
 import { MoreOnPilgrimage } from "./MoreOnPilgrimage";
@@ -167,6 +168,7 @@ export default async function PilgrimagePage({ params }: { params: Promise<{ loc
               zelle={facts.zelle}
               registerHref={open ? reg : null}
             />
+            {open && <ZelleCard address={facts.zelle} deposit={formatUsd(facts.deposit)} />}
           </div>
         </section>
       )}
