@@ -39,12 +39,18 @@ const OLADELE: BlogAuthor = { name: "Pastor Samuel Olusegun Oladele", role: "Pre
 const AGBEJA: BlogAuthor = { name: "Pastor Dr. T.A.O. Agbeja", role: "Regional Superintendent, CACNA (Latunde Region)", photo: "/images/pastor-agbeja-portrait.jpg" };
 const ADENODI: BlogAuthor = { name: "Pastor David Olusegun Adenodi, Ph.D.", role: "Chairman, Convention & Conference Planning Committee", photo: "/images/pastor-adenodi-portrait.jpg" };
 
+const OLADOKUN: BlogAuthor = { name: "Pastor Simeon Oladokun (PhD, DTh)", role: "Regional Superintendent, CAC Anosike (Europe & Russia)" };
+
 const OWOSENI: BlogAuthor = { name: "Pastor R.T. Owoseni", role: "District Superintendent, CAC Salvation Centre, Ilorin" };
 
 /** Publishers for the posts written in code, by slug. Only people the post itself
  *  names as its speaker or signatory; anything else falls back to "CACNA". */
 export const POST_AUTHORS: Record<string, BlogAuthor[]> = {
-  "lessons-from-our-forebears-word-that-changed-them": [{ name: "Pastor Simeon Oladokun (PhD, DTh)", role: "Regional Superintendent, CAC Anosike (Europe & Russia)" }],
+  "building-better-on-what-we-have-received": [{ name: "Pastor Casey Badejo", role: "District Superintendent, CAC Dove House District, Welling, Kent" }],
+  "leadership-is-influence": [{ name: "Pastor 'Segun Ariyo" }],
+  "what-will-you-leave-behind-leadership-as-legacy": [AGBEJA],
+  "called-to-lead-leadership-as-a-vocation": [OLADOKUN],
+  "lessons-from-our-forebears-word-that-changed-them": [OLADOKUN],
   "dealing-with-anger-pastor-owoseni": [OWOSENI],
   "the-unchanging-god-pastor-owoseni": [OWOSENI],
   "confronting-your-giants-pastor-owoseni": [OWOSENI],
