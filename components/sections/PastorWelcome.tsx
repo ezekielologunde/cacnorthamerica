@@ -67,7 +67,7 @@ export async function PastorWelcome() {
           </Reveal>
           <Reveal delay={200}>
             <p style={{ fontSize: 17, color: "rgba(255,255,255,.85)", margin: "0 0 34px", maxWidth: 480, lineHeight: 1.6 }}>
-              You are not a visitor passing through — you are family sitting down. That is not a greeting I extend once; it is a lifestyle we share every day.
+              You are not a visitor passing through. You are family, so come in and sit down. This is more than a greeting; it is how we want to live together every day.
             </p>
           </Reveal>
           <Reveal delay={240}>
