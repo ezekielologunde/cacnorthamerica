@@ -1,0 +1,15 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "cacna",
+  "main": "worker.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "cacna" }],
+  "kv_namespaces": [
+    { "binding": "NEXT_INC_CACHE_KV", "id": "REPLACE_WITH_KV_ID_FROM_docs/cloudflare.md" },
+    { "binding": "NEXT_TAG_CACHE_KV", "id": "REPLACE_WITH_KV_ID_FROM_docs/cloudflare.md" }
+  ],
+  "triggers": { "crons": ["0 9 * * *"] },
+  "observability": { "enabled": true }
+}
