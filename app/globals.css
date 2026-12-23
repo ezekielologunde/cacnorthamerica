@@ -433,6 +433,8 @@ textarea.reg-input { padding: 12px 14px; }
 .ed-post-p { margin: 0 0 1.5em; font-size: clamp(18px, 1.5vw, 19.5px); line-height: 1.8; color: var(--ink); max-width: 65ch; }
 .ed-post-lead { font-size: clamp(19px, 1.7vw, 21px); }
 .ed-post-p strong { font-weight: 800; }
+.ed-post-p a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; overflow-wrap: anywhere; }
+.ed-post-p a:hover { color: var(--flame); text-decoration-thickness: 2px; }
 .ed-post-portrait { float: left; width: clamp(130px, 32vw, 200px); margin: 4px 24px 12px 0; border-radius: 6px; overflow: hidden; }
 .ed-post-gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-top: 28px; }
 .ed-post-after { margin-top: 48px; padding-top: 32px; border-top: 1px solid var(--line); display: grid; gap: 20px; }
