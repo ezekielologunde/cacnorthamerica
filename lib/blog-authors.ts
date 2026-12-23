@@ -44,6 +44,7 @@ const OWOSENI: BlogAuthor = { name: "Pastor R.T. Owoseni", role: "District Super
 /** Publishers for the posts written in code, by slug. Only people the post itself
  *  names as its speaker or signatory; anything else falls back to "CACNA". */
 export const POST_AUTHORS: Record<string, BlogAuthor[]> = {
+  "lessons-from-our-forebears-word-that-changed-them": [{ name: "Pastor Simeon Oladokun (PhD, DTh)", role: "Regional Superintendent, CAC Anosike (Europe & Russia)" }],
   "dealing-with-anger-pastor-owoseni": [OWOSENI],
   "the-unchanging-god-pastor-owoseni": [OWOSENI],
   "confronting-your-giants-pastor-owoseni": [OWOSENI],
