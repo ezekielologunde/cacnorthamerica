@@ -2,7 +2,7 @@
 project: cacnorthamerica
 type: frontend
 status: active
-last_updated: 2026-11-08
+last_updated: 2026-12-23
 tags: [project/cacnorthamerica]
 ---
 
@@ -66,3 +66,5 @@ Related: [[Architecture]] · [[Features]] · [[Backend]]
   (`lib/blogPosts.ts`, `lib/blogMerge.ts`, `lib/dbEvents.ts`), the same data as
   `/blog` and `/calendar`. Freshness: [[Architecture]].
 - **Pilgrimage pages:** `/pilgrimage` and `/pilgrimage/[year]` share `components/pilgrimage/journey/` (`.pjc` scope in `colour.css`): a dark hero with `PhotoMarquee` (pausable, static under reduced motion), a boarding-pass ticket, photo strip and mosaic from the `photos.ts` registry. Edition facts come from `lib/pilgrimages.ts`.
+- **Convention 2027 page:** `/events/cacna-2027` renders `components/convention/Convention2027.tsx` (server component, `.cv` scope in `convention-2027.css`) instead of the shared event template. Fees, dates, programme and leaders come from `lib/conventions.ts`. `MobileStickyCta` is rendered after the footer because it carries its own spacer.
+- **3D camp (`CampHero.tsx`, `camp/scene.ts`):** a Three.js model of the wilderness camp, 1 unit = 1 cubit, with a day/night switch and a four-stop walk. Still pictures always load first. The scene is a dynamic import: automatic only at 1000px and wider with a fine pointer and without reduced motion or data saver, otherwise on tap. It pauses offscreen and in hidden tabs, and falls back to the still if WebGL fails or its context is lost. The comment at the top of `scene.ts` lists which measurements come from the text and which are chosen for the picture; after changing the model, re-render the four stills in `public/images/convention-2027/`.

@@ -2,7 +2,7 @@
 project: cacnorthamerica
 type: features
 status: active
-last_updated: 2026-11-08
+last_updated: 2026-12-23
 tags: [project/cacnorthamerica]
 ---
 
@@ -121,3 +121,4 @@ Implemented unless marked otherwise. Details in [[Payments]], [[Backend]].
 - **Partial (off until configured):** admin social cross-post (`/admin/social`, PR #161): upload once, post to a Facebook Page, Instagram Reels and TikTok, with a per-platform log, Retry and Post now. Needs migrations 0027/0028, Meta and TikTok developer apps, `SOCIAL_TOKEN_ENCRYPTION_KEY` and `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME`. Design: `docs/superpowers/specs/2026-11-08-social-crosspost-design.md`. See [[Database]], [[Security]]
 
 - Holy Land Pilgrimage editions: to add 2028, add an entry to `lib/pilgrimages.ts` (status open, registrationOpen true; set 2027 to past). `/pilgrimage/2028` and its sub pages then exist. The itinerary and travel-tips prose is still 2027 copy.
+- Convention 2027 landing page at `/events/cacna-2027` (PR #221): registration fees directly under the first screen, and an optional 3D walk through the wilderness camp. See [[Frontend]].
