@@ -138,6 +138,7 @@ function useSlides(latestFromServer?: HeroPost): Slide[] {
         key: "news",
         eyebrow: "Latest News",
         title: latestPost.title,
+        long: latestPost.title.length > 24,
         desc: latestPost.excerpt,
         cta: { label: "Read the Post", href: latestPost.href ?? `/blog/${latestPost.slug}` },
         inlineImage: latestPost.image && isPortrait
