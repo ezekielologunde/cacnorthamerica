@@ -61,6 +61,18 @@ function useSlides(latestFromServer?: HeroPost): Slide[] {
   return useMemo(() => {
     const slides: Slide[] = [];
 
+    slides.push({
+      key: "welcome",
+      title: "Welcome to CACNA",
+      desc: "The corporate home of Christ Apostolic Church across North America — part of a global family headquartered in Nigeria.",
+      cta: { label: "About CACNA", href: "/about" },
+      quickLinks: [
+        { label: "Our Ministries", href: "/ministries" },
+        { label: "Watch Online", href: "/online" },
+        { label: "Find a Zone", href: "/zones" },
+      ],
+    });
+
     const { cy: featuredCy, state } = conventionToFeature();
     const nextCy = currentOrNextConvention();
     const showRecap = state === "live" || state === "concluded-recent";
@@ -79,18 +91,6 @@ function useSlides(latestFromServer?: HeroPost): Slide[] {
         : nextCy.registrationUrl && !hasExternalRegistrationUrl(nextCy)
           ? { label: "Register Now", href: nextCy.registrationUrl }
           : { label: "Event Details", href: nextCy.href },
-    });
-
-    slides.push({
-      key: "welcome",
-      title: "Welcome to CACNA",
-      desc: "The corporate home of Christ Apostolic Church across North America — part of a global family headquartered in Nigeria.",
-      cta: { label: "About CACNA", href: "/about" },
-      quickLinks: [
-        { label: "Our Ministries", href: "/ministries" },
-        { label: "Watch Online", href: "/online" },
-        { label: "Find a Zone", href: "/zones" },
-      ],
     });
 
     slides.push({
