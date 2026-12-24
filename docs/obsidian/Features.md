@@ -2,7 +2,7 @@
 project: cacnorthamerica
 type: features
 status: active
-last_updated: 2026-12-23
+last_updated: 2026-12-24
 tags: [project/cacnorthamerica]
 ---
 
@@ -12,7 +12,7 @@ Related: [[Project]] · [[Architecture]] · [[Changelog]]
 
 ## Public site
 
-- Homepage: hero/news/events/ads carousel, welcome message from the
+- Homepage: carousel (welcome, convention, mission, upcoming programs, latest post, giving), welcome message from the
   Regional Superintendent, 50th anniversary section, photo marquee, Watch
   (video) section, Upcoming Programs, Latest News
 - About — CACNA's regional story (rewritten to read as a region, not a
