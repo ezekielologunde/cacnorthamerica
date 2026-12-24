@@ -13,8 +13,10 @@
  *  - Three tribes camped on each side, Levites nearest (Numbers 2-3).
  *
  * Chosen for the picture, not given in the text: the exact position of the
- * tabernacle inside the court, the shape of the tents, and how close the
- * tribes are drawn.
+ * tabernacle inside the court, the shape of the laver and the tents, the size
+ * of the pillar, the colours of the skins and goats' hair, and how close the
+ * tribes are drawn. The tabernacle's 10-cubit width is worked out from its
+ * west-end boards (Exodus 26:22-25).
  */
 import {
   ACESFilmicToneMapping, AdditiveBlending, BackSide, BoxGeometry, BufferAttribute, BufferGeometry,
@@ -117,9 +119,12 @@ function hanging(length: number, bays: number, height: number, billow = 0.4) {
 function covering(x0: number, x1: number, grow: number, hem: number) {
   const profile: [number, number][] = [];
   const top = 10 + grow, half = 5 + grow;
-  for (let i = 0; i <= 8; i++) { const t = i / 8; profile.push([half + (1 - t) * (1 - t) * 1.5, hem + (top - hem) * t]); }
+  // The slant depends only on height, so an outer layer never dips inside an
+  // inner one, whatever their hems.
+  const wall = (t: number): [number, number] => { const y = hem + (top - hem) * t; return [half + (1 - y / top) ** 2 * 1.5, y]; };
+  for (let i = 0; i <= 8; i++) profile.push(wall(i / 8));
   for (let i = 1; i < 10; i++) { const t = i / 10; profile.push([half - 2 * half * t, top - Math.sin(Math.PI * t) * 0.35]); }
-  for (let i = 8; i >= 0; i--) { const t = i / 8; profile.push([-half - (1 - t) * (1 - t) * 1.5, hem + (top - hem) * t]); }
+  for (let i = 8; i >= 0; i--) { const [z, y] = wall(i / 8); profile.push([-z, y]); }
   const cols = 40, rows = profile.length;
   const pos: number[] = [], idx: number[] = [];
   for (let c = 0; c <= cols; c++) {
@@ -222,7 +227,7 @@ function skyMaterial() {
         vec3 day = mix(vec3(.93,.70,.47), vec3(.42,.55,.68), smoothstep(0.,.20,y));
         day = mix(day, vec3(.075,.21,.42), smoothstep(.12,.52,y));
         day += vec3(.55,.32,.12) * pow(max(dot(v, normalize(sun)),0.), 14.);
-        float wisps = smoothstep(.52,.82, fbm(vec2(atan(v.z,v.x)*3., y*16.))) * smoothstep(.03,.14,y) * (1.-smoothstep(.22,.42,y));
+        float wisps = smoothstep(.52,.82, fbm(v.xz/(v.y+.16)*vec2(1.3,.7))) * smoothstep(.03,.14,y) * (1.-smoothstep(.22,.42,y));
         day = mix(day, vec3(1.,.86,.72), wisps*.45);
         vec3 dark = mix(vec3(.17,.115,.19), vec3(.035,.05,.135), smoothstep(0.,.24,y));
         dark = mix(dark, vec3(.012,.018,.06), smoothstep(.2,.7,y));
@@ -263,7 +268,7 @@ function pillarMaterial(scale: number) {
         float fade = smoothstep(0.,.03,y) * (1.-smoothstep(.5,.9,y + (f-.5)*.3));
         float a = clamp(body*fade*1.25, 0., 1.);
         float lit = smoothstep(.30,.72, f + (p.x-.5+sway)/w*.16);
-        vec3 cloud = mix(vec3(.50,.52,.62), vec3(1.0,.95,.86), lit);
+        vec3 cloud = mix(vec3(.58,.61,.69), vec3(.95,.95,.96), lit);
         float heat = clamp(body*(.42+f*.95) - y*.22, 0., 1.);
         vec3 fire = mix(vec3(.50,.05,.01), vec3(1.,.36,.05), smoothstep(.12,.5,heat));
         fire = mix(fire, vec3(1.,.80,.36), smoothstep(.46,.80,heat));
@@ -368,7 +373,7 @@ export function createCamp(canvas: HTMLCanvasElement, opts: { night: boolean; re
   for (let i = 0; i < 10; i++) { spots.push(new Vector2(-50, -25 + i * 5), new Vector2(50, 25 - i * 5)); }
   const postGeo = keep(new CylinderGeometry(0.2, 0.24, 5.2, 8)), baseGeo = keep(new BoxGeometry(0.95, 0.5, 0.95)), capGeo = keep(new CylinderGeometry(0.34, 0.26, 0.38, 8));
   const o = new Object3D();
-  for (const [geo, mat, y] of [[postGeo, wood, 2.6], [baseGeo, bronze, 0.25], [capGeo, silver, 5.3]] as const) {
+  for (const [geo, mat, y] of [[postGeo, bronze, 2.6], [baseGeo, bronze, 0.25], [capGeo, silver, 5.3]] as const) {
     const m = new InstancedMesh(geo, mat, spots.length);
     spots.forEach((s, i) => { o.position.set(s.x, y, s.y); o.rotation.set(0, 0, 0); o.scale.setScalar(1); o.updateMatrix(); m.setMatrixAt(i, o.matrix); });
     m.castShadow = m.receiveShadow = true;
@@ -401,10 +406,12 @@ export function createCamp(canvas: HTMLCanvasElement, opts: { night: boolean; re
   const tent = new Group();
   scene.add(tent);
   const layer = (color: string, front: number, grow: number, hem: number) => add(covering(-30.2 - grow, front, grow, hem), std(color, { side: DoubleSide }), 0, 0, 0, 0, tent);
-  layer("#3a4fa3", 1.5, 0.05, 1);      // linen with blue, purple and scarlet
-  layer("#cbbda4", 1.0, 0.22, 0.1);    // goats' hair
-  layer("#97392c", 0.45, 0.4, 2.2);    // rams' skins dyed red
-  layer("#6b5340", -0.1, 0.58, 3.4);   // outer covering of skins
+  // The goats' hair covers the linen on every side and hangs over the front
+  // (Exodus 26:7-13), so the linen shows only from inside.
+  layer("#4a3f8f", 0.5, 0.05, 1);      // linen with blue, purple and scarlet
+  layer("#cbbda4", 1.5, 0.24, 0.05);   // goats' hair
+  layer("#97392c", 0.95, 0.44, 1.7);   // rams' skins dyed red
+  layer("#6b5340", 0.4, 0.64, 3.2);    // outer covering of skins
   add(new BoxGeometry(0.3, 10.2, 10.6), std("#5d4838"), -30.6, 5.1, 0, 0, tent);
   for (const z of [-4.7, -2.35, 0, 2.35, 4.7]) {
     add(new CylinderGeometry(0.27, 0.3, 9.8, 12), gold, 0.75, 4.95, z, 0, tent);
@@ -436,7 +443,7 @@ export function createCamp(canvas: HTMLCanvasElement, opts: { night: boolean; re
     for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) {
       if (rand() < 0.07) continue;
       const x = cx + (i - (cols - 1) / 2) * dx + (rand() - 0.5) * 4.4, z = cz + (j - (rows - 1) / 2) * dz + (rand() - 0.5) * 3.6;
-      // Openings turn toward the tabernacle, as the tribes camped facing it.
+      // Openings turned toward the tabernacle, for the picture.
       tents.push({ x, z, ry: Math.atan2(z, -x) + (rand() - 0.5) * 0.5, s: 0.82 + rand() * 0.36 });
     }
   };
@@ -526,7 +533,7 @@ export function createCamp(canvas: HTMLCanvasElement, opts: { night: boolean; re
     camera.position.copy(pos); camera.fov = fov; camera.lookAt(look);
     // Behind the headline the camp sits to the right on wide screens and low
     // on phones; on the walk it moves up, clear of the caption.
-    camera.setViewOffset(w, h, tall ? 0 : -w * 0.17 * shift, tall ? h * (0.13 * lift - 0.13 * shift) : h * 0.07 * lift, w, h);
+    camera.setViewOffset(w, h, (tall ? -w * 0.1 : -w * 0.17) * shift, tall ? h * (0.13 * lift - 0.13 * shift) : h * 0.07 * lift, w, h);
     camera.updateProjectionMatrix();
   };
 

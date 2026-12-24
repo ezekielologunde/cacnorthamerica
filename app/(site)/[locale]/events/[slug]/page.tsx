@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import "@/app/(site)/[locale]/mobile-events-media.css";
 import { Convention2027 } from "@/components/convention/Convention2027";
+import { MobileStickyCta } from "@/components/events/MobileStickyCta";
 import { PastEventBanner } from "@/components/events/PastEventBanner";
 import { Nav } from "@/components/navigation/Nav";
 import { FooterExperience } from "@/components/sections/FooterExperience";
@@ -109,6 +110,7 @@ export default async function CACNAFutureYearPage({ params }: { params: Promise<
   // 2027 has its own designed page; later years use the template below until
   // theirs is announced.
   if (cy.year === 2027) {
+    const adultNow = nowTiers.find((t) => t.category === "adult");
     return (
       <main id="main-content">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
@@ -117,6 +119,9 @@ export default async function CACNAFutureYearPage({ params }: { params: Promise<
         {isPast && <PastEventBanner />}
         <Convention2027 cy={cy} ev={ev} isPast={isPast} nowTiers={nowTiers} />
         <FooterExperience />
+        {cy.registrationUrl && !isPast && (
+          <MobileStickyCta href={cy.registrationUrl} label={adultNow ? `Register, adults $${adultNow.priceCents / 100}` : "Register for 2027"} external={false} />
+        )}
       </main>
     );
   }

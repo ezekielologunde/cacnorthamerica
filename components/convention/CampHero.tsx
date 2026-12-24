@@ -5,10 +5,10 @@ import type { CampHandle, StopId } from "./camp/scene";
 
 /** Measurements use the usual 18-inch cubit, so the feet are approximate. */
 const STOPS: { id: Exclude<StopId, "overview">; name: string; short: string; verse: string; text: string }[] = [
-  { id: "camp", name: "The camp", short: "Camp", verse: "Numbers 2", text: "Three tribes camped on each side, all of them facing the tabernacle in the middle. The camp is drawn closer in than it really stood." },
-  { id: "gate", name: "The gate", short: "Gate", verse: "Exodus 27:16", text: "One way in, on the east side: 20 cubits wide, about 30 feet, woven in blue, purple and scarlet yarn with fine linen." },
-  { id: "altar", name: "The altar", short: "Altar", verse: "Exodus 27:1–2", text: "The first thing inside the gate. Five cubits square and three high, about 7½ feet by 4½, with a horn on each corner." },
-  { id: "cloud", name: "The pillar", short: "Pillar", verse: "Exodus 13:21", text: "A pillar of cloud by day and a pillar of fire by night. It led Israel for the whole journey." },
+  { id: "camp", name: "The camp", short: "Camp", verse: "Numbers 2–3", text: "Three tribes camped on each side, some distance from the tabernacle, with the Levites closest to it. The picture draws them much nearer than they were." },
+  { id: "gate", name: "The gate", short: "Gate", verse: "Exodus 27:13–16", text: "The gate of the court, on the east side: 20 cubits wide, about 30 feet, woven in blue, purple and scarlet yarn with fine linen." },
+  { id: "altar", name: "The altar", short: "Altar", verse: "Exodus 27:1–2; 40:29", text: "It stood before the door of the tabernacle. Five cubits square and three high, about 7½ feet by 4½, with a horn on each corner." },
+  { id: "cloud", name: "The pillar", short: "Pillar", verse: "Exodus 13:21; 40:38", text: "The Lord went before Israel in a pillar of cloud by day and a pillar of fire by night, throughout all their journeys." },
 ];
 
 type Live = "off" | "loading" | "on" | "failed";
@@ -26,6 +26,7 @@ export function CampHero({ children }: { children: ReactNode }) {
   const startedRef = useRef(false);
   const goneRef = useRef(false);
   const nightRef = useRef(true);
+  const inViewRef = useRef(true);
   const stopRef = useRef<StopId>("overview");
   const walkRef = useRef<HTMLButtonElement>(null);
   const firstStopRef = useRef<HTMLButtonElement>(null);
@@ -49,8 +50,11 @@ export function CampHero({ children }: { children: ReactNode }) {
       canvasRef.current = canvas;
       canvas.addEventListener("webglcontextlost", () => {
         if (canvasRef.current !== canvas) return;
-        campRef.current?.setActive(false);
+        campRef.current?.dispose();
         campRef.current = null;
+        canvas.remove();
+        canvasRef.current = null;
+        startedRef.current = false;
         setLive("failed");
       });
       campRef.current = createCamp(canvas, {
@@ -59,6 +63,8 @@ export function CampHero({ children }: { children: ReactNode }) {
         onReady: () => setLive("on"),
       });
       campRef.current.goTo(stopRef.current);
+      // The visitor may have scrolled on while it was loading.
+      campRef.current.setActive(inViewRef.current && !document.hidden);
     } catch {
       // No WebGL, or the download failed: the still picture stays.
       setLive("failed");
@@ -76,9 +82,8 @@ export function CampHero({ children }: { children: ReactNode }) {
       if (document.readyState === "complete") later();
       else window.addEventListener("load", later, { once: true });
     }
-    let inView = true;
-    const sync = () => campRef.current?.setActive(inView && !document.hidden);
-    const io = new IntersectionObserver(([e]) => { inView = e.isIntersecting; sync(); });
+    const sync = () => campRef.current?.setActive(inViewRef.current && !document.hidden);
+    const io = new IntersectionObserver((entries) => { inViewRef.current = entries[entries.length - 1].isIntersecting; sync(); });
     if (rootRef.current) io.observe(rootRef.current);
     document.addEventListener("visibilitychange", sync);
     return () => {
@@ -101,19 +106,27 @@ export function CampHero({ children }: { children: ReactNode }) {
     if (!toNight) setDaySeen(true);
     campRef.current?.setNight(toNight);
   };
-  const visit = (i: number | null) => {
-    stopRef.current = i === null ? "overview" : STOPS[i].id;
+  const visit = (i: number) => {
+    stopRef.current = STOPS[i].id;
     setStop(i);
     campRef.current?.goTo(stopRef.current);
   };
+  const leave = useCallback(() => {
+    stopRef.current = "overview";
+    setStop(null);
+    campRef.current?.goTo("overview");
+    requestAnimationFrame(() => walkRef.current?.focus({ preventScroll: true }));
+  }, []);
+  useEffect(() => {
+    if (!walking) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") leave(); };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [walking, leave]);
   const enter = () => {
     void start();
     visit(0);
     requestAnimationFrame(() => firstStopRef.current?.focus({ preventScroll: true }));
-  };
-  const leave = () => {
-    visit(null);
-    requestAnimationFrame(() => walkRef.current?.focus({ preventScroll: true }));
   };
 
   return (
@@ -123,19 +136,16 @@ export function CampHero({ children }: { children: ReactNode }) {
       data-night={night}
       data-walking={walking}
       data-live={live}
-      onKeyDown={(e) => { if (walking && e.key === "Escape") leave(); }}
     >
       <div className="cv-stage" aria-hidden>
         {/* Stills of the model, cut for phones and for wide screens. */}
         <picture>
           <source media="(max-aspect-ratio: 9/10)" srcSet="/images/convention-2027/camp-night-tall.webp" />
-          {/* eslint-disable-next-line @next/next/no-img-element */}
           <img className="cv-still" src="/images/convention-2027/camp-night-wide.webp" alt="" fetchPriority="high" />
         </picture>
         {daySeen && (
           <picture>
             <source media="(max-aspect-ratio: 9/10)" srcSet="/images/convention-2027/camp-day-tall.webp" />
-            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img className="cv-still cv-still-day" src="/images/convention-2027/camp-day-wide.webp" alt="" />
           </picture>
         )}
@@ -148,7 +158,7 @@ export function CampHero({ children }: { children: ReactNode }) {
       <div className="cv-controls">
         {walking ? (
           <div className="cv-walk">
-            <div className="cv-caption" aria-live="polite">
+            <div id="cv-caption" className="cv-caption" aria-live="polite">
               <button type="button" className="cv-close" onClick={leave}>Close</button>
               <p className="cv-caption-name">{STOPS[stop].name} <span>{STOPS[stop].verse}</span></p>
               <p>{STOPS[stop].text}</p>
@@ -157,7 +167,7 @@ export function CampHero({ children }: { children: ReactNode }) {
             </div>
             <div className="cv-stops" role="group" aria-label="Places in the camp">
               {STOPS.map((s, i) => (
-                <button key={s.id} ref={i === 0 ? firstStopRef : undefined} type="button" aria-pressed={i === stop} onClick={() => visit(i)}>{s.short}</button>
+                <button key={s.id} ref={i === 0 ? firstStopRef : undefined} type="button" aria-describedby={i === stop ? "cv-caption" : undefined} aria-pressed={i === stop} onClick={() => visit(i)}>{s.short}</button>
               ))}
             </div>
           </div>

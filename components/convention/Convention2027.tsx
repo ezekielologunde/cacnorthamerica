@@ -1,10 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import { CalendarPlus, Download, MapPin, Phone } from "lucide-react";
-import { MobileStickyCta } from "@/components/events/MobileStickyCta";
 import { googleCalUrl, icsDataUri } from "@/lib/events";
 import {
-  CONVENTION_VENUE, dateRangeLabel, sessionsFor,
+  CONVENTION_VENUE, dateRangeLabel, feeWindows, sessionsFor,
   type ConventionChurchEvent, type ConventionYear, type PricingTier, type RegistrantCategory,
 } from "@/lib/conventions";
 import { CampHero } from "./CampHero";
@@ -28,10 +27,8 @@ export function Convention2027({ cy, ev, isPast, nowTiers }: {
   const open = !!cy.registrationUrl && !isPast;
   const now = (c: RegistrantCategory) => nowTiers.find((t) => t.category === c);
   const adult = now("adult"), young = now("young_adult");
-  const windows = (cy.pricingTiers ?? []).filter((t) => t.category === "adult");
+  const { windows, next: nextAdult, atGround: onSite } = feeWindows(cy, nowTiers);
   const priceIn = (c: RegistrantCategory, w: PricingTier) => cy.pricingTiers?.find((t) => t.category === c && t.startsOn === w.startsOn)?.priceCents ?? 0;
-  const onSite = !!adult && adult.startsOn === windows[windows.length - 1]?.startsOn;
-  const nextAdult = adult ? windows[windows.indexOf(adult) + 1] : undefined;
   const mapHref = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(CONVENTION_VENUE)}`;
 
   const register = open && (
@@ -159,7 +156,7 @@ export function Convention2027({ cy, ev, isPast, nowTiers }: {
 
       {cy.leaders && cy.flyers && (
         <section className="cv-people" aria-labelledby="cv-people">
-          <h2 id="cv-people">Convention leadership</h2>
+          <h2 id="cv-people">Church leadership</h2>
           <ul className="cv-leaders">
             {cy.leaders.map((l) => (
               <li key={l.name}>
@@ -190,7 +187,6 @@ export function Convention2027({ cy, ev, isPast, nowTiers }: {
           <div className="cv-act">{register}{priceLine && <span>{priceLine}</span>}</div>
         </section>
       )}
-      {open && <MobileStickyCta href={cy.registrationUrl!} label={adult ? `Register, adults ${money(adult.priceCents)}` : "Register for 2027"} external={false} />}
     </div>
   );
 }
