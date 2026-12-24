@@ -184,7 +184,7 @@ export function Convention2027({ cy, ev, isPast, nowTiers }: {
 
       {open && (
         <section className="cv-last">
-          <h2>Come and learn with us.</h2>
+          <h2>Come and experience God with us.</h2>
           <div className="cv-act">{register}{priceLine && <span>{priceLine}</span>}</div>
         </section>
       )}
