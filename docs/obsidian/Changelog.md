@@ -10,6 +10,11 @@ tags: [project/cacnorthamerica]
 
 Related: [[Project]] · [[Decisions]] · [[Features]] · [[Payments]] · [[Security]]
 
+## 2026-12-24 -- Front page error for visitors with motion turned off
+
+- The banner changed its markup on the first client render when the device asked for reduced motion (React error #418). It now matches the server first, then applies the setting.
+- The background video is added only after the page is running, so phones and reduced-motion visitors no longer start loading it.
+
 ## 2026-12-24 -- Latest News as picture tiles
 
 - One large story, two beside it and four small tiles below, headlines written over the picture (owner's choice of layout). This replaces the three cards and title list described in the entry below.
