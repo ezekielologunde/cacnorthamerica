@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import "@/app/(site)/[locale]/mobile-events-media.css";
+import { Convention2027 } from "@/components/convention/Convention2027";
 import { PastEventBanner } from "@/components/events/PastEventBanner";
 import { Nav } from "@/components/navigation/Nav";
 import { FooterExperience } from "@/components/sections/FooterExperience";
@@ -104,6 +105,21 @@ export default async function CACNAFutureYearPage({ params }: { params: Promise<
       ? { offers: nowTiers.map((t) => ({ "@type": "Offer", name: CATEGORY_LABEL[t.category] ?? t.category, price: (t.priceCents / 100).toFixed(2), priceCurrency: "USD", availability: "https://schema.org/InStock", validThrough: t.endsOn, url: cy.registrationUrl ? (hasExternalRegistrationUrl(cy) ? cy.registrationUrl : `${SITE_URL}${cy.registrationUrl}`) : `${SITE_URL}${ev.href}` })) }
       : {}),
   };
+
+  // 2027 has its own designed page; later years use the template below until
+  // theirs is announced.
+  if (cy.year === 2027) {
+    return (
+      <main id="main-content">
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd([{ name: "Home", path: "/" }, { name: "Events", path: "/calendar" }, { name: `CACNA ${cy.year}`, path: ev.href }])).replace(/</g, "\\u003c") }} />
+        <Nav heroDark />
+        {isPast && <PastEventBanner />}
+        <Convention2027 cy={cy} ev={ev} isPast={isPast} nowTiers={nowTiers} />
+        <FooterExperience />
+      </main>
+    );
+  }
 
   return (
     <main id="main-content">
