@@ -9,6 +9,13 @@ export function postPicture(p: BlogPost): { url: string } | undefined {
   return undefined;
 }
 
+/** The headline up to its subtitle, for a small tile. A colon that leaves only
+ *  a word or two is part of the title, so the whole title is kept. */
+export function shortTitle(title: string): string {
+  const head = title.split(/: | — /)[0].trim();
+  return head.split(/\s+/).length >= 3 ? head : title;
+}
+
 /** The newest posts that have a picture, plus the newest titles that did not
  *  make it into the pictures, so a post without a photo is never hidden. */
 export function homeNews(posts: readonly BlogPost[], pictures = 3, titles = 3) {

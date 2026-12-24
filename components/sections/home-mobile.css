@@ -40,11 +40,6 @@
   .hm-pastor-badge { position: relative !important; left: auto !important; bottom: auto !important; margin: -26px 12px 0 !important; display: block; }
   .hm-pastor-body { font-size: 17px !important; }
 
-  /* Latest news: two featured stories, the rest live behind "All posts". */
-  .hm-news-rest { display: none !important; }
-  .hm-news-media { height: 190px !important; }
-  .hm-news-body { padding: 20px !important; }
-
   /* Ministries: compact rows (icon beside text) instead of tall cards. */
   .hm-min-grid { gap: 12px !important; }
   .hm-min-card { display: grid !important; grid-template-columns: 48px 1fr; column-gap: 16px; padding: 18px !important; border-radius: 20px !important; }
@@ -58,4 +53,34 @@
   .hm-btn-block { display: flex !important; width: 100%; justify-content: center; min-height: 52px; box-sizing: border-box; }
   .hm-contact-row { min-height: 52px; color: inherit; text-decoration: none; }
   .hm-map { height: 280px !important; border-radius: 20px !important; }
+}
+
+/* Latest News tiles: one lead story and two beside it, headlines on the picture. */
+.news-tiles { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); grid-template-rows: repeat(2, 260px); gap: 16px; }
+.news-tile { position: relative; display: flex; align-items: flex-end; overflow: hidden; border-radius: 20px; background: #12141e; color: #fff; text-decoration: none; }
+.news-tile[data-lead] { grid-row: span 2; }
+.news-tile-picture { position: absolute; inset: 0; background-size: cover; background-position: center 12%; transition: transform .4s ease; }
+.news-tile:hover .news-tile-picture { transform: scale(1.04); }
+/* The shade belongs to the words, so it grows with a long headline. */
+.news-tile-words { position: relative; z-index: 1; width: 100%; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 48px 20px 20px; background: linear-gradient(to bottom, rgba(8,9,16,0), rgba(8,9,16,.82) 44px, rgba(8,9,16,.96)); }
+.news-tile-tag { font-size: 11.5px; font-weight: 800; padding: 5px 12px; border-radius: 999px; }
+.news-tile h3 { margin: 0; font-family: var(--font-display); font-weight: 800; font-size: 18px; line-height: 1.2; text-wrap: balance; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.news-tile[data-lead] .news-tile-words { padding: 64px 32px 32px; }
+.news-tile[data-lead] h3 { font-size: clamp(22px, 2.6vw, 34px); max-width: 560px; }
+.news-tile-date { font-size: 13px; color: rgba(255,255,255,.85); }
+@media (max-width: 800px) {
+  .news-tiles { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+  .news-tiles .news-tile { min-height: 240px; }
+  .news-tiles .news-tile[data-lead] { grid-row: auto; min-height: 320px; }
+  .news-tile[data-lead] .news-tile-words { padding: 48px 20px 20px; }
+}
+@media (prefers-reduced-motion: reduce) { .news-tile-picture { transition: none; } .news-tile:hover .news-tile-picture { transform: none; } }
+.news-small { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
+.news-small .news-tile { min-height: 210px; }
+.news-small .news-tile-words { padding: 48px 16px 16px; }
+.news-small .news-tile h3 { font-size: 15.5px; }
+@media (max-width: 800px) {
+  .news-small { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .news-small .news-tile-words { padding: 44px 12px 12px; }
+  .news-small .news-tile-tag { display: none; }
 }

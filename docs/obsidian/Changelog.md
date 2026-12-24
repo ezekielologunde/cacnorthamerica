@@ -10,6 +10,11 @@ tags: [project/cacnorthamerica]
 
 Related: [[Project]] · [[Decisions]] · [[Features]] · [[Payments]] · [[Security]]
 
+## 2026-12-24 -- Latest News as picture tiles
+
+- One large story, two beside it and four small tiles below, headlines written over the picture (owner's choice of layout). This replaces the three cards and title list described in the entry below.
+- Tile headlines drop the subtitle after a colon or dash unless that would leave under three words (`shortTitle` in `lib/homePage.ts`). A post with no picture shows its category gradient.
+
 ## 2026-12-24 -- Front page carousel reordered, mission slide, picture-led news
 
 - Carousel order: Welcome, Annual Convention, mission ("Raising generations of believers...", the wording on `/about`), upcoming programs, latest post, giving.
