@@ -218,8 +218,8 @@ export const conventionYears: ConventionYear[] = [
     ],
     leaders: [
       { name: "Pastor T.A.O. Agbeja", title: "Regional Superintendent, CAC North America", photo: "/images/pastor-agbeja-portrait.jpg" },
-      { name: "Pastor E.O. Odejobi", title: "General Superintendent, CAC (Nigeria & Overseas)", photo: "/images/pastor-odejobi-portrait.jpg" },
       { name: "Pastor S.O. Oladele", title: "President, CAC (Nigeria & Overseas)", photo: "/images/pastor-oladele-portrait.jpg" },
+      { name: "Pastor E.O. Odejobi", title: "General Superintendent, CAC (Nigeria & Overseas)", photo: "/images/pastor-odejobi-portrait.jpg" },
       { name: "Prophet T.H.O. Oladeji", title: "General Evangelist (Nigeria & Overseas)", photo: "/images/prophet-oladeji-portrait.jpg" },
       { name: "Pastor Dr. Oluwagbemiga Famojuro", title: "Chairman, Convention Committee", photo: "/images/pastor-famojuro-portrait.jpg" },
     ],
