@@ -2,13 +2,21 @@
 project: cacnorthamerica
 type: decisions
 status: active
-last_updated: 2026-11-08
+last_updated: 2026-12-23
 tags: [project/cacnorthamerica]
 ---
 
 # Decisions
 
 Related: [[Project]] · [[Architecture]] · [[Features]]
+
+## Convention 2027: designed page in place, 3D optional (2026-12-23)
+
+The page was redesigned at its existing address, so the flyers' `/convention`
+link and search results keep working. Three.js was added for one scene and is
+loaded only for that scene; phones download it only on tap, and the page is
+complete without it. Registration fees come directly under the first screen
+(owner decision). See [[Frontend]], [[Features]].
 
 ## Children's care details extend the Youth & Child registration (2026-11-08)
 

@@ -2,13 +2,22 @@
 project: cacnorthamerica
 type: changelog
 status: active
-last_updated: 2026-11-29
+last_updated: 2026-12-23
 tags: [project/cacnorthamerica]
 ---
 
 # Changelog
 
 Related: [[Project]] · [[Decisions]] · [[Features]] · [[Payments]] · [[Security]]
+
+## 2026-12-23 -- Convention 2027 landing page with a 3D camp (PR #221)
+
+- `/events/cacna-2027` redesigned in place as the landing page for the convention ads and flyers (`/convention` already redirects there). 2028 and later keep the shared event template; the register and schedule routes are unchanged.
+- Order: first screen, registration fees, theme verse, six-day programme, revival nights, trip details, church leadership and flyers, closing call to register. Registration comes first by owner decision.
+- New `components/convention/`: `Convention2027.tsx`, `CampHero.tsx`, `camp/scene.ts` and `convention-2027.css` (scoped to `.cv`). Stills in `public/images/convention-2027/`. Details: [[Frontend]].
+- New dependency `three` (dev: `@types/three`); see [[Decisions]].
+- `feeWindows()` in `lib/conventions.ts` gives the adult fee windows, the current and next one, and whether the at-the-ground price applies. The date changes are pinned in `lib/conventions.test.mjs`.
+- 2027 programme wording for Monday and Tuesday brought in line with the flyer.
 
 ## 2026-11-29 -- pilgrimage: photo hero, boarding-pass ticket, site-colour restyle
 

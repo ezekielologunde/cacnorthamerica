@@ -209,8 +209,8 @@ export const conventionYears: ConventionYear[] = [
       },
     },
     programme: [
-      { label: "Registration & Ministers’ Prayers", desc: "Registration opens and the convention begins with the Ministers’ Prayers." },
-      { label: "Ministers’ Conference", desc: "A full day for the Ministers’ Conference." },
+      { label: "Registration & Ministers’ Prayers", desc: "Arrival and registration, then the Ministers’ Prayers." },
+      { label: "Ministers’ Conference", desc: "Ministers meet together for their conference." },
       { label: "Departmental programmes", desc: "CACMA, Ministers’ Wives, Good Women, Youth & Young Adults and Children’s programmes." },
       { label: "Picnic, games & Worship Night", desc: "Picnic, games and sports, Sunday School and the Business Group, closing with Worship Night." },
       { label: "Convention Day & Empowerment Night", desc: "The Convention Day Program, followed by Empowerment Night." },
@@ -379,6 +379,15 @@ export function activePricing(cy: ConventionYear, onDate: Date = new Date()): Pr
   if (!cy.pricingTiers) return [];
   const iso = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" }).format(onDate);
   return cy.pricingTiers.filter((t) => t.startsOn <= iso && t.endsOn >= iso);
+}
+
+/** The adult fee windows in order, which one `now` falls in, what follows it,
+ *  and whether it is the final, at-the-ground price. */
+export function feeWindows(cy: ConventionYear, now: PricingTier[]) {
+  const windows = (cy.pricingTiers ?? []).filter((t) => t.category === "adult");
+  const current = windows.find((t) => now.includes(t));
+  const i = current ? windows.indexOf(current) : -1;
+  return { windows, current, next: i < 0 ? undefined : windows[i + 1], atGround: i >= 0 && i === windows.length - 1 };
 }
 
 export function priceForCategory(tiers: PricingTier[], category: RegistrantCategory): number | null {
