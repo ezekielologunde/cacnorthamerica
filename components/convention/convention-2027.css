@@ -159,6 +159,7 @@
   .cv-hero[data-walking="false"] .cv-controls i { display: none; }
   .cv-hero[data-walking="false"] .cv-walk-btn { flex: 1; }
   .cv-walk { flex: none; max-width: none; }
+  .cv-caption-name span { display: block; margin: 6px 0 0; }
   .cv-caption { padding: 14px 16px 16px; font-size: 16px; line-height: 1.45; margin-bottom: 8px; }
   .cv-stops button { padding: 0 13px; flex: 1 1 auto; }
   .cv-week, .cv .cv-fees { grid-template-columns: minmax(0, 1fr); }
