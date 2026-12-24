@@ -2,13 +2,19 @@
 project: cacnorthamerica
 type: changelog
 status: active
-last_updated: 2026-12-23
+last_updated: 2026-12-24
 tags: [project/cacnorthamerica]
 ---
 
 # Changelog
 
 Related: [[Project]] · [[Decisions]] · [[Features]] · [[Payments]] · [[Security]]
+
+## 2026-12-24 -- Front page carousel reordered, mission slide, picture-led news
+
+- Carousel order: Welcome, Annual Convention, mission ("Raising generations of believers...", the wording on `/about`), upcoming programs, latest post, giving.
+- Program slides come from `specialEvents`, soonest first, at most three, and drop off when over; the pilgrimage keeps its slide while upcoming. The convention's own calendar entry is left out so it is not shown twice.
+- Latest News shows three posts that have a photo or video thumbnail, then the three newest other titles (`lib/homePage.ts`).
 
 ## 2026-12-23 -- Convention 2027 landing page with a 3D camp (PR #221)
 

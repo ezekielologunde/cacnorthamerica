@@ -8,9 +8,10 @@ import { Magnetic } from "@/components/ui/Magnetic";
 import { ImageLightbox } from "@/components/ui/ImageLightbox";
 import { haptic } from "@/lib/haptics";
 import { conventionToFeature, currentOrNextConvention, dateRangeLabel, hasExternalRegistrationUrl, CONVENTION_VENUE_SHORT } from "@/lib/conventions";
-import { specialEvents, isEventPast, hasEventStarted, PILGRIMAGE_EVENT_ID } from "@/lib/events";
+import { specialEvents, isEventPast, hasEventStarted, PILGRIMAGE_EVENT_ID, type ChurchEvent } from "@/lib/events";
 import { POSTS, CONVENTION_RECAP_SLUG, type BlogPost } from "@/lib/blog";
 import { GIVING_CAMPAIGNS } from "@/lib/giving";
+import { homePrograms } from "@/lib/homePage";
 import "./home-mobile.css";
 
 // The hero's one persistent background -- every slide's text crossfades on
@@ -32,6 +33,8 @@ interface Slide {
   /** Omitted where it would only repeat the title. */
   eyebrow?: string;
   title: string;
+  /** A full sentence or long name, set smaller. */
+  long?: boolean;
   desc: string;
   cta: { label: string; href: string; external?: boolean };
   /** A portrait (e.g. a person's headshot) shown inline in the content next
@@ -77,7 +80,8 @@ function useSlides(latestFromServer?: HeroPost): Slide[] {
     slides.push({
       key: "convention",
       eyebrow: showRecap ? (state === "live" ? "Live Now" : "Just Concluded") : nextCy.registrationUrl ? "Registration Open" : "Save the Date",
-      title: showRecap ? `CACNA ${featuredCy.year} Convention` : `CACNA ${nextCy.year} National Convention`,
+      title: showRecap ? `CACNA ${featuredCy.year} Convention` : `CACNA ${nextCy.year} Annual Convention`,
+      long: true,
       desc: showRecap
         ? "The Convention Chairman's closing message of thanks to every speaker, volunteer, and family."
         : `${nextCy.theme ? `“${nextCy.theme}” · ` : ""}${dateRangeLabel(nextCy)} · ${CONVENTION_VENUE_SHORT}`,
@@ -89,37 +93,36 @@ function useSlides(latestFromServer?: HeroPost): Slide[] {
           : { label: "Event Details", href: nextCy.href },
     });
 
-    const anniversary = specialEvents.find((e) => e.id === "cacna-50th-anniversary-2026");
-    if (anniversary && !isEventPast(anniversary)) {
-      slides.push({
-        key: "anniversary",
-        eyebrow: "1976–2026",
-        title: "50th Anniversary Celebration",
-        desc: `${anniversary.dateLabel} · ${anniversary.timeLabel}`,
-        cta: { label: "Celebrate With Us", href: anniversary.href ?? "/calendar" },
-      });
-    }
+    slides.push({
+      key: "mission",
+      eyebrow: "Our Mission",
+      title: "Raising generations of believers liberated through the light of God’s Word and prayer.",
+      long: true,
+      desc: "Preach the whole Gospel, in a clear and undiluted manner.",
+      cta: { label: "Find a church", href: "/zones" },
+    });
 
-    const pilgrimage = specialEvents.find((e) => e.id === PILGRIMAGE_EVENT_ID);
-    if (pilgrimage && !isEventPast(pilgrimage) && !hasEventStarted(pilgrimage)) {
-      slides.push({
-        key: "pilgrimage",
-        eyebrow: "Holy Land Pilgrimage",
-        title: "Israel, May 24 – 31, 2027 · $3,859",
-        desc: "Reserve your seat with a $500 deposit, due now. Flights from JFK are included.",
-        cta: { label: "See Details & Register", href: pilgrimage.href ?? "/calendar" },
-      });
-    }
-
-    const givingCampaign = GIVING_CAMPAIGNS[0];
-    if (givingCampaign) {
-      slides.push({
-        key: "giving",
-        eyebrow: givingCampaign.eyebrow,
-        title: givingCampaign.title,
-        desc: givingCampaign.adBlurb,
-        cta: { label: "Give Now", href: "/giving" },
-      });
+    // Upcoming programs, soonest first; each drops off once it is over.
+    const upcoming = specialEvents
+      .filter((e: ChurchEvent) => !e.id.startsWith("cacna-convention-") && !e.recurDay && !e.recurMonthly && !isEventPast(e) && !(e.id === PILGRIMAGE_EVENT_ID && hasEventStarted(e)))
+      .sort((x, y) => x.startLocal.localeCompare(y.startLocal));
+    for (const ev of homePrograms(upcoming, PILGRIMAGE_EVENT_ID, 3)) {
+      slides.push(ev.id === PILGRIMAGE_EVENT_ID
+        ? {
+            key: "pilgrimage",
+            eyebrow: "Holy Land Pilgrimage",
+            title: "Israel, May 24 – 31, 2027 · $3,859",
+            desc: "Reserve your seat with a $500 deposit, due now. Flights from JFK are included.",
+            cta: { label: "See Details & Register", href: ev.href ?? "/calendar" },
+          }
+        : {
+            key: ev.id,
+            eyebrow: "Upcoming Program",
+            title: ev.title,
+            long: ev.title.length > 24,
+            desc: `${ev.dateLabel} · ${ev.timeLabel}`,
+            cta: { label: "Program Details", href: ev.href ?? "/calendar" },
+          });
     }
 
     const latestPost: HeroPost | undefined = latestFromServer ?? [...POSTS]
@@ -135,11 +138,23 @@ function useSlides(latestFromServer?: HeroPost): Slide[] {
         key: "news",
         eyebrow: "Latest News",
         title: latestPost.title,
+        long: latestPost.title.length > 24,
         desc: latestPost.excerpt,
         cta: { label: "Read the Post", href: latestPost.href ?? `/blog/${latestPost.slug}` },
         inlineImage: latestPost.image && isPortrait
           ? { src: latestPost.image.url, alt: latestPost.image.alt }
           : undefined,
+      });
+    }
+
+    const givingCampaign = GIVING_CAMPAIGNS[0];
+    if (givingCampaign) {
+      slides.push({
+        key: "giving",
+        eyebrow: givingCampaign.eyebrow,
+        title: givingCampaign.title,
+        desc: givingCampaign.adBlurb,
+        cta: { label: "Give Now", href: "/giving" },
       });
     }
 
@@ -286,7 +301,7 @@ export function Hero({ latestPost }: { latestPost?: HeroPost } = {}) {
                 sharper contrast against the video. */}
             <h1 style={{
               fontFamily: "var(--font-display)", fontWeight: 800,
-              fontSize: "clamp(44px,9vw,116px)", lineHeight: 0.96, letterSpacing: "-0.035em",
+              fontSize: slide.long ? "clamp(30px,5.4vw,76px)" : "clamp(44px,9vw,116px)", lineHeight: slide.long ? 1.06 : 0.96, letterSpacing: "-0.035em",
               margin: "0", color: "#fff", textWrap: "balance",
               WebkitTextStroke: "1px rgba(255,255,255,.6)",
               textShadow: "0 2px 10px rgba(0,0,0,.65), 0 14px 40px rgba(0,0,0,.5)",
