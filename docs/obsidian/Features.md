@@ -14,7 +14,7 @@ Related: [[Project]] · [[Architecture]] · [[Changelog]]
 
 - Homepage: carousel (welcome, convention, mission, upcoming programs, latest post, giving), welcome message from the
   Regional Superintendent, 50th anniversary section, photo marquee, Watch
-  (video) section, Upcoming Programs, Latest News
+  (video) section, Upcoming Programs, Latest News (picture tiles)
 - About — CACNA's regional story (rewritten to read as a region, not a
   single church)
 - Ministries directory — interactive directory of department histories
