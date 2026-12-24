@@ -50,42 +50,7 @@ export function Convention2027({ cy, ev, isPast, nowTiers }: {
         {isPast && <p className="cv-what">This convention has ended.</p>}
       </CampHero>
 
-      {cy.scripture?.text && (
-        <section className="cv-verse">
-          <blockquote>
-            <p>{cy.scripture.text}</p>
-            <cite>{cy.scripture.reference}</cite>
-          </blockquote>
-        </section>
-      )}
-
-      <section className="cv-week" aria-labelledby="cv-week">
-        <h2 id="cv-week">Six days together</h2>
-        <ol>
-          {sessions.map((s) => {
-            const [name, date] = s.day.split(" · ");
-            return (
-              <li key={s.day}>
-                <p className="cv-date"><b>{date.split(" ")[1]}</b> {name}<span className="cv-sr">, July</span></p>
-                <div><h3>{s.label}</h3><p>{s.desc}</p></div>
-              </li>
-            );
-          })}
-        </ol>
-      </section>
-
-      <section className="cv-nights">
-        <h2>Every night, a combined revival for all.</h2>
-        <div className="cv-photos">
-          {PHOTOS.map((p) => (
-            <figure key={p.src}>
-              <Image src={p.src} alt={p.alt} width={p.w} height={p.h} sizes="(max-width: 760px) 100vw, 60vw" />
-              <figcaption>Convention {p.year}</figcaption>
-            </figure>
-          ))}
-        </div>
-      </section>
-
+      {/* Registration comes first: this is where the ads and flyers lead. */}
       {windows.length > 0 && (
         <section className="cv-fees" aria-labelledby="cv-fees">
           <div className="cv-fees-now">
@@ -123,6 +88,42 @@ export function Convention2027({ cy, ev, isPast, nowTiers }: {
           </table>
         </section>
       )}
+
+      {cy.scripture?.text && (
+        <section className="cv-verse">
+          <blockquote>
+            <p>{cy.scripture.text}</p>
+            <cite>{cy.scripture.reference}</cite>
+          </blockquote>
+        </section>
+      )}
+
+      <section className="cv-week" aria-labelledby="cv-week">
+        <h2 id="cv-week">Six days together</h2>
+        <ol>
+          {sessions.map((s) => {
+            const [name, date] = s.day.split(" · ");
+            return (
+              <li key={s.day}>
+                <p className="cv-date"><b>{date.split(" ")[1]}</b> {name}<span className="cv-sr">, July</span></p>
+                <div><h3>{s.label}</h3><p>{s.desc}</p></div>
+              </li>
+            );
+          })}
+        </ol>
+      </section>
+
+      <section className="cv-nights">
+        <h2>Every night, a combined revival for all.</h2>
+        <div className="cv-photos">
+          {PHOTOS.map((p) => (
+            <figure key={p.src}>
+              <Image src={p.src} alt={p.alt} width={p.w} height={p.h} sizes="(max-width: 760px) 100vw, 60vw" />
+              <figcaption>Convention {p.year}</figcaption>
+            </figure>
+          ))}
+        </div>
+      </section>
 
       <section className="cv-plan" aria-labelledby="cv-plan">
         <h2 id="cv-plan">Plan your trip</h2>
