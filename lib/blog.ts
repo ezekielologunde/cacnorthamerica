@@ -34,7 +34,9 @@ export interface BlogPost {
   /** Who published it (one or more). Empty falls back to "CACNA". */
   authors?: BlogAuthor[];
   /** A YouTube video shown above the text (click-to-play), with its credit. */
-  video?: { id: string; title: string; channel: string; channelUrl: string };
+  /** `largeStill`: set only when YouTube serves maxresdefault.jpg for this id
+   *  (a missing one comes back as a grey placeholder picture, not an error). */
+  video?: { id: string; title: string; channel: string; channelUrl: string; largeStill?: boolean };
   /** A Spotify episode shown as an embedded player above the text. */
   spotify?: { episodeUrl: string; title: string };
   body: string[];
@@ -380,6 +382,7 @@ const RAW_POSTS: Omit<BlogPost, "categoryColor" | "accent">[] = [
     readTime: "3 min read",
     video: {
       id: "eRYo76wMwAk",
+      largeStill: true,
       title: "The Mistakes That Almost Cost Him His Ministry | Pastor Dr. T.A.O. Agbeja | Ancient Alters #0001",
       channel: "Ancient Alters, What Alters You?",
       channelUrl: "https://www.youtube.com/@WhatAltersYou",

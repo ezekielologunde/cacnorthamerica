@@ -5,15 +5,14 @@ import { homeNews, postPicture, shortTitle } from "@/lib/homePage";
 import "./home-mobile.css";
 
 function NewsTile({ p, lead }: { p: BlogPost; lead?: boolean }) {
-  // The lead tile is large, so a video post asks for the full-size still and
-  // falls back to the small one underneath if YouTube has no full-size file.
-  const small = postPicture(p)?.url;
-  const layers = lead && !p.image && p.video
-    ? `url(https://i.ytimg.com/vi/${p.video.id}/maxresdefault.jpg), url(${small})`
-    : small && `url(${small})`;
+  // The lead tile is large, so it takes the full-size video still when the
+  // post says YouTube has one.
+  const url = lead && !p.image && p.video?.largeStill
+    ? `https://i.ytimg.com/vi/${p.video.id}/maxresdefault.jpg`
+    : postPicture(p)?.url;
   return (
     <Link href={p.href ?? `/blog/${p.slug}`} className="news-tile" data-lead={lead || undefined}>
-      <span aria-hidden className="news-tile-picture" style={layers ? { backgroundImage: layers } : { background: p.accent }} />
+      <span aria-hidden className="news-tile-picture" style={url ? { backgroundImage: `url("${url.replace(/["\\\n]/g, encodeURIComponent)}")` } : { background: p.accent }} />
       <span className="news-tile-words">
         <span className="news-tile-tag" style={{ background: p.categoryColor, color: badgeTextColor(p.categoryColor) }}>{p.category}</span>
         <h3>{shortTitle(p.title)}</h3>
