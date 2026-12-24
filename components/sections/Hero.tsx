@@ -185,7 +185,11 @@ function useIsNarrowViewport(breakpoint: number): boolean {
 
 export function Hero({ latestPost }: { latestPost?: HeroPost } = {}) {
   const ref = useRef<HTMLElement>(null);
-  const reduce = useReducedMotion();
+  // The server cannot know the motion setting, so the first client render
+  // must match its HTML; the real setting applies once hydrated.
+  const hydrated = useSyncExternalStore(() => () => {}, () => true, () => false);
+  const prefersReduced = useReducedMotion();
+  const reduce = hydrated && prefersReduced;
   const narrow = useIsNarrowViewport(640);
   const slides = useSlides(latestPost);
 
@@ -236,7 +240,7 @@ export function Hero({ latestPost }: { latestPost?: HeroPost } = {}) {
         position: "absolute", inset: 0, overflow: "hidden",
         backgroundImage: `url(${HERO_BG_VIDEO.poster})`, backgroundSize: "cover", backgroundPosition: "center",
       }}>
-        {!reduce && !narrow && (
+        {hydrated && !reduce && !narrow && (
           <iframe
             src={`https://www.youtube-nocookie.com/embed/${HERO_BG_VIDEO.videoId}?autoplay=1&mute=1&loop=1&playlist=${HERO_BG_VIDEO.videoId}&start=${HERO_BG_VIDEO.start}&controls=0&showinfo=0&modestbranding=1&rel=0&iv_load_policy=3&playsinline=1`}
             title={HERO_BG_VIDEO.alt}
