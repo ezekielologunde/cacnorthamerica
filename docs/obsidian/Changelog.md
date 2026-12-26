@@ -2,13 +2,17 @@
 project: cacnorthamerica
 type: changelog
 status: active
-last_updated: 2026-12-24
+last_updated: 2026-12-26
 tags: [project/cacnorthamerica]
 ---
 
 # Changelog
 
 Related: [[Project]] · [[Decisions]] · [[Features]] · [[Payments]] · [[Security]]
+
+## 2026-12-26 -- 21 Days of Prayer & Fasting 2027
+
+- Event, page (`/events/prayer-fasting-2027`), flyer and sitemap line. New optional `daily` field on events: the calendar invite repeats nightly while the listing spans the whole series. Session length of one hour is assumed (the flyer gives only the start).
 
 ## 2026-12-24 -- Front page error for visitors with motion turned off
 

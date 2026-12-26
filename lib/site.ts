@@ -91,6 +91,7 @@ export const ROUTES: { path: string; priority: number }[] = [
   { path: "/events/prayer-breakfast-2026", priority: 0.5 },
   { path: "/events/cacna-50th-anniversary-2026", priority: 0.6 },
   { path: "/events/ministers-retreat-2027", priority: 0.6 },
+  { path: "/events/prayer-fasting-2027", priority: 0.6 },
   { path: "/events/beyond-the-swipe-2026", priority: 0.5 },
   { path: "/events/hope-for-all-summit-2026", priority: 0.5 },
   { path: "/events/prayer-breakfast-2026", priority: 0.5 },
