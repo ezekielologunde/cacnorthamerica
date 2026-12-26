@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { Reveal } from "@/components/ui/Reveal";
 import { specialEvents, splitByDate, hasEventStarted, type ChurchEvent } from "@/lib/events";
@@ -7,7 +8,7 @@ import "./home-mobile.css";
  *  the static list alone is the fallback. */
 export function UpcomingPrograms({ events: allEvents = specialEvents }: { events?: ChurchEvent[] } = {}) {
   const { upcoming } = splitByDate(allEvents);
-  const events = upcoming.filter((e) => !hasEventStarted(e)).slice(0, 4);
+  const events = upcoming.filter((e) => !hasEventStarted(e) || e.daily).slice(0, 4);
 
   if (events.length === 0) return null;
 
@@ -31,6 +32,9 @@ export function UpcomingPrograms({ events: allEvents = specialEvents }: { events
                 borderRadius: 22, padding: 26, display: "flex", gap: 20, alignItems: "flex-start",
                 boxShadow: "0 10px 26px rgba(18,20,30,.06)", height: "100%",
               }}>
+                {ev.flyer ? (
+                  <Image src={ev.flyer} alt="" width={64} height={80} sizes="64px" style={{ flexShrink: 0, borderRadius: 10, display: "block" }} />
+                ) : (
                 <div style={{
                   flexShrink: 0, width: 64, height: 64, borderRadius: 16,
                   background: "linear-gradient(150deg,var(--flame),var(--red))",
@@ -40,6 +44,7 @@ export function UpcomingPrograms({ events: allEvents = specialEvents }: { events
                   <span style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: "1px" }}>{ev.month}</span>
                   <span style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: 22, lineHeight: 1 }}>{ev.day}</span>
                 </div>
+                )}
                 <div style={{ minWidth: 0 }}>
                   <h3 style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: 19, letterSpacing: "-.2px", lineHeight: 1.25, margin: "0 0 6px" }}>{ev.title}</h3>
                   <p style={{ fontSize: 13.5, color: "var(--ink-soft)", lineHeight: 1.5, margin: "0 0 8px", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{ev.desc}</p>

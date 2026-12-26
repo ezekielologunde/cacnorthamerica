@@ -4,6 +4,7 @@ import { FooterExperience } from "@/components/sections/FooterExperience";
 import { Reveal } from "@/components/ui/Reveal";
 import { MonthCalendar } from "@/components/calendar/MonthCalendar";
 import { IconBadge } from "@/components/ui/IconBadge";
+import Image from "next/image";
 import Link from "next/link";
 import { CalendarPlus, Download, Circle, ArrowDown, Users, BookOpen, GraduationCap, HeartHandshake } from "lucide-react";
 import { specialEvents, annualMoments, googleCalUrl, icsDataUri, splitByDate, PILGRIMAGE_EVENT_ID, type ChurchEvent } from "@/lib/events";
@@ -191,10 +192,16 @@ export default async function CalendarPage({
             {upcomingSpecial.map((ev, i) => (
               <Reveal key={ev.id} delay={i * 90}>
                 <div className="card-lift" style={{ display: "flex", flexWrap: "wrap", gap: "clamp(20px,3vw,36px)", alignItems: "center", background: "rgba(245,246,250,.05)", borderRadius: 24, padding: "clamp(22px,3vw,32px)", border: "1px solid rgba(245,246,250,.1)" }}>
+                  {ev.flyer ? (
+                    <Link href={ev.href ?? "/calendar"} aria-label={`Flyer: ${ev.title}`} style={{ flexShrink: 0, display: "block" }}>
+                      <Image src={ev.flyer} alt="" width={160} height={200} sizes="160px" style={{ borderRadius: 14, display: "block" }} />
+                    </Link>
+                  ) : (
                   <div style={{ flexShrink: 0, width: 104, height: 104, borderRadius: 20, background: "linear-gradient(150deg,var(--flame),var(--red))", color: "#fff", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", lineHeight: 1, boxShadow: "0 14px 30px rgba(200,30,58,.3)" }}>
                     <span style={{ fontSize: 14, fontWeight: 700, letterSpacing: "1.5px" }}>{ev.month}</span>
                     <span style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: 44 }}>{ev.day}</span>
                   </div>
+                  )}
                   <div style={{ flex: "1 1 280px", minWidth: 0 }}>
                     <h3 style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: "clamp(22px,2.6vw,30px)", letterSpacing: "-.5px", color: "var(--cream)", margin: "0 0 6px" }}>{ev.title}</h3>
                     <div style={{ fontSize: 14, fontWeight: 700, color: "var(--gold)", marginBottom: 10 }}>{ev.dateLabel} · {ev.timeLabel}</div>

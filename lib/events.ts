@@ -16,6 +16,9 @@ export interface ChurchEvent {
   /** Local wall-clock start/end in YYYYMMDDTHHMMSS (interpreted in America/New_York). */
   startLocal: string;
   endLocal: string;
+  /** For a nightly series: `startLocal`/`endLocal` span the whole series, while a
+   *  calendar invite gets one session ending at `sessionEndLocal`, repeated daily. */
+  daily?: { sessionEndLocal: string; count: number };
   recurDay?: "SU" | "WE" | "FR";
   /** Monthly recurrence — "3SA" for 3rd Saturday, "3FR" for 3rd Friday, "-1" for last day of month. */
   recurMonthly?: string;
@@ -27,6 +30,8 @@ export interface ChurchEvent {
   location?: string;
   /** Optional decorative photo for event cards — local /public path or external URL. */
   image?: string;
+  /** A small (320x400) copy of the event's own flyer in /public, for lists and banners. */
+  flyer?: string;
 }
 
 /**
@@ -144,6 +149,17 @@ export const specialEvents: ChurchEvent[] = [
     href: "/events/prayer-breakfast-2026", navLabel: "Prayer Breakfast",
   },
   {
+    id: "prayer-fasting-2027",
+    title: "21 Days of Prayer & Fasting: Greater Glory. Greater Impact.",
+    desc: "The Youth and Young Adults Ministry's 21 days of prayer and fasting on Haggai 2:9, with daily prayer at 9:00 PM ET on Zoom. Grand finale: Here in His Presence, an overnight prayer gathering at CAC Village, January 22–23.",
+    dateLabel: "January 3–23, 2027", timeLabel: "9:00 PM ET nightly · On Zoom", month: "JAN", day: "03",
+    startLocal: "20270103T210000", endLocal: "20270123T235900",
+    daily: { sessionEndLocal: "20270103T220000", count: 21 },
+    location: "https://zoom.us/j/8900731751 (Meeting ID 890 073 1751, Passcode CAC)",
+    href: "/events/prayer-fasting-2027", navLabel: "21 Days of Prayer",
+    flyer: "/images/prayer-fasting-2027-thumb.jpg",
+  },
+  {
     id: "operation-impact-brazil-2026",
     title: "Operation Impact Brazil: Preparing the Ground",
     desc: "A 3-day encounter and Zoom prayer meeting hosted by the CAC North America Empowerment Department. \"For a great and effective door has opened to me, and there are many adversaries\" (1 Corinthians 16:9). With Pastor Dr. T.A.O. Agbeja, Regional Superintendent, CAC Latunde Region; Pastor S.O. Oladele, President, CAC Nigeria & Overseas; and Pastor Z.O. Oloba, Regional Revivalist.",
@@ -188,6 +204,7 @@ export const annualMoments: AnnualMoment[] = [
 ];
 
 function recurRule(ev: ChurchEvent): string | null {
+  if (ev.daily) return `RRULE:FREQ=DAILY;COUNT=${ev.daily.count}`;
   if (ev.recurDay) return `RRULE:FREQ=WEEKLY;BYDAY=${ev.recurDay}`;
   if (ev.recurMonthly === "-1") return "RRULE:FREQ=MONTHLY;BYMONTHDAY=-1";
   if (ev.recurMonthly) return `RRULE:FREQ=MONTHLY;BYDAY=${ev.recurMonthly}`;
@@ -199,7 +216,7 @@ export function googleCalUrl(ev: ChurchEvent): string {
   const params = new URLSearchParams({
     action: "TEMPLATE",
     text: ev.title,
-    dates: `${ev.startLocal}/${ev.endLocal}`,
+    dates: `${ev.startLocal}/${ev.daily?.sessionEndLocal ?? ev.endLocal}`,
     details: ev.desc,
     location: ev.location ?? LOCATION,
     ctz: TZ,
@@ -222,7 +239,7 @@ export function icsDataUri(ev: ChurchEvent): string {
     `UID:${ev.id}@cacnorthamerica.com`,
     "DTSTAMP:20260101T000000Z",
     `DTSTART;TZID=${TZ}:${ev.startLocal}`,
-    `DTEND;TZID=${TZ}:${ev.endLocal}`,
+    `DTEND;TZID=${TZ}:${ev.daily?.sessionEndLocal ?? ev.endLocal}`,
     ...(rule ? [rule] : []),
     `SUMMARY:${ev.title}`,
     `DESCRIPTION:${ev.desc}`,
