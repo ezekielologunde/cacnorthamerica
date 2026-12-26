@@ -20,6 +20,11 @@ export async function generateMetadata(): Promise<Metadata> {
     description:
       "CACNA Youth and Young Adults Ministry: 21 days of prayer and fasting, January 3–23, 2027, 9:00 PM ET nightly on Zoom. Haggai 2:9.",
     alternates: { canonical: `${SITE_URL}${PATH}` },
+    openGraph: {
+      title: "21 Days of Prayer & Fasting 2027",
+      url: `${SITE_URL}${PATH}`,
+      images: [{ url: "/images/prayer-fasting-2027-flyer.jpg", width: 1122, height: 1402 }],
+    },
   };
 }
 

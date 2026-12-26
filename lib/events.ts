@@ -30,6 +30,8 @@ export interface ChurchEvent {
   location?: string;
   /** Optional decorative photo for event cards — local /public path or external URL. */
   image?: string;
+  /** The event's own flyer, a portrait (4:5) file in /public. */
+  flyer?: string;
 }
 
 /**
@@ -155,6 +157,7 @@ export const specialEvents: ChurchEvent[] = [
     daily: { sessionEndLocal: "20270103T220000", count: 21 },
     location: "https://zoom.us/j/8900731751 (Meeting ID 890 073 1751, Passcode CAC)",
     href: "/events/prayer-fasting-2027", navLabel: "21 Days of Prayer",
+    flyer: "/images/prayer-fasting-2027-flyer.jpg",
   },
   {
     id: "operation-impact-brazil-2026",

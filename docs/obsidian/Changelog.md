@@ -13,6 +13,7 @@ Related: [[Project]] · [[Decisions]] · [[Features]] · [[Payments]] · [[Secur
 ## 2026-12-26 -- 21 Days of Prayer & Fasting 2027
 
 - Event, page (`/events/prayer-fasting-2027`), flyer and sitemap line. New optional `daily` field on events: the calendar invite repeats nightly while the listing spans the whole series. Session length of one hour is assumed (the flyer gives only the start).
+- New optional `flyer` field on events: shown on the front banner, Upcoming Programs, the calendar card and the announcement strip. A nightly series stays in Upcoming Programs after it starts. The youth site (repo yyam) lists it too.
 
 ## 2026-12-24 -- Front page error for visitors with motion turned off
 

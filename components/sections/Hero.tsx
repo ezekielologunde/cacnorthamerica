@@ -121,6 +121,7 @@ function useSlides(latestFromServer?: HeroPost): Slide[] {
             title: ev.title,
             long: ev.title.length > 24,
             desc: `${ev.dateLabel} · ${ev.timeLabel}`,
+            flyer: ev.flyer ? { src: ev.flyer, alt: ev.title, href: ev.href ?? "/calendar" } : undefined,
             cta: { label: "Program Details", href: ev.href ?? "/calendar" },
           });
     }

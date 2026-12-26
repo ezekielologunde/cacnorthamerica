@@ -1,6 +1,7 @@
 'use client';
 import { useState, useEffect } from 'react';
 import { usePathname } from 'next/navigation';
+import Image from 'next/image';
 import Link from 'next/link';
 import { specialEvents, splitByDate, type ChurchEvent } from '@/lib/events';
 
@@ -124,6 +125,9 @@ export function SiteOverlays({ bannerAnn }: { bannerAnn?: BannerAnn | null }) {
         >
           <div aria-hidden style={{ width: 10, height: 10, borderRadius: '50%', background: 'var(--gold)', flexShrink: 0 }} />
           <div key={currentBarEvent.id} style={{ display: 'flex', alignItems: 'center', gap: 14, flex: 1, minWidth: 0, animation: 'barFade .5s ease' }}>
+            {currentBarEvent.flyer && (
+              <Image src={currentBarEvent.flyer} alt="" width={36} height={45} sizes="36px" style={{ flexShrink: 0, borderRadius: 4, display: 'block' }} />
+            )}
             {/* Title may truncate; the date never does (WCAG 1.4.10 reflow). */}
             <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', color: 'rgba(245,246,250,.9)' }}>
               <span style={{ display: 'block', fontSize: 'clamp(13px,3.6vw,17px)', fontWeight: 800, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
