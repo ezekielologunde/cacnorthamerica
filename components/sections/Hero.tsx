@@ -117,7 +117,7 @@ function useSlides(latestFromServer?: HeroPost): Slide[] {
           }
         : {
             key: ev.id,
-            eyebrow: "Upcoming Program",
+            eyebrow: ev.daily ? "Prayer & Fasting" : "Upcoming Program",
             title: ev.title,
             long: ev.title.length > 24,
             desc: `${ev.dateLabel} · ${ev.timeLabel}`,

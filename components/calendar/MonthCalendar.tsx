@@ -1,5 +1,6 @@
 "use client";
 import { useMemo, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, CalendarDays } from "lucide-react";
 import type { ChurchEvent } from "@/lib/events";
@@ -42,11 +43,15 @@ export function MonthCalendar({ events }: { events: ChurchEvent[] }) {
   const now = useMemo(() => new Date(), []);
   const soonest = useMemo(() => {
     const sorted = [...events].sort((a, b) => a.startLocal.localeCompare(b.startLocal));
-    const upcoming = sorted.find((e) => e.startLocal.slice(0, 8) >= `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, "0")}${String(now.getDate()).padStart(2, "0")}`);
-    return upcoming ?? sorted[sorted.length - 1] ?? null;
+    // Event times are Eastern, so "today" is too (and server and browser agree).
+    const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" }).format(now).replaceAll("-", "");
+    // The first event not yet over; one already under way opens on today.
+    const next = sorted.find((e) => (e.endLocal || e.startLocal).slice(0, 8) >= today);
+    if (next) return next.startLocal.slice(0, 8) > today ? next.startLocal : today;
+    return sorted[sorted.length - 1]?.startLocal ?? today;
   }, [events, now]);
 
-  const initial = soonest ? parseYMD(soonest.startLocal) : { y: now.getFullYear(), m: now.getMonth() + 1, d: now.getDate() };
+  const initial = parseYMD(soonest);
   const [viewYear, setViewYear] = useState(initial.y);
   const [viewMonth, setViewMonth] = useState(initial.m); // 1-indexed
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
@@ -172,6 +177,9 @@ export function MonthCalendar({ events }: { events: ChurchEvent[] }) {
         <div style={{ marginTop: 22, paddingTop: 20, borderTop: "1px solid var(--line)", display: "flex", flexDirection: "column", gap: 12 }}>
           {selectedEvents.map((ev) => (
             <div key={ev.id} style={{ display: "flex", alignItems: "flex-start", gap: 14, background: "var(--cream)", borderRadius: 16, padding: "16px 18px" }}>
+              {ev.flyer && (
+                <Image src={ev.flyer} alt="" width={64} height={80} sizes="64px" style={{ flexShrink: 0, borderRadius: 8, display: "block" }} />
+              )}
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: 16, color: "var(--ink)", marginBottom: 3 }}>{ev.title}</div>
                 <div style={{ fontSize: 13, color: "var(--red)", fontWeight: 700, marginBottom: 6 }}>{ev.dateLabel} · {ev.timeLabel}</div>
