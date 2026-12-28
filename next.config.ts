@@ -158,6 +158,11 @@ const nextConfig: NextConfig = {
       { source: "/leadership/j-a-sanya", destination: "/leadership/past", permanent: true },
       { source: "/leadership/j-a-medaiyese", destination: "/leadership/past", permanent: true },
       { source: "/leadership/gabriel-o-olaoye", destination: "/leadership/past", permanent: true },
+      // Also reported as "not found" (Search Console, 2026-12-27). Temporary,
+      // so a bio page can return under the same address later.
+      ...["emmanuel-o-olagunju", "isaac-b-akinyele", "paul-o-bandele", "joseph-olawale", "samuel-o-oladele"].map(
+        (slug) => ({ source: `/leadership/${slug}`, destination: "/leadership", permanent: false }),
+      ),
 
       // The old WordPress site (cacnorthamerica.com, retired 2026-11) is still
       // indexed by Google. Send its URLs to the closest page here so search
