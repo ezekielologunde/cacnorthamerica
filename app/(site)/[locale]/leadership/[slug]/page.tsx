@@ -14,7 +14,13 @@ export const revalidate = 3600;
 
 // Old addresses Search Console reports as not found (2026-12-27). Checked only
 // after the lookup, so a profile published under one of these names wins.
-const RETIRED_SLUGS = new Set(["emmanuel-o-olagunju", "isaac-b-akinyele", "paul-o-bandele", "joseph-olawale", "samuel-o-oladele"]);
+const RETIRED_SLUGS = new Map([
+  ["emmanuel-o-olagunju", "/leadership"],
+  ["isaac-b-akinyele", "/leadership/isaac-babalola-akinyele"],
+  ["paul-o-bandele", "/leadership/paul-olorunfemi-bandele"],
+  ["joseph-olawale", "/leadership"],
+  ["samuel-o-oladele", "/leadership"],
+]);
 
 const CATEGORY_LABEL: Record<string, string> = {
   cacna_regional: "CACNA Regional Leadership",
@@ -48,8 +54,11 @@ export default async function LeaderProfilePage({ params }: { params: Promise<{ 
   setRequestLocale(locale);
 
   const result = await getLeaderBySlug(slug);
-  if (!result && RETIRED_SLUGS.has(slug)) redirect("/leadership");
-  if (!result) notFound();
+  if (!result) {
+    const moved = RETIRED_SLUGS.get(slug);
+    if (moved) redirect(moved);
+    notFound();
+  }
 
   const { leader, roles } = result;
 
