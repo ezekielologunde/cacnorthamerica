@@ -3,7 +3,7 @@ import { FooterExperience } from "@/components/sections/FooterExperience";
 import { Reveal } from "@/components/ui/Reveal";
 import { ImageLightbox } from "@/components/ui/ImageLightbox";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { ArrowLeft, Mail, Phone, MapPin } from "lucide-react";
 import { getLeaderBySlug } from "@/lib/leaders";
 import { setRequestLocale } from "next-intl/server";
@@ -11,6 +11,10 @@ import { SITE_URL } from "@/lib/site";
 import { initials } from "@/lib/initials";
 
 export const revalidate = 3600;
+
+// Old addresses Search Console reports as not found (2026-12-27). Checked only
+// after the lookup, so a profile published under one of these names wins.
+const RETIRED_SLUGS = new Set(["emmanuel-o-olagunju", "isaac-b-akinyele", "paul-o-bandele", "joseph-olawale", "samuel-o-oladele"]);
 
 const CATEGORY_LABEL: Record<string, string> = {
   cacna_regional: "CACNA Regional Leadership",
@@ -44,6 +48,7 @@ export default async function LeaderProfilePage({ params }: { params: Promise<{ 
   setRequestLocale(locale);
 
   const result = await getLeaderBySlug(slug);
+  if (!result && RETIRED_SLUGS.has(slug)) redirect("/leadership");
   if (!result) notFound();
 
   const { leader, roles } = result;
