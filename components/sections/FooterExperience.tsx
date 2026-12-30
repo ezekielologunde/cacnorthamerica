@@ -10,7 +10,8 @@ import { InstagramIcon, TikTokIcon, XIcon, YoutubeIcon } from '@/components/ui/S
 import { haptic } from '@/lib/haptics';
 import { Phone, Mail, MapPin, ArrowUp, ArrowRight } from 'lucide-react';
 import { NewsletterForm } from '@/components/sections/NewsletterForm';
-import { navGroups, linksFor, navText, isExternalHref, conventionCtaHref, FOOTER_LEGAL, type NavText } from '@/lib/nav';
+import { navGroups, linksFor, navText, isExternalHref, conventionCtaHref, nextConvention, FOOTER_LEGAL, type NavText } from '@/lib/nav';
+import { dateRangeLabel } from '@/lib/conventions';
 import { SITE } from '@/lib/site';
 import { CACNA_X_URL, youthSocialLinks, type SocialPlatform } from '@/lib/youthSocials';
 import '@/components/navigation/chrome-mobile.css';
@@ -104,8 +105,8 @@ export function FooterExperience() {
                 </Link>
               </div>
 
-              <Link href="/events/cacna-50th-anniversary-2026" className="ft-badge">
-                {t('anniversaryBadge')}
+              <Link href={nextConvention.href} className="ft-badge">
+                {t('nextConventionBadge', { dates: dateRangeLabel(nextConvention) })}
               </Link>
             </div>
 
