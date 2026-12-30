@@ -509,6 +509,22 @@ const RAW_POSTS: Omit<BlogPost, "categoryColor" | "accent">[] = [
     ],
   },
   {
+    slug: "cac-sao-paulo-district-inaugurated",
+    title: "A New CAC District in São Paulo, Brazil",
+    excerpt:
+      "On November 19, 2026, Christ Apostolic Church inaugurated a district in São Paulo and inducted its district superintendent.",
+    date: "November 19, 2026",
+    dateIso: "2026-11-19",
+    category: "Ministry Update",
+    readTime: "1 min read",
+    body: [
+      "On **November 19, 2026**, Christ Apostolic Church officially inaugurated a district in São Paulo, Brazil, and inducted its district superintendent. The CAC assembly in Rio de Janeiro serves under the new district.",
+      "The service was part of a visit by ministers from the region, with delegates from the United States and Canada joining the church in Brazil. The visit also included a revival in São Paulo.",
+      "Brazil became part of Latunde Region in January 2024. You can read that story in [CAC in Brazil Joins Latunde Region](https://cacna.org/blog/cac-in-brazil-joins-latunde-region).",
+      "The services were streamed on the [CACNA YouTube channel](https://www.youtube.com/watch?v=666iba0uYKw).",
+    ],
+  },
+  {
     slug: "cac-in-brazil-joins-latunde-region",
     title: "CAC in Brazil Joins Latunde Region",
     excerpt:
