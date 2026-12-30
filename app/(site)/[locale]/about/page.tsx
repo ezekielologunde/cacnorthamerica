@@ -83,7 +83,7 @@ export default async function AboutPage({
           <Reveal delay={80}>
             <h1 style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: "clamp(38px,7vw,96px)", letterSpacing: "-2px", color: "var(--ink)", margin: "18px 0", lineHeight: .92 }}>
               One movement.<br />
-              <span style={{ color: "var(--red)" }}>Every corner of North America.</span>
+              <span style={{ color: "var(--red)" }}>Every corner of North &amp; South America.</span>
             </h1>
           </Reveal>
           <Reveal delay={160}>
@@ -187,7 +187,7 @@ export default async function AboutPage({
             <Reveal>
               <div style={{ fontSize: 13, fontWeight: 700, letterSpacing: "2px", textTransform: "uppercase", color: "var(--red)", marginBottom: 12 }}>Christ Apostolic Church across North America</div>
               <p style={{ fontSize: 17, color: "var(--ink-soft)", lineHeight: 1.75, margin: 0 }}>
-                Every July, the family gathers as one at the Annual Convention — CAC Village, Blue Ridge Summit, Pennsylvania — for six days of worship, teaching, and fellowship, onsite and online.
+                Every July, the family gathers as one at the Annual Convention — CAC Village (City of Prayer), Blue Ridge Summit, Pennsylvania — for six days of worship, teaching, and fellowship, onsite and online.
               </p>
             </Reveal>
             <Reveal delay={120}>

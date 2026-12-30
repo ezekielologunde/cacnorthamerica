@@ -64,7 +64,7 @@ function useSlides(latestFromServer?: HeroPost): Slide[] {
     slides.push({
       key: "welcome",
       title: "Welcome to CACNA",
-      desc: "The corporate home of Christ Apostolic Church across North America — part of a global family headquartered in Nigeria.",
+      desc: "The corporate home of Christ Apostolic Church across North & South America (Latunde Region) — part of a global family headquartered in Nigeria.",
       cta: { label: "About CACNA", href: "/about" },
       quickLinks: [
         { label: "Our Ministries", href: "/ministries" },

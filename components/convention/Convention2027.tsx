@@ -45,7 +45,7 @@ export function Convention2027({ cy, ev, isPast, nowTiers }: {
       <CampHero>
         <h1>Lessons from Israel’s History</h1>
         <p className="cv-when">{dateRangeLabel(cy)}</p>
-        <p className="cv-what">The CACNA Annual Convention, at CAC Village in Blue Ridge Summit, Pennsylvania.</p>
+        <p className="cv-what">The CACNA Annual Convention, at CAC Village (City of Prayer) in Blue Ridge Summit, Pennsylvania.</p>
         {open && <div className="cv-act">{register}{priceLine && <span>{priceLine}</span>}</div>}
         {isPast && <p className="cv-what">This convention has ended.</p>}
       </CampHero>
@@ -130,7 +130,7 @@ export function Convention2027({ cy, ev, isPast, nowTiers }: {
         <div className="cv-plan-grid">
           <div>
             <h3>Where</h3>
-            <p>CAC Village<br />14051 Stahley Road<br />Blue Ridge Summit, PA 17214</p>
+            <p>CAC Village (City of Prayer)<br />14051 Stahley Road<br />Blue Ridge Summit, PA 17214</p>
             <a href={mapHref} target="_blank" rel="noopener noreferrer"><MapPin size={18} aria-hidden /> Open in Maps</a>
           </div>
           <div>
