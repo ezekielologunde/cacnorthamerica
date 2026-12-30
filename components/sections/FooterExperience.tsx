@@ -87,7 +87,7 @@ export function FooterExperience() {
                   style={{ borderRadius: 12, objectFit: 'cover', flexShrink: 0 }} />
                 <div style={{ display: 'flex', flexDirection: 'column', lineHeight: 1 }}>
                   <span style={{ fontSize: 10, letterSpacing: '2.5px', textTransform: 'uppercase', color: 'var(--gold)', fontWeight: 700 }}>{t('orgKicker')}</span>
-                  <span style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 22, color: '#fff', marginTop: 4, letterSpacing: '-.3px' }}><RegionName name={t('orgName')} alternate={t('orgRegion')} /></span>
+                  <span className="footer-region" style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 22, color: '#fff', marginTop: 4, letterSpacing: '-.3px' }}><RegionName name={t('orgName')} alternate={t('orgRegion')} /></span>
                 </div>
               </div>
 

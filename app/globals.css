@@ -533,5 +533,6 @@ textarea.reg-input { padding: 12px 14px; }
   42%, 84% { opacity: 1; transform: none; }
   92%, 100% { opacity: 0; transform: translateY(5px); }
 }
-@media (max-width: 480px) { .nav-region { font-size: 15px !important; } }
+@media (max-width: 480px) { .nav-region { font-size: 15px !important; } .footer-region { font-size: 18px !important; } }
+@media (max-width: 359px) { .nav-region { font-size: 13px !important; } }
 @media (prefers-reduced-motion: reduce) { .region-name > span { animation: none !important; } }
