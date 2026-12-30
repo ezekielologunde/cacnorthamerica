@@ -21,6 +21,7 @@ import { latestBlogPost } from "@/lib/blogMerge";
 import { CONVENTION_RECAP_SLUG } from "@/lib/blog";
 import { getPublishedDbEvents } from "@/lib/dbEvents";
 import { specialEvents } from "@/lib/events";
+import { YearAhead } from "@/components/sections/YearAhead";
 import { currentOrNextConvention } from "@/lib/conventions";
 
 // Below-fold sections split into separate JS chunks — browser parses them
@@ -115,10 +116,11 @@ export default async function Home({
       <Nav heroDark />
       {announcements && announcements.length > 0 && <HomepageAnnouncements announcements={announcements} />}
       <Hero latestPost={heroPost} />
-      {/* Phone-first order: what a visitor most often came for (registering
+      {/* Phone-first order: the year's key dates, then what a visitor most often came for (registering
           for the convention, what is coming up, then watching a service)
           sits right under the hero; the photo strip and the
           superintendent's letter follow. */}
+      <YearAhead />
       <ConventionRegister />
       <UpcomingPrograms events={events} />
       <WatchOnline />
