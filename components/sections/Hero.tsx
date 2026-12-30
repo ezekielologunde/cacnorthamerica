@@ -236,7 +236,11 @@ export function Hero({ latestPost }: { latestPost?: HeroPost } = {}) {
           slide; only the text content (below) crossfades between slides.
           The poster paints immediately (and is all reduced-motion visitors
           ever see); the iframe, oversized + centered, is the standard
-          object-fit:cover trick since an <iframe> has no native equivalent. */}
+          object-fit:cover trick since an <iframe> has no native equivalent.
+          It is also 300px taller than the header at both ends: YouTube draws
+          captions and "More videos" at the player's edges and has no setting to
+          turn captions off, so those edges sit out of sight. The clip keeps its
+          size (it fits the width), so nothing is zoomed. */}
       <div aria-hidden style={{
         position: "absolute", inset: 0, overflow: "hidden",
         backgroundImage: `url(${HERO_BG_VIDEO.poster})`, backgroundSize: "cover", backgroundPosition: "center",
@@ -248,8 +252,8 @@ export function Hero({ latestPost }: { latestPost?: HeroPost } = {}) {
             allow="autoplay; encrypted-media"
             style={{
               position: "absolute", top: "50%", left: "50%",
-              width: "177.78vh", height: "56.25vw",
-              minWidth: "100%", minHeight: "100%",
+              width: "max(177.78vh, 100%)",
+              height: "calc(max(56.25vw, 100%) + 600px)",
               transform: "translate(-50%,-50%)",
               border: "none", pointerEvents: "none",
             }}
