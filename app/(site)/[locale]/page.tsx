@@ -50,7 +50,7 @@ const faqJsonLd = {
     {
       "@type": "Question",
       name: "Where is the CACNA Annual Convention held?",
-      acceptedAnswer: { "@type": "Answer", text: "At CAC Village, 14051 Stahley Road, Blue Ridge Summit, PA 17214." },
+      acceptedAnswer: { "@type": "Answer", text: "At CAC Village (City of Prayer), 14051 Stahley Road, Blue Ridge Summit, PA 17214." },
     },
     {
       "@type": "Question",

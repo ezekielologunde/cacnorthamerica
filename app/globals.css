@@ -515,3 +515,23 @@ textarea.reg-input { padding: 12px 14px; }
 
 /* Focus ring on the dark giving panel: the red ring is only ~3:1 on ink, so use gold there (WCAG 1.4.11). Unlayered, so it beats the base rule. */
 .on-dark-panel :focus-visible { outline-color: var(--gold); }
+
+/* Region name in the header and footer. Both names share one grid cell, so the
+   line keeps the width of the longer one and nothing shifts. */
+.region-name { display: grid; white-space: nowrap; }
+.region-name > span { grid-area: 1 / 1; }
+.region-name[data-play] > span:first-child { animation: region-out 4.8s ease-in-out both; }
+.region-name > span:last-child { opacity: 0; }
+.region-name[data-play] > span:last-child { animation: region-in 4.8s ease-in-out both; }
+@keyframes region-out {
+  0%, 32% { opacity: 1; transform: none; }
+  40%, 86% { opacity: 0; transform: translateY(-5px); }
+  94%, 100% { opacity: 1; transform: none; }
+}
+@keyframes region-in {
+  0%, 34% { opacity: 0; transform: translateY(5px); }
+  42%, 84% { opacity: 1; transform: none; }
+  92%, 100% { opacity: 0; transform: translateY(5px); }
+}
+@media (max-width: 480px) { .nav-region { font-size: 15px !important; } }
+@media (prefers-reduced-motion: reduce) { .region-name > span { animation: none !important; } }

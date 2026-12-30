@@ -26,7 +26,7 @@ export function PlanVisit() {
 
           <div style={{ marginTop: 40, paddingTop: 30, borderTop: '1px solid rgba(255,255,255,.14)' }}>
             <span style={{ fontSize: 11.5, fontWeight: 800, letterSpacing: '1.5px', textTransform: 'uppercase', color: 'rgba(245,246,250,.5)' }}>
-              CACNA Regional Office &amp; CAC Village
+              CACNA Regional Office &amp; CAC Village (City of Prayer)
             </span>
             <div style={{ marginTop: 16, display: 'flex', flexDirection: 'column', gap: 14, fontSize: 15.5 }}>
               {[

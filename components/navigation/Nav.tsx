@@ -1,4 +1,5 @@
 'use client';
+import RegionName from '@/components/ui/RegionName';
 import Link from 'next/link';
 import Image from 'next/image';
 import dynamic from 'next/dynamic';
@@ -327,7 +328,7 @@ export function Nav({ dark = false, heroDark = false }: NavProps) {
           <Image src="/images/logo.png" alt={t('logoAlt')} width={42} height={42} style={{ borderRadius: 12, objectFit: 'cover', flexShrink: 0 }} />
           <span style={{ display: 'flex', flexDirection: 'column', lineHeight: 1, minWidth: 0 }}>
             <span className="nav-logo-kicker" style={{ fontSize: 10, letterSpacing: '2.5px', textTransform: 'uppercase', color: barAccent, fontWeight: 700, transition: 'color .4s' }}>{t('orgKicker')}</span>
-            <span style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 19, letterSpacing: '-.3px', marginTop: 3 }}>{t('orgName')}</span>
+            <span className="nav-region" style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 19, letterSpacing: '-.3px', marginTop: 3 }}><RegionName key={pathname} name={t('orgName')} alternate={t('orgRegion')} /></span>
           </span>
         </Link>
 
