@@ -34,31 +34,6 @@ const JOIN_URL = "https://zoom.us/j/8900731751";
 const MEETING_ID = "890 073 1751";
 const PASSCODE = "CAC";
 
-/** Prayer leads from the CACNAYYAM schedule. Phone numbers are deliberately left out. */
-const LEADERS = [
-  ["Sun, Jan 3", "Pastor Browne", "CACFITA", "Brooklyn, NY"],
-  ["Mon, Jan 4", "Evg. Ife", "EDCC", "Canada"],
-  ["Tue, Jan 5", "Pastor Ibironke", "Tampa Zone", "Florida"],
-  ["Wed, Jan 6", "Dcn Jenn", "CACFITA", "New York"],
-  ["Thu, Jan 7", "Pastor Adegoke", "Cornerstone", "Maryland"],
-  ["Fri, Jan 8", "Pastor Ajasin", "Manhattan DCC", "New York"],
-  ["Sat, Jan 9", "Dcn. Essence", "CACFITA", "New York"],
-  ["Sun, Jan 10", "Pastor Ademoye", "Cornerstone", "Ohio"],
-  ["Mon, Jan 11", "Sis. Cynthia", "VOC Canada Zone", "Canada"],
-  ["Tue, Jan 12", "Pastor Soile", "California DCC", "California"],
-  ["Wed, Jan 13", "Pastor Ilufoye", "Baltimore DCC", "Maryland"],
-  ["Thu, Jan 14", "Evg. Jesse", "Washington DCC", "Maryland"],
-  ["Fri, Jan 15", "Evg. Shadare", "Washington DCC", "Maryland"],
-  ["Sat, Jan 16", "Pastor Oyewusi", "CACFITA", "New York"],
-  ["Sun, Jan 17", "Pastor Adjovi", "CACFITA", "New York"],
-  ["Mon, Jan 18", "Pastor John Lord", "NW Zone", "Maryland"],
-  ["Tue, Jan 19", "Evg. Adegoke", "Cornerstone", "Maryland"],
-  ["Wed, Jan 20", "Pastor Bo", "CACFITA", "New York"],
-  ["Thu, Jan 21", "Evg. Adekunle", "Manhattan DCC", "New York"],
-  ["Fri, Jan 22", "Pastor Oladunni", "EDCC", "Bronx, NY"],
-  ["Sat, Jan 23", "Pastor Browne", "CACFITA", "Brooklyn, NY"],
-] as const;
-
 export default async function PrayerFasting2027Page({
   params,
 }: {
@@ -143,33 +118,6 @@ export default async function PrayerFasting2027Page({
             sizes="(max-width: 680px) 100vw, 640px"
             style={{ width: "100%", height: "auto", borderRadius: 16, display: "block" }}
           />
-        </div>
-      </section>
-
-      <section className="mm-sec" style={{ background: "var(--paper)", padding: "clamp(40px,6vw,72px) clamp(20px,5vw,64px)" }}>
-        <div style={{ maxWidth: 820, margin: "0 auto" }}>
-          <h2 style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: "clamp(26px,3.5vw,40px)", color: "var(--ink)", margin: "0 0 20px" }}>Who leads each night</h2>
-          <div style={{ overflowX: "auto" }} tabIndex={0} role="region" aria-label="Prayer lead schedule">
-            <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 15, color: "var(--ink)" }}>
-              <thead>
-                <tr>
-                  {["Date", "Prayer lead", "DCC / Zone", "Location"].map((h) => (
-                    <th key={h} scope="col" style={{ textAlign: "left", padding: "10px 12px", borderBottom: "2px solid var(--ink)" }}>{h}</th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {LEADERS.map(([date, lead, zone, place]) => (
-                  <tr key={date} style={{ borderBottom: "1px solid var(--line)" }}>
-                    <th scope="row" style={{ textAlign: "left", padding: "10px 12px", fontWeight: 600, whiteSpace: "nowrap" }}>{date}</th>
-                    <td style={{ padding: "10px 12px", fontWeight: 700 }}>{lead}</td>
-                    <td style={{ padding: "10px 12px" }}>{zone}</td>
-                    <td style={{ padding: "10px 12px" }}>{place}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
         </div>
       </section>
 
