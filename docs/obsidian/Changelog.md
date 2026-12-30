@@ -10,6 +10,9 @@ tags: [project/cacnorthamerica]
 
 Related: [[Project]] · [[Decisions]] · [[Features]] · [[Payments]] · [[Security]]
 
+## 2026-12-30: Bible studies 41-43
+- Added the blog posts for Studies 41 (Balaam's Blessings), 42 (Leadership Transition and Inheritance) and 43 (Offerings for the Festivals), as published on the Salvation Center site. Study 41's closing paragraph was written for the website, not taken from the manual.
+
 ## 2026-12-26 -- 21 Days of Prayer & Fasting 2027
 
 - Event, page (`/events/prayer-fasting-2027`), flyer and sitemap line. New optional `daily` field on events: the calendar invite repeats nightly while the listing spans the whole series. Session length of one hour is assumed (the flyer gives only the start).
