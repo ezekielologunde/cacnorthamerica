@@ -16,7 +16,7 @@ import { SITE_URL } from "@/lib/site";
 export async function generateMetadata(): Promise<Metadata> {
   return {
     title: "Giving — Christ Apostolic Church North America (CACNA)",
-    description: "Give your tithe or offering online by card, bank or Zelle, or support a project: the CAC Village Pay Off, the Hope For All Initiative, and the CAC Centenary Building Project.",
+    description: "Give or donate your tithe or offering online by card, bank or Zelle, or support a project: the CAC Village Pay Off, the Hope For All Initiative, and the CAC Centenary Building Project.",
     alternates: { canonical: `${SITE_URL}/giving` },
   };
 }

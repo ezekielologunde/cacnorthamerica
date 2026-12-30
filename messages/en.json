@@ -50,6 +50,8 @@
     "gallery": "Gallery",
     "galleryDesc": "Moments from across CACNA",
     "give": "Give",
+    "giveAlt": "Donate",
+    "giveLabelled": "Give (Donate)",
     "contact": "Contact",
     "store": "Store",
     "search": "Search",
@@ -81,7 +83,7 @@
     "aboutConvention": "About the Convention",
     "planYourVisit": "Plan Your Visit",
     "planYourVisitDesc": "Directions, parking, and lodging at CAC Village",
-    "giveDesc": "Support CACNA's ministries and missions",
+    "giveDesc": "Donate to CACNA's ministries and missions",
     "storeDesc": "Apparel, books, and convention merchandise",
     "allForms": "All Forms",
     "allFormsDesc": "Every sign-up and form in one place"

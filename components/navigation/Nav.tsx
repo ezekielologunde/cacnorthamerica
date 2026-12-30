@@ -423,6 +423,8 @@ export function Nav({ dark = false, heroDark = false }: NavProps) {
             </button>
             <Link
               href={NAV_GIVE.href}
+              title={t('giveAlt')}
+              aria-label={t('giveLabelled')}
               aria-current={giveCurrent ? 'page' : undefined}
               style={{
                 display: 'inline-flex', alignItems: 'center', minHeight: 44,
@@ -567,6 +569,8 @@ export function Nav({ dark = false, heroDark = false }: NavProps) {
           <div className="nav-m-actions" style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 24, position: 'sticky', bottom: 0, padding: '12px 0 calc(14px + env(safe-area-inset-bottom))', background: dark ? 'rgb(12,14,19)' : 'rgb(255,255,255)', borderTop: mobileDivider }}>
             <Link
               href={NAV_GIVE.href}
+              title={t('giveAlt')}
+              aria-label={t('giveLabelled')}
               onClick={() => setOpen(false)}
               className="press"
               aria-current={giveCurrent ? 'page' : undefined}
