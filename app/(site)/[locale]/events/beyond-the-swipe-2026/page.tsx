@@ -4,7 +4,7 @@ import { PastEventBanner } from "@/components/events/PastEventBanner";
 import { FooterExperience } from "@/components/sections/FooterExperience";
 import { Reveal } from "@/components/ui/Reveal";
 import { RevealText } from "@/components/ui/RevealText";
-import { InstagramIcon, TikTokIcon } from "@/components/ui/SocialIcons";
+import { TikTokIcon } from "@/components/ui/SocialIcons";
 import Link from "next/link";
 import { MapPin, ArrowLeft, MessageCircle, Utensils, HeartHandshake } from "lucide-react";
 import { specialEvents, isEventPast } from "@/lib/events";
@@ -140,9 +140,6 @@ export default async function BeyondTheSwipe2026Page({
               Follow L.E.D. Singles Ministry for the next one.
             </h2>
             <div style={{ display: "flex", justifyContent: "center", gap: 14, flexWrap: "wrap" }}>
-              <a href="https://www.instagram.com/CACHOPSM" target="_blank" rel="noopener noreferrer" className="press" style={{ display: "inline-flex", alignItems: "center", gap: 9, background: "rgba(245,246,250,.09)", color: "var(--cream)", fontWeight: 700, fontSize: 15, padding: "14px 24px", borderRadius: 999, textDecoration: "none", border: "1px solid rgba(245,246,250,.2)" }}>
-                <InstagramIcon size={17} /> @CACHOPSM
-              </a>
               <a href="https://www.tiktok.com/@CACHOPSM" target="_blank" rel="noopener noreferrer" className="press" style={{ display: "inline-flex", alignItems: "center", gap: 9, background: "rgba(245,246,250,.09)", color: "var(--cream)", fontWeight: 700, fontSize: 15, padding: "14px 24px", borderRadius: 999, textDecoration: "none", border: "1px solid rgba(245,246,250,.2)" }}>
                 <TikTokIcon size={17} /> @CACHOPSM
               </a>

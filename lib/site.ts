@@ -37,7 +37,7 @@ export const SITE = {
     "CAC Village Convention", "Blue Ridge Summit convention",
   ],
   sameAs: [
-    "https://youtube.com/@cacnorthamericalatunderegi1330",
+    "https://youtube.com/@cacnorthamerica",
     "https://instagram.com/cacnorthamericalatunderegion",
     "https://x.com/christ_north",
   ],
