@@ -107,7 +107,7 @@
     "backToTop": "Back to top",
     "contactHeading": "Contact",
     "contactConventionCommittee": "Contact the Convention Committee",
-    "anniversaryBadge": "50th Anniversary · 1976–2026",
+    "nextConventionBadge": "Next convention: {dates}",
     "registerNowCta": "Register Now",
     "navLabel": "Footer",
     "legalNavLabel": "Faith and policies",

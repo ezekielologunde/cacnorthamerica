@@ -72,6 +72,7 @@ export function navGroups(): NavGroup[] {
       links: [
         { href: "/about", label: key("aboutCacna"), desc: key("aboutCacnaDesc") },
         { href: "/history", label: key("history"), desc: key("historyDesc") },
+        { href: "/golden-jubilee", label: key("goldenJubilee"), desc: key("goldenJubileeDesc") },
         { href: "/leadership", label: key("leadership"), desc: key("leadershipDesc") },
         { href: "/leadership/past", label: key("pastLeaders"), only: "footer" },
         { href: "/statement-of-faith", label: key("statementOfFaith"), desc: key("statementOfFaithDesc") },
@@ -131,7 +132,6 @@ export function navGroups(): NavGroup[] {
       match: (p) => p.startsWith("/events/"),
       links: [
         { href: "/calendar", label: key("calendarEvents"), desc: key("calendarEventsDesc") },
-        { href: "/golden-jubilee", label: key("goldenJubilee"), desc: key("goldenJubileeDesc") },
         { href: "/online", label: key("watchOnline"), desc: key("watchOnlineDesc") },
         { href: "/blog", label: key("blogNews"), desc: key("blogNewsDesc") },
         { href: "/gallery", label: key("gallery"), desc: key("galleryDesc") },
