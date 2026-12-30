@@ -10,6 +10,9 @@ tags: [project/cacnorthamerica]
 
 Related: [[Project]] · [[Decisions]] · [[Features]] · [[Payments]] · [[Security]]
 
+## 2026-12-30: 21 Days prayer leads
+- `/events/prayer-fasting-2027` lists who leads each night (names, zone, location; no phone numbers).
+
 ## 2026-12-30: Bible studies 41-43
 - Added the blog posts for Studies 41 (Balaam's Blessings), 42 (Leadership Transition and Inheritance) and 43 (Offerings for the Festivals), as published on the Salvation Center site. Study 41's closing paragraph was written for the website, not taken from the manual.
 
