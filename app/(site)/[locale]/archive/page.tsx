@@ -16,6 +16,7 @@ const archiveLinks = [
   { slug: "golden-jubilee-welcome-address-regional-superintendent", label: "Golden Jubilee welcome address, Regional Superintendent" },
   { slug: "golden-jubilee-convention-chairmans-address", label: "Golden Jubilee Chairman’s Address" },
   { slug: "golden-jubilee-messages-from-latunde-region-departments", label: "Golden Jubilee messages from Latunde Region departments" },
+  { slug: "cac-sao-paulo-district-inaugurated", label: "A new CAC district in São Paulo, Brazil (2026)" },
   { slug: "cac-in-brazil-joins-latunde-region", label: "CAC in Brazil joins Latunde Region" },
   { slug: "latunde-region-good-women-prayer-and-pilgrimage", label: "Good Women: daily prayer, Marathon Prayers and the 2022 pilgrimage" },
   { slug: "spiritual-power-and-gifts-2024-teaching-outline", label: "Purpose of spiritual gifts: the 2024 teaching outline" },
