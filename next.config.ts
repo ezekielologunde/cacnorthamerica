@@ -133,6 +133,8 @@ const nextConfig: NextConfig = {
         { source: `${prefix}/events/pilgrimage-2026/:path*`, destination: "/pilgrimage/2027", permanent: true },
         { source: `${prefix}/pilgrimage/:sub(itinerary|register|travel-tips)`, destination: "/pilgrimage/2027/:sub", permanent: true },
       ]),
+      // People type and search "donate" as often as "give"; same page.
+      { source: "/donate", destination: "/giving", permanent: true },
       { source: "/media", destination: "/online", permanent: true },
       { source: "/media/", destination: "/online", permanent: true },
       { source: "/global", destination: "/leadership#global-family", permanent: true },
