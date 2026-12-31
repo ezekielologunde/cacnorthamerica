@@ -1,10 +1,9 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { ArrowDown, ArrowLeft, CalendarDays, MapPin, Sparkles } from "lucide-react";
+import { ArrowLeft, Sparkles } from "lucide-react";
 import { Nav } from "@/components/navigation/Nav";
 import { FooterExperience } from "@/components/sections/FooterExperience";
-import { Reveal } from "@/components/ui/Reveal";
-import { RevealText } from "@/components/ui/RevealText";
+import { RegisterHeader } from "@/components/register/RegisterHeader";
 import { RegisterForm } from "@/components/register/RegisterForm";
 import { CONVENTION_VENUE, conventionYears, dateRangeLabel, activePricing, type ConventionYear } from "@/lib/conventions";
 import { registrationGuidelines } from "@/lib/registrationInfo";
@@ -72,7 +71,7 @@ export default async function RegisterPage({ params }: { params: Promise<{ local
     { category: "child", labelKey: "categoryChild" },
   ];
   const shortDate = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric" });
-  // Hero rate card: today's adult tier and the one that replaces it.
+  // Header price line: today's adult tier and the one that replaces it.
   const adultTiers = allTiers.filter((tr) => tr.category === "adult").sort((a, b) => a.startsOn.localeCompare(b.startsOn));
   const currentAdult = adultTiers.find((tr) => activeTierKeys.has(`${tr.category}-${tr.startsOn}`));
   const nextAdult = currentAdult ? adultTiers.find((tr) => tr.startsOn > currentAdult.startsOn) : undefined;
@@ -95,89 +94,30 @@ export default async function RegisterPage({ params }: { params: Promise<{ local
     <main id="main-content">
       <Nav heroDark />
 
-      {/* Hero */}
-      <section style={{ background: "var(--ink)", padding: "clamp(120px,16vw,164px) clamp(20px,5vw,64px) clamp(56px,7vw,88px)", position: "relative", overflow: "hidden" }}>
-        <div aria-hidden style={{ position: "absolute", top: -140, right: -120, width: 720, height: 560, background: "radial-gradient(circle,rgba(253,200,65,.22),transparent 65%)", pointerEvents: "none" }} />
-        <div style={{ maxWidth: 1100, margin: "0 auto", position: "relative", zIndex: 2, display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,360px),1fr))", gap: "clamp(36px,6vw,72px)", alignItems: "center" }}>
-          <div>
-            <Reveal>
-              <Link href={cy.href} style={{ display: "inline-flex", alignItems: "center", gap: 7, fontSize: 13.5, fontWeight: 700, color: "rgba(245,246,250,.72)", textDecoration: "none", marginBottom: 28 }}>
-                <ArrowLeft size={14} strokeWidth={2.5} aria-hidden /> Back to Convention {cy.year}
-              </Link>
-            </Reveal>
-            <h1 style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: "clamp(40px,6.4vw,80px)", letterSpacing: "-0.035em", color: "#fff", margin: 0, lineHeight: 0.98, textWrap: "balance" }}>
-              <RevealText immediate>{t("heroHeading", { year: cy.year })}</RevealText>
-            </h1>
-            <Reveal delay={120}>
-              <ul style={{ listStyle: "none", margin: "28px 0 0", padding: 0, display: "flex", flexDirection: "column", gap: 12, color: "rgba(245,246,250,.82)", fontSize: 16, lineHeight: 1.5 }}>
-                <li style={{ display: "flex", gap: 12, alignItems: "flex-start" }}>
-                  <CalendarDays size={20} strokeWidth={2} color="var(--gold)" aria-hidden style={{ flexShrink: 0, marginTop: 2 }} />
-                  <span>{dateRangeLabel(cy)}</span>
-                </li>
-                <li style={{ display: "flex", gap: 12, alignItems: "flex-start" }}>
-                  <MapPin size={20} strokeWidth={2} color="var(--gold)" aria-hidden style={{ flexShrink: 0, marginTop: 2 }} />
-                  <span>{CONVENTION_VENUE}</span>
-                </li>
-              </ul>
-            </Reveal>
-            {isOpen && (
-              <Reveal delay={200}>
-                <div style={{ display: "flex", flexWrap: "wrap", gap: 12, marginTop: 36 }}>
-                  <a
-                    href="#register-form"
-                    className="btn-sheen press"
-                    style={{ display: "inline-flex", alignItems: "center", gap: 8, minHeight: 52, padding: "0 28px", borderRadius: 999, background: "linear-gradient(100deg,var(--red-deep),var(--red))", color: "#fff", fontWeight: 800, fontSize: 16, textDecoration: "none" }}
-                  >
-                    Start registration <ArrowDown size={18} strokeWidth={2.5} aria-hidden />
-                  </a>
-                  <a
-                    href="#registration-fees"
-                    className="press"
-                    style={{ display: "inline-flex", alignItems: "center", minHeight: 52, padding: "0 24px", borderRadius: 999, border: "1.5px solid rgba(245,246,250,.35)", color: "#fff", fontWeight: 700, fontSize: 15.5, textDecoration: "none" }}
-                  >
-                    See all rates
-                  </a>
-                </div>
-                <p style={{ margin: "18px 0 0", fontSize: 15.5, lineHeight: 1.5, color: "rgba(245,246,250,.82)" }}>
-                  {t("youthCalloutLead")}{" "}
-                  <Link href={`/events/cacna-${cy.year}/register/youth`} style={{ color: "var(--gold)", fontWeight: 800, display: "inline-block", padding: "10px 0" }}>
-                    {t("youthCalloutLink")}
-                  </Link>
-                </p>
-              </Reveal>
-            )}
-          </div>
+      <RegisterHeader cy={cy} heading={t("heroHeading", { year: cy.year })}>
+        {isOpen && adultPrice !== undefined && (
+          <>
+            Adults ${(adultPrice / 100).toFixed(0)} today · children free
+            {nextAdult && <> · ${(nextAdult.priceCents / 100).toFixed(0)} from {shortDate.format(new Date(`${nextAdult.startsOn}T12:00:00Z`))}</>}
+          </>
+        )}
+      </RegisterHeader>
 
-          {isOpen && adultPrice !== undefined && (
-            <Reveal delay={160}>
-              <div style={{ position: "relative", background: "var(--cream)", borderRadius: 26, boxShadow: "0 28px 60px -24px rgba(0,0,0,.6), 0 6px 14px -6px rgba(0,0,0,.35)", maxWidth: 440, width: "100%", marginInline: "auto" }}>
-                <div style={{ padding: "30px 32px 26px" }}>
-                  <p style={{ margin: 0, fontSize: 14, fontWeight: 700, color: "var(--ink-soft)" }}>Adult rate today</p>
-                  <p style={{ margin: "6px 0 0", fontFamily: "var(--font-display)", fontWeight: 800, fontSize: "clamp(56px,8vw,76px)", lineHeight: 1, letterSpacing: "-0.03em", color: "var(--ink)", fontVariantNumeric: "tabular-nums" }}>
-                    ${(adultPrice / 100).toFixed(0)}
-                  </p>
-                  {currentAdult && (
-                    <p style={{ margin: "10px 0 0", fontSize: 15, color: "var(--ink-soft)" }}>Through {shortDate.format(new Date(`${currentAdult.endsOn}T12:00:00Z`))}</p>
-                  )}
-                </div>
-                <div aria-hidden style={{ position: "relative", height: 0, borderTop: "2px dashed var(--line)" }}>
-                  <span style={{ position: "absolute", left: -13, top: -14, width: 26, height: 26, borderRadius: "50%", background: "var(--ink)" }} />
-                  <span style={{ position: "absolute", right: -13, top: -14, width: 26, height: 26, borderRadius: "50%", background: "var(--ink)" }} />
-                </div>
-                <div style={{ padding: "22px 32px 28px", display: "flex", flexDirection: "column", gap: 8 }}>
-                  {nextAdult && (
-                    <p style={{ margin: 0, fontSize: 15.5, fontWeight: 700, color: "var(--red)" }}>
-                      Rises to ${(nextAdult.priceCents / 100).toFixed(0)} on {shortDate.format(new Date(`${nextAdult.startsOn}T12:00:00Z`))}
-                    </p>
-                  )}
-                  <p style={{ margin: 0, fontSize: 14.5, color: "var(--ink-soft)", lineHeight: 1.5 }}>
-                    {priceMap.young_adult !== undefined && <>Young adults ${(priceMap.young_adult / 100).toFixed(0)} · </>}
-                    Children free · Under 30s register on the{" "}
-                    <Link href={`/events/cacna-${cy.year}/register/youth`} style={{ color: "var(--red)", fontWeight: 700 }}>Youth &amp; Child form</Link>
-                  </p>
-                </div>
-              </div>
-            </Reveal>
+      {/* Form / not-open state */}
+      <section id="register-form" style={{ background: "var(--paper)", padding: "clamp(18px,4vw,44px) clamp(20px,5vw,64px) clamp(48px,6vw,72px)", scrollMarginTop: 72 }}>
+        <div style={{ maxWidth: 640, margin: "0 auto" }}>
+          {isOpen ? (
+            <RegisterForm year={cy.year} startIso={cy.startIso} priceMap={priceMap} />
+          ) : (
+            <div style={{ textAlign: "center", background: "var(--cream)", border: "1px solid var(--line)", borderRadius: 20, padding: "clamp(32px,5vw,48px)" }}>
+              <Sparkles size={28} strokeWidth={2} color="var(--gold)" aria-hidden style={{ marginBottom: 16 }} />
+              <h2 style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: "clamp(22px,3vw,30px)", color: "var(--ink)", margin: "0 0 12px" }}>
+                Registration isn&apos;t open yet
+              </h2>
+              <p style={{ fontSize: 15.5, color: "var(--ink-soft)", lineHeight: 1.7, margin: 0 }}>
+                {`Bookmark this page — pricing and the registration form for CACNA ${cy.year} will go live here as soon as they're confirmed.`}
+              </p>
+            </div>
           )}
         </div>
       </section>
@@ -219,28 +159,8 @@ export default async function RegisterPage({ params }: { params: Promise<{ local
         </section>
       )}
 
-      {/* Form / not-open state */}
-      <section id="register-form" style={{ background: "var(--paper)", padding: "clamp(56px,7vw,90px) clamp(20px,5vw,64px)", scrollMarginTop: 72 }}>
-        <div style={{ maxWidth: 640, margin: "0 auto" }}>
-          {isOpen ? (
-            <RegisterForm year={cy.year} startIso={cy.startIso} priceMap={priceMap} />
-          ) : (
-            <div style={{ textAlign: "center", background: "var(--cream)", border: "1px solid var(--line)", borderRadius: 20, padding: "clamp(32px,5vw,48px)" }}>
-              <Sparkles size={28} strokeWidth={2} color="var(--gold)" aria-hidden style={{ marginBottom: 16 }} />
-              <h2 style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: "clamp(22px,3vw,30px)", color: "var(--ink)", margin: "0 0 12px" }}>
-                Registration isn&apos;t open yet
-              </h2>
-              <p style={{ fontSize: 15.5, color: "var(--ink-soft)", lineHeight: 1.7, margin: 0 }}>
-                {`Bookmark this page — pricing and the registration form for CACNA ${cy.year} will go live here as soon as they're confirmed.`}
-              </p>
-            </div>
-          )}
-          <ServeCallout style={{ marginTop: 32 }} />
-        </div>
-      </section>
-
       {/* Registration guidelines + payment options */}
-      <section style={{ background: "var(--cream-2)", padding: "0 clamp(20px,5vw,64px) clamp(64px,8vw,100px)" }}>
+      <section style={{ background: "var(--cream-2)", padding: "clamp(40px,6vw,64px) clamp(20px,5vw,64px) clamp(64px,8vw,100px)" }}>
         <div className="r2" style={{ maxWidth: 900, margin: "0 auto", gap: 40 }}>
           <div>
             <h2 style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: "clamp(22px,3vw,30px)", color: "var(--ink)", margin: "0 0 16px" }}>{t("guidelinesHeading")}</h2>
@@ -260,6 +180,10 @@ export default async function RegisterPage({ params }: { params: Promise<{ local
         </div>
         <div style={{ maxWidth: 900, margin: "0 auto" }}>
           <QuickHelp />
+          <ServeCallout style={{ marginTop: 32 }} />
+          <Link href={cy.href} style={{ display: "inline-flex", alignItems: "center", gap: 7, minHeight: 44, marginTop: 16, fontSize: 14, fontWeight: 700, color: "var(--ink-soft)", textDecoration: "none" }}>
+            <ArrowLeft size={14} strokeWidth={2.5} aria-hidden /> Back to Convention {cy.year}
+          </Link>
         </div>
       </section>
 

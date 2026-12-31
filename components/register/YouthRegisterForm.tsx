@@ -9,6 +9,7 @@ import { useTranslations } from "next-intl";
 import { FORM_HEADER, HONEYPOT_FIELD, TURNSTILE_FIELD } from "@/lib/spam";
 import { TurnstileField, resetTurnstile } from "@/components/TurnstileField";
 import { FeeBreakdown } from "@/components/checkout/FeeBreakdown";
+import { WhoSwitch } from "@/components/register/WhoSwitch";
 import { GiftChoice } from "@/components/register/GiftChoice";
 import { GIFT_LINE_LABEL } from "@/lib/registrationGift";
 import { DEFAULT_PAYMENT_METHOD, PaymentMethodChoice, ZelleTotal, paidSubmitLabel, type PaymentMethod } from "@/components/register/PaymentMethodChoice";
@@ -351,6 +352,7 @@ export function YouthRegisterForm({
 
   return (
     <form onSubmit={handleSubmit} noValidate>
+      <WhoSwitch year={year} current="youth" />
       <input type="text" name={HONEYPOT_FIELD} tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: "absolute", left: "-9999px", width: 1, height: 1, opacity: 0 }} />
 
       {/* Progress: one pill per step, ticked once that step has nothing missing. */}
@@ -590,7 +592,7 @@ export function YouthRegisterForm({
         </p>
       )}
 
-      {/* Same sticky total + submit bar as RegisterForm, including the
+      {/* Same total + submit bar as RegisterForm, including the
           disclosed processing fee whenever a card payment is owed. */}
       <div className="reg-sticky">
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 10 }}>

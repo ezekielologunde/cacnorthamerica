@@ -14,6 +14,8 @@ export function SiteOverlays({ bannerAnn }: { bannerAnn?: BannerAnn | null }) {
   const [barIndex, setBarIndex] = useState(0);
   const [barPaused, setBarPaused] = useState(false);
   const [dbBar, setDbBar] = useState(false);
+  // Nothing sits above the form on the registration pages.
+  const quiet = /\/events\/[^/]+\/register(\/youth)?\/?$/.test(pathname);
 
   useEffect(() => {
     // Overlays never appear in the admin area
@@ -26,7 +28,6 @@ export function SiteOverlays({ bannerAnn }: { bannerAnn?: BannerAnn | null }) {
       // Reading localStorage must wait until mount (SSR-safe), so this one-time sync is an effect.
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setDbBar(true);
-      document.documentElement.style.setProperty('--bar-h', '64px');
     } else {
       // 1b. Up to 3 upcoming events with a detail page, rotated in the bar.
       // splitByDate drops past events, so the set advances on its own with no
@@ -37,7 +38,6 @@ export function SiteOverlays({ bannerAnn }: { bannerAnn?: BannerAnn | null }) {
       if (events.length) {
         setBarEvents(events);
         setBar(true);
-        document.documentElement.style.setProperty('--bar-h', '64px');
       }
     }
 
@@ -45,6 +45,11 @@ export function SiteOverlays({ bannerAnn }: { bannerAnn?: BannerAnn | null }) {
     // Run once on mount; pathname/bannerAnn are captured intentionally.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // The nav and page tops read --bar-h, so it follows what is actually shown.
+  useEffect(() => {
+    document.documentElement.style.setProperty('--bar-h', !quiet && (bar || dbBar) ? '64px' : '0px');
+  }, [quiet, bar, dbBar]);
 
   // Rotate through the events every 6s — paused on hover/focus, and never
   // auto-advances for visitors who prefer reduced motion.
@@ -60,19 +65,17 @@ export function SiteOverlays({ bannerAnn }: { bannerAnn?: BannerAnn | null }) {
   function dismissBar() {
     setBar(false);
     barEvents.forEach((e) => localStorage.setItem(`ann-${e.id}`, '1'));
-    document.documentElement.style.setProperty('--bar-h', '0px');
   }
 
   function dismissDbBar() {
     setDbBar(false);
     if (bannerAnn) localStorage.setItem(`ann-db-${bannerAnn.id}`, '1');
-    document.documentElement.style.setProperty('--bar-h', '0px');
   }
 
   const currentBarEvent = barEvents.length ? barEvents[barIndex % barEvents.length] : null;
 
   // All hooks run above this line — safe to bail out of rendering here.
-  if (pathname.startsWith('/admin')) return null;
+  if (pathname.startsWith('/admin') || quiet) return null;
 
   return (
     <>

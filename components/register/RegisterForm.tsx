@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from "react";
 import { EmbeddedCheckoutScreen } from "@/components/checkout/EmbeddedStripeCheckout";
 import { useRouter } from "next/navigation";
@@ -8,6 +7,7 @@ import { useTranslations } from "next-intl";
 import { FORM_HEADER, HONEYPOT_FIELD, TURNSTILE_FIELD } from "@/lib/spam";
 import { TurnstileField, resetTurnstile } from "@/components/TurnstileField";
 import { FeeBreakdown } from "@/components/checkout/FeeBreakdown";
+import { WhoSwitch } from "@/components/register/WhoSwitch";
 import { GiftChoice } from "@/components/register/GiftChoice";
 import { GIFT_LINE_LABEL } from "@/lib/registrationGift";
 import { DEFAULT_PAYMENT_METHOD, PaymentMethodChoice, ZelleTotal, paidSubmitLabel, type PaymentMethod } from "@/components/register/PaymentMethodChoice";
@@ -33,7 +33,7 @@ function formatPrice(cents: number) {
 
 function StepHeading({ n, title }: { n: number; title: string }) {
   return (
-    <div style={{ display: "flex", alignItems: "center", gap: 10, margin: "28px 0 14px" }}>
+    <div style={{ display: "flex", alignItems: "center", gap: 10, margin: "18px 0 12px" }}>
       <span
         aria-hidden
         style={{
@@ -210,12 +210,7 @@ export function RegisterForm({ year, startIso, priceMap }: { year: number; start
 
   return (
     <form onSubmit={handleSubmit}>
-      <p style={{ margin: "0 0 20px", padding: "14px 16px", borderRadius: 14, background: "var(--cream)", borderLeft: "4px solid var(--gold)", fontSize: 15, lineHeight: 1.5, color: "var(--ink)" }}>
-        {t("youthCalloutLead")}{" "}
-        <Link href={`/events/cacna-${year}/register/youth`} style={{ color: "var(--red)", fontWeight: 800, display: "inline-block", padding: "10px 0" }}>
-          {t("youthCalloutLink")}
-        </Link>
-      </p>
+      <WhoSwitch year={year} current="adult" />
       <input type="text" name={HONEYPOT_FIELD} tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: "absolute", left: "-9999px", width: 1, height: 1, opacity: 0 }} />
       {/* Two big, equal tabs. */}
       <div role="group" aria-label="Registration type" className="reg-seg">
@@ -456,11 +451,11 @@ export function RegisterForm({ year, startIso, priceMap }: { year: number; start
         </p>
       )}
 
-      {/* Sticky on phones: the running total and the pay button stay in thumb
-          reach however long the list of people gets. The total is computed
-          from the same tiers the server re-prices with, so what is shown here
-          is what Stripe will charge, plus the disclosed processing fee (or,
-          paying by Zelle, the subtotal with no fee). */}
+      {/* Running total and pay button. It floats only on roomy screens (see
+          .reg-sticky); on a phone it sits at the end of the form. The total is
+          computed from the same tiers the server re-prices with, so what is
+          shown here is what Stripe will charge, plus the disclosed processing
+          fee (or, paying by Zelle, the subtotal with no fee). */}
       <div className="reg-sticky">
         <span style={{ display: "block", fontSize: 13.5, fontWeight: 700, color: "var(--ink-soft)", marginBottom: 6 }} aria-live="polite">
           {registrants.length} {registrants.length === 1 ? "registrant" : "registrants"}
