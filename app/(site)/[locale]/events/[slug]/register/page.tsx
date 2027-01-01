@@ -97,14 +97,14 @@ export default async function RegisterPage({ params }: { params: Promise<{ local
       <RegisterHeader cy={cy} heading={t("heroHeading", { year: cy.year })}>
         {isOpen && adultPrice !== undefined && (
           <>
-            Adults ${(adultPrice / 100).toFixed(0)} today · children free
+            Adults ${(adultPrice / 100).toFixed(0)} today
             {nextAdult && <> · ${(nextAdult.priceCents / 100).toFixed(0)} from {shortDate.format(new Date(`${nextAdult.startsOn}T12:00:00Z`))}</>}
           </>
         )}
       </RegisterHeader>
 
       {/* Form / not-open state */}
-      <section id="register-form" style={{ background: "var(--paper)", padding: "clamp(18px,4vw,44px) clamp(20px,5vw,64px) clamp(48px,6vw,72px)", scrollMarginTop: 72 }}>
+      <section id="register-form" style={{ background: "var(--paper)", padding: "clamp(12px,4vw,44px) clamp(20px,5vw,64px) clamp(48px,6vw,72px)", scrollMarginTop: 72 }}>
         <div style={{ maxWidth: 640, margin: "0 auto" }}>
           {isOpen ? (
             <RegisterForm year={cy.year} startIso={cy.startIso} priceMap={priceMap} />
@@ -180,6 +180,7 @@ export default async function RegisterPage({ params }: { params: Promise<{ local
         </div>
         <div style={{ maxWidth: 900, margin: "0 auto" }}>
           <QuickHelp />
+          <p style={{ margin: "24px 0 0", fontSize: 14.5, lineHeight: 1.6, color: "var(--ink-soft)" }}>Venue: {CONVENTION_VENUE}</p>
           <ServeCallout style={{ marginTop: 32 }} />
           <Link href={cy.href} style={{ display: "inline-flex", alignItems: "center", gap: 7, minHeight: 44, marginTop: 16, fontSize: 14, fontWeight: 700, color: "var(--ink-soft)", textDecoration: "none" }}>
             <ArrowLeft size={14} strokeWidth={2.5} aria-hidden /> Back to Convention {cy.year}

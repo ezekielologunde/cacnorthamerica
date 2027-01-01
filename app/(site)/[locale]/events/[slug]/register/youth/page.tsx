@@ -61,7 +61,7 @@ export default async function YouthRegisterPage({ params }: { params: Promise<{ 
             : t("feeNote"))}
       </RegisterHeader>
 
-      <section id="register-form" style={{ background: "var(--paper)", padding: "clamp(18px,4vw,44px) clamp(20px,5vw,64px) clamp(56px,7vw,90px)", scrollMarginTop: 72 }}>
+      <section id="register-form" style={{ background: "var(--paper)", padding: "clamp(12px,4vw,44px) clamp(20px,5vw,64px) clamp(56px,7vw,90px)", scrollMarginTop: 72 }}>
         <div style={{ maxWidth: 640, margin: "0 auto" }}>
           {isOpen ? (
             <YouthRegisterForm year={cy.year} startIso={cy.startIso} youngAdultPriceCents={youngAdultPriceCents} />
@@ -73,6 +73,7 @@ export default async function YouthRegisterPage({ params }: { params: Promise<{ 
             </div>
           )}
           <QuickHelp />
+          <p style={{ margin: "24px 0 0", fontSize: 14.5, lineHeight: 1.6, color: "var(--ink-soft)" }}>Venue: {CONVENTION_VENUE}</p>
           <ServeCallout style={{ marginTop: 32 }} />
           <Link href={`/events/cacna-${cy.year}/register`} style={{ display: "inline-flex", alignItems: "center", gap: 7, minHeight: 44, marginTop: 16, fontSize: 14, fontWeight: 700, color: "var(--ink-soft)", textDecoration: "none" }}>
             <ArrowLeft size={14} strokeWidth={2.5} aria-hidden /> Adult registration
