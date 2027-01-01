@@ -14,6 +14,32 @@ export interface WatchwordYear {
   href?: string;
 }
 
+/** Book names as the Yoruba Bible (bible.com version 207) heads them. */
+const YORUBA_BOOKS: Record<string, string> = {
+  Genesis: "Jẹnẹsisi",
+  Deuteronomy: "Diutaronomi",
+  Joshua: "Joṣua",
+  "1 Kings": "Awọn Ọba Kinni",
+  "2 Chronicles": "Kronika Keji",
+  Psalm: "Orin Dafidi",
+  Proverbs: "Iwe Owe",
+  Isaiah: "Aisaya",
+  Lamentations: "Ẹkun Jeremaya",
+  Nahum: "Nahumu",
+  Mark: "Maku",
+  John: "Johanu",
+  Romans: "Romu",
+  "2 Corinthians": "Kọrinti Keji",
+  Hebrews: "Heberu",
+};
+
+/** "Psalm 119:17" becomes "Orin Dafidi, Orí 119, ẹsẹ 17" (chapter, verse). */
+export function yorubaRef(verseRef: string): string | null {
+  const m = /^(.+) (\d+):(\d+(?:-\d+)?)(?: \(NKJV\))?$/.exec(verseRef);
+  const book = m && YORUBA_BOOKS[m[1]];
+  return m && book ? `${book}, Orí ${m[2]}, ẹsẹ ${m[3]}` : null;
+}
+
 /** Announced by Christ Apostolic Church (Nigeria & Overseas), from its
  *  official flier (Psalm 119:17, NKJV). The Yoruba line is transcribed from
  *  that flier. */

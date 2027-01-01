@@ -1,5 +1,5 @@
 import { Reveal } from "@/components/ui/Reveal";
-import { CURRENT_WATCHWORD, NEXT_WATCHWORD } from "@/lib/watchwords";
+import { CURRENT_WATCHWORD, NEXT_WATCHWORD, yorubaRef } from "@/lib/watchwords";
 import { WatchwordArchive } from "@/components/sections/WatchwordArchive";
 
 export function Watchword() {
@@ -14,7 +14,7 @@ export function Watchword() {
         </p>
         <div style={{ marginTop: 20, display: "inline-flex", flexWrap: "wrap", justifyContent: "center", alignItems: "center", gap: 12, fontSize: 12.5, fontWeight: 800, letterSpacing: "1.5px", textTransform: "uppercase", color: "var(--red)" }}>
           <span style={{ width: 26, height: 1, background: "var(--line)" }} aria-hidden />
-          {CURRENT_WATCHWORD.year} Watchword · {CURRENT_WATCHWORD.verseRef} · NKJV &amp; Yorùbá
+          {CURRENT_WATCHWORD.year} Watchword · {CURRENT_WATCHWORD.verseRef} · <span lang="yo">{yorubaRef(CURRENT_WATCHWORD.verseRef)}</span>
           <span style={{ width: 26, height: 1, background: "var(--line)" }} aria-hidden />
         </div>
         {NEXT_WATCHWORD && (

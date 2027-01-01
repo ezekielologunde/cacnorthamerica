@@ -3,7 +3,7 @@ import { Nav } from "@/components/navigation/Nav";
 import { FooterExperience } from "@/components/sections/FooterExperience";
 import { Reveal } from "@/components/ui/Reveal";
 import { RevealText } from "@/components/ui/RevealText";
-import { CURRENT_WATCHWORD, NEXT_WATCHWORD, PAST_WATCHWORDS } from "@/lib/watchwords";
+import { CURRENT_WATCHWORD, NEXT_WATCHWORD, PAST_WATCHWORDS, yorubaRef } from "@/lib/watchwords";
 import { setRequestLocale } from "next-intl/server";
 import type { Metadata } from "next";
 import { SITE_URL } from "@/lib/site";
@@ -63,6 +63,7 @@ export default async function WatchwordsPage({
             <div style={{ display: "inline-flex", alignItems: "center", gap: 12, marginTop: 26, fontSize: 12.5, fontWeight: 800, letterSpacing: "1.5px", textTransform: "uppercase", color: "var(--gold)" }}>
               <span style={{ width: 28, height: 1, background: "rgba(253,200,65,.55)" }} aria-hidden />
               {CURRENT_WATCHWORD.verseRef}
+              <span lang="yo">· {yorubaRef(CURRENT_WATCHWORD.verseRef)}</span>
               <span style={{ width: 28, height: 1, background: "rgba(253,200,65,.55)" }} aria-hidden />
             </div>
           </Reveal>
@@ -132,6 +133,7 @@ export default async function WatchwordsPage({
                     )}
                     <div style={{ fontSize: 12.5, fontWeight: 700, letterSpacing: ".5px", color: "var(--ink-soft)", marginTop: 6 }}>
                       {w.verseRef}
+                      {w.verseTextYoruba && <span lang="yo"> · {yorubaRef(w.verseRef)}</span>}
                     </div>
                   </div>
                 </div>
