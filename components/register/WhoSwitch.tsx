@@ -9,7 +9,7 @@ export function WhoSwitch({ year, current }: { year: number; current: "adult" | 
     { key: "youth", label: "Child or youth", href: `${base}/youth` },
   ] as const;
   return (
-    <nav aria-label="Who are you registering?" style={{ marginBottom: 14 }}>
+    <nav aria-label="Who are you registering?" style={{ marginBottom: 10 }}>
       <p style={{ margin: "0 0 6px", fontSize: 13.5, fontWeight: 700, color: "var(--ink)" }}>Who are you registering?</p>
       <div className="reg-seg">
         {options.map((o) => (
@@ -18,7 +18,7 @@ export function WhoSwitch({ year, current }: { year: number; current: "adult" | 
           </Link>
         ))}
       </div>
-      {current === "adult" && <p style={{ margin: "6px 0 0", fontSize: 13, color: "var(--ink-soft)" }}>Under 30? Choose Child or youth for your rate.</p>}
+      {current === "adult" && <p style={{ margin: "6px 0 0", fontSize: 13, color: "var(--ink-soft)" }}>Under 30? Choose Child or youth.</p>}
     </nav>
   );
 }

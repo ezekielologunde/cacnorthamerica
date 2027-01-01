@@ -146,8 +146,8 @@
   },
   "YouthRegister": {
     "heroHeading": "Youth & Child Registration — CACNA {year}",
-    "feeNote": "Ages 1–19 are free. Young adults (20–29) pay the young-adult rate.",
-    "feeNoteWithPrice": "Ages 1–19 are free. Young adults (20–29) are {price} today.",
+    "feeNote": "Ages 1–19 free · 20–29 pay less",
+    "feeNoteWithPrice": "Ages 1–19 free · 20–29: {price} today",
     "adultFormLink": "Use the main registration form",
     "notOpenHeading": "Registration isn't open yet",
     "notOpenBody": "Bookmark this page — the Youth & Child form for CACNA {year} will go live here as soon as pricing is confirmed.",
