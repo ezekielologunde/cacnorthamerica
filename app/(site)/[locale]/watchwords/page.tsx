@@ -125,6 +125,11 @@ export default async function WatchwordsPage({
                     <p style={{ fontSize: "clamp(15px,1.7vw,17.5px)", fontStyle: "italic", color: "var(--ink)", margin: 0, lineHeight: 1.6, textWrap: "pretty" }}>
                       &ldquo;{w.verseText}&rdquo;
                     </p>
+                    {w.verseTextYoruba && (
+                      <p lang="yo" style={{ fontSize: "clamp(15px,1.7vw,17px)", color: "var(--red-deep)", margin: "8px 0 0", lineHeight: 1.6, textWrap: "pretty" }}>
+                        &ldquo;{w.verseTextYoruba}&rdquo;
+                      </p>
+                    )}
                     <div style={{ fontSize: 12.5, fontWeight: 700, letterSpacing: ".5px", color: "var(--ink-soft)", marginTop: 6 }}>
                       {w.verseRef}
                     </div>
