@@ -71,5 +71,5 @@ export function TurnstileField() {
   }, [siteKey]);
 
   if (!siteKey) return null;
-  return <div ref={box} data-turnstile="" style={{ marginBottom: 14 }} />;
+  return <div ref={box} data-turnstile="" style={{ marginBottom: 14, minHeight: 65 }} />;
 }
