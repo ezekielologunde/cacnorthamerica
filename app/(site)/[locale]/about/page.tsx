@@ -22,7 +22,7 @@ const values = [
 type Home = { name: string; place: string; href: string; cta: string; external?: boolean };
 
 const homes: Home[] = [
-  { name: "Our Leadership", place: "Regional officers and 24 zonal superintendents", href: "/leadership", cta: "Meet the team" },
+  { name: "Our Leadership", place: "Regional officers and 26 zonal superintendents", href: "/leadership", cta: "Meet the team" },
   { name: "Bible Institute", place: "CACNA's ministerial training arm", href: "/bible-institute", cta: "Learn more" },
   { name: "Our Ministries", place: "Departments serving every CACNA zone", href: "/ministries", cta: "See ministries" },
   { name: "Zones & DCCs", place: "Member churches across the U.S., Canada, and South America", href: "/zones", cta: "Find a zone" },

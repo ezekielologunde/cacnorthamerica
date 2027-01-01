@@ -7,7 +7,7 @@ export const CAC_WORLDWIDE = {
   url: "https://cacworld.org/",
   newsUrl: "https://www.cacworldnews.com/",
   description:
-    "The global home of Christ Apostolic Church, headquartered in Nigeria — one fold across every nation. Confirmed genuinely affiliated: its 2026 Watchword (Psalm 119:18) matches CACNA's own word for word, and its own site links directly to cacworldnews.com, the same source CACNA's News page already draws from.",
+    "The global home of Christ Apostolic Church, headquartered in Nigeria — one fold across every nation.",
 };
 
 export const CAC_ANOSIKE_EUROPE = {
@@ -15,6 +15,6 @@ export const CAC_ANOSIKE_EUROPE = {
   url: "https://cacanosike.org/",
   directoryUrl: "https://cacsurreydocks.org/cac-anosike-directory/",
   description:
-    "Christ Apostolic Church's region across the United Kingdom and Europe — over 100 assemblies from London to Birmingham, Bolton to Coventry. Confirmed genuinely affiliated: its 2025 Watchword (Psalm 119:22) matches CACNA's own, and Pastor Simeon Oladokun, its Regional Superintendent, preached at CACNA's own 2026 Annual Convention.",
+    "Christ Apostolic Church's region across the United Kingdom and Europe — over 100 assemblies from London to Birmingham, Bolton to Coventry. Pastor Simeon Oladokun, its Regional Superintendent, preached at CACNA's own 2026 Annual Convention.",
   regionalSuperintendent: "Pastor Simeon Oladokun",
 };

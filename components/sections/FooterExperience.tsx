@@ -196,7 +196,7 @@ export function FooterExperience() {
             <p style={{ margin: 0 }}>{t('taxStatus')}</p>
             <div className="ft-bottom-row">
               <div className="ft-copy">
-                <span>{t('copyright')}</span>
+                <span suppressHydrationWarning>{t('copyright', { year: String(new Date().getFullYear()) })}</span>
                 <span className="ft-credit">
                   {t('developedBy')}
                   <a href="https://howzstudios.pages.dev/" target="_blank" rel="noopener noreferrer" className="ft-credit ft-credit-link">

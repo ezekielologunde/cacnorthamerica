@@ -57,7 +57,7 @@ export default async function Cacna50thAnniversaryPage({
     organizer: { "@type": "Church", name: SITE.name, url: SITE_URL },
     performer: { "@type": "Church", name: SITE.name, url: SITE_URL },
     url: `${SITE_URL}/events/cacna-50th-anniversary-2026`,
-    offers: { "@type": "Offer", url: RSVP_URL, price: "0", priceCurrency: "USD", availability: "https://schema.org/InStock", validFrom: "2026-01-01T00:00:00-05:00" },
+    ...(isPast ? {} : { offers: { "@type": "Offer", url: RSVP_URL, price: "0", priceCurrency: "USD", availability: "https://schema.org/InStock", validFrom: "2026-01-01T00:00:00-05:00" } }),
   };
   return (
     <main id="main-content">
@@ -110,6 +110,7 @@ export default async function Cacna50thAnniversaryPage({
             </p>
           </Reveal>
 
+          {!isPast && (
           <Reveal delay={240}>
             <div className="mm-actions" style={{ display: "flex", flexWrap: "wrap", gap: 14, marginTop: 36 }}>
               <a href={RSVP_URL} target="_blank" rel="noopener noreferrer" className="btn-sheen press" style={{ display: "inline-flex", alignItems: "center", gap: 9, background: "var(--gold)", color: "var(--ink)", fontWeight: 800, fontSize: 16, padding: "16px 30px", borderRadius: 999, textDecoration: "none", boxShadow: "0 16px 40px rgba(253,200,65,.35)" }}>
@@ -123,6 +124,7 @@ export default async function Cacna50thAnniversaryPage({
               </a>
             </div>
           </Reveal>
+          )}
         </div>
       </section>
 

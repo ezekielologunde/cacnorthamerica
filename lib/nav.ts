@@ -138,7 +138,6 @@ export function navGroups(): NavGroup[] {
         { href: "/watchwords", label: key("watchwords"), only: "footer" },
         { href: "/pilgrimage", label: { literal: "Holy Land Pilgrimage" }, only: "footer" },
         { href: "/events/ministers-retreat-2027", label: { literal: "Ministers Retreat" }, only: "footer" },
-        { href: "/events/hope-for-all-summit-2026", label: { literal: "Hope For All Summit" }, only: "footer" },
       ],
     },
     {

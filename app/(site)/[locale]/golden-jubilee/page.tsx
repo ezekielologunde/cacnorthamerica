@@ -7,7 +7,7 @@ import type { ReactNode } from "react";
 import { setRequestLocale } from "next-intl/server";
 import type { Metadata } from "next";
 import { SITE_URL } from "@/lib/site";
-import { CURRENT_WATCHWORD } from "@/lib/watchwords";
+import { WATCHWORD_2026 } from "@/lib/watchwords";
 import { CONVENTION_VENUE_SHORT, currentOrNextConvention } from "@/lib/conventions";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -217,15 +217,15 @@ export default async function GoldenJubileePage({
             </ul>
           </Chapter>
 
-          <Chapter id="watchword" title={`The ${CURRENT_WATCHWORD.year} Watchword`}>
+          <Chapter id="watchword" title={`The ${WATCHWORD_2026.year} Watchword`}>
             <figure style={{ margin: 0, padding: "22px 24px", background: "var(--cream)", borderLeft: "3px solid var(--red)", borderRadius: 12 }}>
               <blockquote style={{ margin: 0, fontFamily: "var(--font-display)", fontWeight: 700, fontSize: "clamp(19px,2.2vw,23px)", color: "var(--ink)", lineHeight: 1.4 }}>
-                &ldquo;{CURRENT_WATCHWORD.verseText}&rdquo;
+                &ldquo;{WATCHWORD_2026.verseText}&rdquo;
               </blockquote>
-              {CURRENT_WATCHWORD.verseTextYoruba && (
-                <p lang="yo" style={{ ...pStyle, fontSize: 15.5, marginTop: 10 }}>{CURRENT_WATCHWORD.verseTextYoruba}</p>
+              {WATCHWORD_2026.verseTextYoruba && (
+                <p lang="yo" style={{ ...pStyle, fontSize: 15.5, marginTop: 10 }}>{WATCHWORD_2026.verseTextYoruba}</p>
               )}
-              <figcaption style={{ marginTop: 12, fontSize: 14, fontWeight: 700, color: "var(--red)" }}>{CURRENT_WATCHWORD.verseRef} (NKJV &amp; Yorùbá)</figcaption>
+              <figcaption style={{ marginTop: 12, fontSize: 14, fontWeight: 700, color: "var(--red)" }}>{WATCHWORD_2026.verseRef} (NKJV &amp; Yorùbá)</figcaption>
             </figure>
             <p style={{ ...pStyle, fontSize: 14.5 }}>
               <Link href="/watchwords" style={linkStyle}>Every Watchword since 1989 →</Link>
