@@ -26,7 +26,6 @@ const CHILDREN_CONVENTION = {
   themeVerse: "Mark 10:14",
   coordinator: "Evangelist Mrs. Oluwatoyin Oni",
   safetyNote: "The children's safety is our priority.",
-  closingNote: "Have a wonderful summer!",
 };
 
 const dailyStructure = [
@@ -146,7 +145,8 @@ export default async function ChildrenPage({
       <section className="min-section" style={{ background: "var(--paper)", padding: "clamp(40px,7vw,90px) clamp(20px,5vw,64px)" }}>
         <div style={{ maxWidth: 700, margin: "0 auto" }}>
           <Reveal style={{ textAlign: "center", marginBottom: 40 }}>
-            <h2 style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: "clamp(26px,4vw,38px)", letterSpacing: "-.8px", color: "var(--ink)", margin: 0, lineHeight: 1.05 }}>2026 Convention Schedule</h2></Reveal>
+            <h2 style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: "clamp(26px,4vw,38px)", letterSpacing: "-.8px", color: "var(--ink)", margin: 0, lineHeight: 1.05 }}>Look back: 2026 Convention Schedule</h2>
+            <p style={{ fontSize: 15, color: "var(--ink-soft)", margin: "14px 0 0" }}>The {cy.year} children&apos;s program hasn&apos;t been announced yet.</p></Reveal>
           <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
             {schedule2026.map((day, i) => (
               <Reveal key={day.dayLabel} delay={i * 70}>
@@ -199,7 +199,7 @@ export default async function ChildrenPage({
       <section className="min-section" style={{ background: "var(--paper)", padding: "0 clamp(20px,5vw,64px) clamp(40px,7vw,90px)" }}>
         <Reveal>
           <p style={{ maxWidth: 620, margin: "0 auto", textAlign: "center", fontSize: 14.5, color: "var(--ink-soft)", lineHeight: 1.7, fontStyle: "italic" }}>
-            {CHILDREN_CONVENTION.safetyNote} {CHILDREN_CONVENTION.closingNote}
+            {CHILDREN_CONVENTION.safetyNote}
           </p>
         </Reveal>
       </section>

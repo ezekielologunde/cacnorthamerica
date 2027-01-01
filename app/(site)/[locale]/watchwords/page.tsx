@@ -77,25 +77,27 @@ export default async function WatchwordsPage({
       </section>
 
       {/* Announced for next year */}
+      {NEXT_WATCHWORD && (
       <section style={{ background: "var(--cream-2)", padding: "clamp(40px,6vw,72px) clamp(20px,5vw,64px)", borderBottom: "1px solid var(--line)" }}>
-        <div style={{ maxWidth: 760, margin: "0 auto", textAlign: "center" }}>
-          <Reveal>
-            <span style={{ fontSize: 12, fontWeight: 800, letterSpacing: "2.5px", textTransform: "uppercase", color: "var(--red)" }}>{`Announced for ${NEXT_WATCHWORD.year}`}</span>
-            <p style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: "clamp(24px,3.4vw,40px)", letterSpacing: "-0.02em", color: "var(--ink)", margin: "14px 0 0", lineHeight: 1.18, textWrap: "balance" }}>
-              &ldquo;{NEXT_WATCHWORD.verseText}&rdquo;
-            </p>
-            <p lang="yo" style={{ fontStyle: "italic", fontWeight: 600, fontSize: "clamp(16px,1.9vw,22px)", color: "var(--ink)", margin: "14px 0 0", lineHeight: 1.45 }}>
-              &ldquo;{NEXT_WATCHWORD.verseTextYoruba}&rdquo;
-            </p>
-            <div style={{ marginTop: 16, fontSize: 12.5, fontWeight: 800, letterSpacing: "1.5px", textTransform: "uppercase", color: "var(--red)" }}>
-              {NEXT_WATCHWORD.verseRef} · NKJV &amp; Yorùbá
-            </div>
-            <p style={{ fontSize: 14, color: "var(--ink-soft)", margin: "14px 0 0" }}>
-              As announced by Christ Apostolic Church (Nigeria &amp; Overseas). Our {CURRENT_WATCHWORD.year} Watchword stands until the new year.
-            </p>
-          </Reveal>
-        </div>
-      </section>
+          <div style={{ maxWidth: 760, margin: "0 auto", textAlign: "center" }}>
+            <Reveal>
+              <span style={{ fontSize: 12, fontWeight: 800, letterSpacing: "2.5px", textTransform: "uppercase", color: "var(--red)" }}>{`Announced for ${NEXT_WATCHWORD.year}`}</span>
+              <p style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: "clamp(24px,3.4vw,40px)", letterSpacing: "-0.02em", color: "var(--ink)", margin: "14px 0 0", lineHeight: 1.18, textWrap: "balance" }}>
+                &ldquo;{NEXT_WATCHWORD.verseText}&rdquo;
+              </p>
+              <p lang="yo" style={{ fontStyle: "italic", fontWeight: 600, fontSize: "clamp(16px,1.9vw,22px)", color: "var(--ink)", margin: "14px 0 0", lineHeight: 1.45 }}>
+                &ldquo;{NEXT_WATCHWORD.verseTextYoruba}&rdquo;
+              </p>
+              <div style={{ marginTop: 16, fontSize: 12.5, fontWeight: 800, letterSpacing: "1.5px", textTransform: "uppercase", color: "var(--red)" }}>
+                {NEXT_WATCHWORD.verseRef} · NKJV &amp; Yorùbá
+              </div>
+              <p style={{ fontSize: 14, color: "var(--ink-soft)", margin: "14px 0 0" }}>
+                As announced by Christ Apostolic Church (Nigeria &amp; Overseas).
+              </p>
+            </Reveal>
+          </div>
+        </section>
+      )}
 
       {/* Full archive */}
       <section className="min-section" style={{ background: "var(--cream)", padding: "clamp(40px,7vw,90px) clamp(20px,5vw,64px)" }}>

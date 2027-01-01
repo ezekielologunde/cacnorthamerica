@@ -3,7 +3,7 @@
 import RegionName from '@/components/ui/RegionName';
 import Link from 'next/link';
 import Image from 'next/image';
-import type { ReactNode } from 'react';
+import { useSyncExternalStore, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { Reveal } from '@/components/ui/Reveal';
 import { InstagramIcon, TikTokIcon, XIcon, YoutubeIcon } from '@/components/ui/SocialIcons';
@@ -68,6 +68,9 @@ function BackToTop({ label }: { label: string }) {
 
 export function FooterExperience() {
   const t = useTranslations('Footer');
+  // Static pages keep the build year in their HTML. Re-creating the span once
+  // in the browser shows the visitor's current year.
+  const inBrowser = useSyncExternalStore(() => () => {}, () => true, () => false);
   const tNav = useTranslations('Nav');
 
   const say = (text: NavText) => navText(tNav, text);
@@ -196,7 +199,7 @@ export function FooterExperience() {
             <p style={{ margin: 0 }}>{t('taxStatus')}</p>
             <div className="ft-bottom-row">
               <div className="ft-copy">
-                <span>{t('copyright')}</span>
+                <span key={String(inBrowser)} suppressHydrationWarning>{t('copyright', { year: String(new Date().getFullYear()) })}</span>
                 <span className="ft-credit">
                   {t('developedBy')}
                   <a href="https://howzstudios.pages.dev/" target="_blank" rel="noopener noreferrer" className="ft-credit ft-credit-link">

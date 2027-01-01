@@ -67,7 +67,7 @@ export default async function SchedulePage({ params }: { params: Promise<{ local
           {!detailed && (
             <Reveal delay={200}>
               <p style={{ marginTop: 18, fontSize: 14, color: "rgba(245,246,250,.55)", maxWidth: 560 }}>
-                Session-by-session detail (speakers, exact times) hasn&apos;t been announced yet — shown below is the recurring six-day rhythm the convention has followed every year.
+                Session-by-session detail (speakers, exact times) hasn&apos;t been announced yet — {cy.programme ? `this is the ${cy.year} day-by-day program.` : "shown below is the recurring six-day rhythm the convention has followed every year."}
               </p>
             </Reveal>
           )}

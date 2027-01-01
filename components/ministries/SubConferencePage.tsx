@@ -1,4 +1,5 @@
 import { Nav } from "@/components/navigation/Nav";
+import { currentOrNextConvention } from "@/lib/conventions";
 import { FooterExperience } from "@/components/sections/FooterExperience";
 import { Reveal } from "@/components/ui/Reveal";
 import { RevealText } from "@/components/ui/RevealText";
@@ -56,6 +57,8 @@ export async function SubConferencePage({
   note,
   relatedLink,
 }: SubConferencePageProps) {
+  const currentYear = currentOrNextConvention().year;
+  const isPastSchedule = scheduleYear !== undefined && scheduleYear < currentYear;
   const t = await getTranslations("SubMinistry");
   const resolvedExecutiveLabel = executiveLabel ?? t("executiveHeading");
   return (
@@ -165,8 +168,13 @@ export async function SubConferencePage({
         <section className="min-section sub-section" style={{ background: "var(--paper)", padding: "clamp(44px,7vw,90px) clamp(20px,5vw,64px)" }}>
           <div style={{ maxWidth: 780, margin: "0 auto" }}>
             <h2 style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: "clamp(26px,4vw,38px)", letterSpacing: "-.8px", color: "var(--ink)", margin: "0 0 28px", lineHeight: 1.05 }}>
-              {scheduleYear ? `${scheduleYear} Convention Schedule` : "Convention Schedule"}
+              {isPastSchedule ? `Look back: ${scheduleYear} Convention Schedule` : scheduleYear ? `${scheduleYear} Convention Schedule` : "Convention Schedule"}
             </h2>
+            {isPastSchedule && (
+              <p style={{ fontSize: 15, color: "var(--ink-soft)", lineHeight: 1.6, margin: "-16px 0 28px" }}>
+                The {currentYear} department schedule hasn&apos;t been announced yet.
+              </p>
+            )}
             <div style={{ display: "flex", flexDirection: "column", gap: 28 }}>
               {schedule.map((block, i) => (
                 <Reveal key={`${block.dayLabel}-${i}`} delay={i * 60}>

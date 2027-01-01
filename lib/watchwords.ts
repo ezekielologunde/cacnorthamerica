@@ -14,7 +14,22 @@ export interface WatchwordYear {
   href?: string;
 }
 
+/** Announced by Christ Apostolic Church (Nigeria & Overseas), from its
+ *  official flier (Psalm 119:17, NKJV). The Yoruba line is transcribed from
+ *  that flier. */
 export const CURRENT_WATCHWORD: WatchwordYear = {
+  year: 2027,
+  verseRef: "Psalm 119:17",
+  verseText: "Deal bountifully with Your servant, that I may live and keep Your word.",
+  verseTextYoruba: "Fi ọpọlọpọ ba iranṣẹ rẹ ṣe, ki emi ki o le wa laaye, ki emi ki o le ma pa ọrọ rẹ mọ.",
+};
+
+/** Set this once the following year's Watchword has been announced; the
+ *  "Announced for" blocks stay hidden while it is null. */
+export const NEXT_WATCHWORD = null as WatchwordYear | null;
+
+/** Kept by name because the Golden Jubilee page records the 2026 verse. */
+export const WATCHWORD_2026: WatchwordYear = {
   year: 2026,
   verseRef: "Psalm 119:18",
   verseText: "Open my eyes, that I may see wondrous things from Your law.",
@@ -22,21 +37,12 @@ export const CURRENT_WATCHWORD: WatchwordYear = {
   href: "/blog/cacna-2026-chairmans-address",
 };
 
-/** Announced by Christ Apostolic Church (Nigeria & Overseas) for 2027, from its
- *  official flier (Psalm 119:17, NKJV). The Yoruba line is transcribed from
- *  that flier. Becomes CURRENT_WATCHWORD in January 2027. */
-export const NEXT_WATCHWORD: WatchwordYear = {
-  year: 2027,
-  verseRef: "Psalm 119:17 (NKJV)",
-  verseText: "Deal bountifully with Your servant, that I may live and keep Your word.",
-  verseTextYoruba: "Fi ọpọlọpọ ba iranṣẹ rẹ ṣe, ki emi ki o le wa laaye, ki emi ki o le ma pa ọrọ rẹ mọ.",
-};
-
 /** Sorted newest first. 2025 (Psalm 119:22, NKJV) was confirmed directly
  *  from the live cacnorthamerica.com Contact page footer, which displays
  *  each year's Watchword — distinct from the 1989–2024 CED "Watchword to
  *  Date" list above, but the same real annual tradition. */
 export const PAST_WATCHWORDS: WatchwordYear[] = [
+  WATCHWORD_2026,
   { year: 2025, verseRef: "Psalm 119:22 (NKJV)", verseText: "Remove from me reproach and contempt, for I have kept Your testimonies." },
   { year: 2024, verseRef: "Psalm 119:116", verseText: "Uphold me according to Your word, that I may live; and do not let me be ashamed of my hope." },
   { year: 2023, verseRef: "Psalm 119:105", verseText: "Your word is a lamp to my feet and a light to my path." },
