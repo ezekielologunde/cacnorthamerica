@@ -17,7 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: "50th Anniversary Celebration — CAC North America",
     description:
-      "Christ Apostolic Church North America celebrates 50 years since its founding in 1976 — October 10, 2026, at CAC Village, Blue Ridge Summit, PA. RSVP to help with planning.",
+      "Christ Apostolic Church North America celebrates 50 years since its founding in 1976 — October 10, 2026, at CAC Village, Blue Ridge Summit, PA.",
     alternates: { canonical: `${SITE_URL}/events/cacna-50th-anniversary-2026` },
   };
 }
