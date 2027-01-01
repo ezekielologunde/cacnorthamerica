@@ -38,8 +38,7 @@ export const WATCHWORD_2026: WatchwordYear = {
 };
 
 /** Older Yoruba lines are copied from the traditional Bibeli Mimo
- *  (bible.com version 2754), not from the church's programs. 1999 has none:
- *  its English reads as Psalm 143:1 but its reference says 145:1.
+ *  (bible.com version 2754), not from the church's programs.
  *
  *  Sorted newest first. 2025 (Psalm 119:22, NKJV) was confirmed directly
  *  from the live cacnorthamerica.com Contact page footer, which displays
@@ -73,7 +72,7 @@ export const PAST_WATCHWORDS: WatchwordYear[] = [
   { year: 2002, verseRef: "Psalm 18:2", verseText: "The LORD is my rock and my fortress and my deliverer; my God, my strength, in whom I will trust; my shield and the horn of my salvation, my stronghold.", verseTextYoruba: "Oluwa li apáta mi, ati ilu-olodi mi, ati olugbala mi: Ọlọrun mi, agbara mi, emi o gbẹkẹle e; asà mi, ati iwo igbala mi, ati ile-iṣọ giga mi." },
   { year: 2001, verseRef: "John 8:29", verseText: "And He who sent Me is with Me. The Father has not left Me alone, for I always do those things that please Him.", verseTextYoruba: "Ẹniti o rán mi si mbẹ pẹlu mi: kò jọwọ emi nikan si; nitoriti emi nṣe ohun ti o wù u nigbagbogbo." },
   { year: 2000, verseRef: "Psalm 16:8", verseText: "I have set the LORD always before me; because He is at my right hand I shall not be moved.", verseTextYoruba: "Emi ti gbé Oluwa kà iwaju mi nigbagbogbo; nitori o wà li ọwọ ọtún mi, a kì yio ṣi mi ni ipò." },
-  { year: 1999, verseRef: "Psalm 145:1", verseText: "Hear my prayer, O LORD, give ear to my supplications! In Your faithfulness answer me, and in Your righteousness." },
+  { year: 1999, verseRef: "Psalm 143:1", verseText: "Hear my prayer, O LORD, give ear to my supplications! In Your faithfulness answer me, and in Your righteousness.", verseTextYoruba: "OLUWA, gbọ́ adura mi, fi eti si ẹ̀bẹ mi; ninu otitọ rẹ dá mi lohùn ati ninu ododo rẹ." },
   { year: 1998, verseRef: "Psalm 80:19", verseText: "Restore us, O LORD God of hosts; cause Your face to shine, and we shall be saved!", verseTextYoruba: "Tún wa yipada, Oluwa Ọlọrun awọn ọmọ-ogun, mu oju rẹ tàn imọlẹ; a o si gbà wa là." },
   { year: 1997, verseRef: "Isaiah 40:2", verseText: "Speak ye comfortably to Jerusalem, and cry unto her, that her warfare is accomplished, that her iniquity is pardoned: for she hath received of the LORD's hand double for all her sins.", verseTextYoruba: "Ẹ sọ ọ̀rọ ìtunu fun Jerusalemu, ki ẹ si ké si i pe, ogun jijà rẹ tán, pe, a dari aiṣedẽde rẹ jì: nitoripe o ti gbà nigba meji lati ọwọ́ Oluwa wá fun ẹ̀ṣẹ rẹ̀ gbogbo." },
   { year: 1996, verseRef: "Isaiah 60:20", verseText: "Thy sun shall no more go down; neither shall thy moon withdraw itself: for the LORD shall be thine everlasting light, and the days of thy mourning shall be ended.", verseTextYoruba: "Õrùn rẹ ki yio wọ̀ mọ; bẹ̃ni oṣupa rẹ kì yio wọ̃kùn: nitori Oluwa yio jẹ imọlẹ ainipẹkun fun ọ, ọjọ ãwẹ̀ rẹ wọnni yio si de opin." },
