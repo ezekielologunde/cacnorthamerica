@@ -33,7 +33,10 @@ export function GiftChoice({
   cardSelected: boolean;
   legendStyle: CSSProperties;
 }) {
-  const [custom, setCustom] = useState("");
+  // A restored amount that is not one of the buttons goes back in the "Other" box.
+  const [custom, setCustom] = useState(() =>
+    giftCents === 0 || GIFT_PRESETS_DOLLARS.some((d) => d * 100 === giftCents) ? "" : String(giftCents / 100)
+  );
   const presetActive = (dollars: number) => giftCents === dollars * 100 && custom === "";
 
   if (!cardSelected) {

@@ -34,6 +34,12 @@ export function rateLimit(key: string, max: number, windowMs: number): boolean {
   return true;
 }
 
+/** Gives one use back, for when what it was spent on didn't happen. */
+export function refundRateLimit(key: string): void {
+  const entry = store.get(key);
+  if (entry && entry.count > 0) entry.count--;
+}
+
 /**
  * The client IP as reported by the hosting platform. On Vercel,
  * x-vercel-forwarded-for and x-real-ip are set by the edge and can't be

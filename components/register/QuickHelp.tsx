@@ -22,7 +22,7 @@ const TIPS: { q: string; a: string }[] = [
   },
   {
     q: "How do I pay by Zelle?",
-    a: "Choose Zelle on the form, then send the amount to the Zelle email shown under Payment options. Put the reference from your confirmation email in the Zelle memo exactly as shown. That is how we match your payment to your registration.",
+    a: "Choose Zelle on the form and submit it. The next page shows the amount, the Zelle email to send it to, and your reference. Put the reference in the Zelle memo exactly as shown. That is how we match your payment to your registration.",
   },
   {
     q: "My card payment didn't go through",

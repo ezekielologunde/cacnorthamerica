@@ -15,8 +15,15 @@ import path from "node:path";
 const root = path.resolve(import.meta.dirname, "..");
 const FAKE_STRIPE_MODULE = "data:text/javascript,export const getStripeClient = () => globalThis.__fakeStripe;";
 const FAKE_SUPABASE_MODULE = "data:text/javascript,export const createServiceClient = () => globalThis.__fakeSupabase();";
+// The real after() only works inside a Next.js request: run the work once the
+// current turn is over and keep its promise.
+const NEXT_SERVER_URL = pathToFileURL(path.join(root, "node_modules/next/server.js")).href;
+const FAKE_NEXT_SERVER = `data:text/javascript,import next from "${NEXT_SERVER_URL}"; export const NextResponse = next.NextResponse; export const after = (task) => globalThis.__after(task);`;
+const afterWork = [];
+globalThis.__after = (task) => { afterWork.push(new Promise((r) => setTimeout(r, 0)).then(task)); };
 registerHooks({
   resolve(specifier, context, next) {
+    if (specifier === "next/server" && context.parentURL?.endsWith("/api/register/route.ts")) return { url: FAKE_NEXT_SERVER, shortCircuit: true };
     if (specifier === "@/lib/stripe") return { url: FAKE_STRIPE_MODULE, shortCircuit: true };
     if (specifier === "@/lib/supabase/server") return { url: FAKE_SUPABASE_MODULE, shortCircuit: true };
     if (specifier === "next/server" || specifier === "next/headers") return next(`${specifier}.js`, context);
@@ -48,6 +55,10 @@ process.env.SUPABASE_SERVICE_ROLE_KEY = "check-script-only";
 const dbWrites = [];
 const dbDeletes = [];
 let dbFailTable = null;
+// What a read of checkin_people finds: rows, or an error code.
+let dbPeople = [];
+let dbReadError = null;
+let dbReadHangs = false; // only an abort ends the read
 globalThis.__fakeSupabase = () => ({
   from: (table) => {
     const write = (rows) => ({
@@ -60,25 +71,55 @@ globalThis.__fakeSupabase = () => ({
     const del = () => ({
       eq: (col, val) => ({ abortSignal: async () => { dbDeletes.push({ table, col, val }); return { error: null }; } }),
     });
-    return { insert: write, upsert: write, delete: del };
+    // Reads * the way PostgREST does: as "anything", like %.
+    const select = () => ({ eq: (_col, year) => ({ ilike: (col, pattern) => ({ abortSignal: async (signal) => {
+      if (dbReadHangs) await new Promise((_, reject) => {
+        const giveUp = setTimeout(() => reject(new Error("never aborted")), 1000);
+        signal.addEventListener("abort", () => { clearTimeout(giveUp); reject(signal.reason); });
+      });
+      if (dbReadError) return { data: null, error: { code: dbReadError } };
+      const source = pattern.replace(/\\(.)|([*%])|(_)|([^])/g, (_m, esc, any, one, lit) => any ? ".*" : one ? "." : `\\u${(esc ?? lit).charCodeAt(0).toString(16).padStart(4, "0")}`);
+      return { data: dbPeople.filter((p) => p.year === year && new RegExp(`^${source}$`, "i").test(p[col])), error: null };
+    } }) }) });
+    return { insert: write, upsert: write, delete: del, select };
   },
 });
 const careRowsWritten = () => dbWrites.filter((w) => w.table === "child_care_details").flatMap((w) => w.rows);
 
 const created = [];
 let stripeDown = false; // true: sessions.create throws, like a Stripe outage
+let stripeError = null; // what it throws, when set
 globalThis.__fakeStripe = {
   checkout: { sessions: { create: async (params) => {
-    if (stripeDown) throw new Error("fake Stripe outage");
-    created.push(params); return { url: "https://checkout.invalid/s" };
+    if (stripeDown) throw stripeError ?? new Error("fake Stripe outage");
+    created.push(params); return { id: `cs_test_${created.length}`, url: "https://checkout.invalid/s" };
   } } },
 };
 const rows = [];
 const emails = []; // every Resend send attempt, failed ones included
 let resendFailure = null; // null | "error" (Resend answers 500) | "throw" (network failure)
+// "ok" | "slow" (answers after 60ms) | "refuse" (HTTP 200, ok: false) | "half" (refuses Kid Age22) | "hang" (only an abort ends it) | "late" (saves the row, then the connection drops)
+let sheetMode = "ok";
+let turnstileCodes = null; // Cloudflare's error codes for a refused token
+const realFetchDelay = (ms) => new Promise((r) => setTimeout(r, ms));
 globalThis.fetch = async (url, init = {}) => {
   url = String(url);
-  if (url === SHEETS_URL) { rows.push(JSON.parse(init.body)); return Response.json({ ok: true }); }
+  if (url === SHEETS_URL) {
+    const row = JSON.parse(init.body);
+    if (sheetMode === "slow") await realFetchDelay(60);
+    if (sheetMode === "hang") {
+      await new Promise((_, reject) => {
+        // Give up after 1s so a missing bound fails the check instead of stalling the script.
+        const giveUp = setTimeout(() => reject(new Error("never aborted")), 1000);
+        init.signal?.addEventListener("abort", () => { clearTimeout(giveUp); reject(init.signal.reason); });
+      });
+    }
+    if (sheetMode === "refuse" || (sheetMode === "half" && row.Name === "Kid Age22")) return Response.json({ ok: false, error: "fake refusal" });
+    rows.push(row);
+    if (sheetMode === "late" && !/^NOT REGISTERED/.test(row.Status)) throw new Error("fake dropped connection");
+    return Response.json({ ok: true });
+  }
+  if (url.startsWith("https://challenges.cloudflare.com/")) return Response.json({ success: false, "error-codes": turnstileCodes });
   if (url.startsWith("https://api.resend.com/")) {
     emails.push(JSON.parse(init.body));
     if (resendFailure === "throw") throw new Error("fake network failure");
@@ -114,10 +155,10 @@ const recipients = (e) => [].concat(e.to);
 const tokenOf = (res) => new URL(res.body.checkoutUrl ?? "http://x/").searchParams.get("t") ?? "";
 
 let ip = 0; // a fresh rate-limit bucket per request
-async function post(body, { header = true } = {}) {
-  const headers = { "content-type": "application/json", "x-real-ip": `10.0.0.${++ip}` };
+async function post(body, { header = true, from = `10.0.0.${++ip}`, raw } = {}) {
+  const headers = { "content-type": "application/json", "x-real-ip": from };
   if (header) headers[FORM_HEADER] = "1";
-  const res = await POST(new Request("http://localhost/api/register", { method: "POST", headers, body: JSON.stringify(body) }));
+  const res = await POST(new Request("http://localhost/api/register", { method: "POST", headers, body: raw ?? JSON.stringify(body) }));
   return { status: res.status, body: await res.json() };
 }
 
@@ -193,6 +234,8 @@ check("adult pricing and processing fee unchanged by the new fields",
   adultMeta?.totalAmountCents === 2 * adultParams.line_items[0].price_data.unit_amount &&
   adultParams.metadata.subtotal_cents === String(adultMeta.totalAmountCents) && adultParams.line_items.length === 3 &&
   adultParams.line_items.at(-1).price_data.product_data.name === "Processing fee");
+
+check("the adult card reply names the Stripe session, so only its own confirmation clears the kept answers", adultPaid.body.sessionId === "cs_test_1");
 
 // Group mode is names-only: meals / allergies sent anyway are ignored.
 created.length = 0;
@@ -430,8 +473,12 @@ check("email escapes names and allergy notes",
 const paidCodes = checkinCodesFor(emailSummary);
 check("paid email shows each person's check-in code for this ref next to their name",
   codeBesideName(paidHtml, "Kid &lt;i&gt;One&lt;/i&gt;", paidCodes[0]) && codeBesideName(paidHtml, "Kid Two", paidCodes[1]));
-check("email shows Payment Options only when the total is over $0",
-  paidHtml?.includes("Payment Options") && freeHtml !== undefined && !freeHtml.includes("Payment Options"));
+check("a paid email says nothing more to send, with no Payment Options",
+  paidHtml?.includes("There is nothing more to send") && !paidHtml.includes("Payment Options"));
+emails.length = 0;
+await sendRegistrationConfirmationEmail(emailSummary, "https://example.invalid/c", false);
+check("email shows Payment Options only when money is still owed",
+  emails[0]?.html.includes("Payment Options") && freeHtml !== undefined && !freeHtml.includes("Payment Options") && !freeHtml.includes("nothing more to send"));
 emails.length = 0;
 await sendRegistrationConfirmationEmail(emailSummary, "https://example.invalid/c", true, undefined, 330);
 const feeHtml = emails[0]?.html ?? "";
@@ -484,6 +531,237 @@ const tooBig = await post(youth(careBigGroup, { contactEmail: "too-big@example.c
 check("a registration too large for Stripe metadata is refused before any care row is saved",
   tooBig.status === 400 && /too many details/.test(tooBig.body.error ?? "") &&
   dbWrites.every((w) => w.table !== "child_care_details") && dbDeletes.length === 0 && created.length === 0);
+
+// ---------- Rate limit, rejection log, and nothing lost between sheet and check-in ----------
+const { rateLimit } = await import("../lib/rateLimit.ts");
+const { conventionYears } = await import("../lib/conventions.ts");
+const logs = [];
+const realLog = { warn: console.warn, error: console.error };
+console.warn = console.error = (...args) => { logs.push(args.map((a) => (a instanceof Error ? `${a.name}: ${a.message}` : String(a))).join(" ")); };
+const reset = () => { rows.length = 0; emails.length = 0; created.length = 0; dbWrites.length = 0; dbDeletes.length = 0; logs.length = 0; afterWork.length = 0; };
+const registerLogs = () => logs.filter((l) => l.startsWith("[register]"));
+
+// Rate limit: 10 a minute per connection, in this route's own bucket.
+reset();
+const wifi = [];
+for (let i = 0; i < 11; i++) wifi.push(await post(adultBody([adultPerson(i)]), { from: "10.9.0.1" }));
+check("10 families on one connection all get through within a minute", wifi.slice(0, 10).every((r) => r.status === 200) && created.length === 10);
+check("the 11th is a 429 with reason rate-limit, saying to wait one minute and that nothing was sent",
+  wifi[10].status === 429 && wifi[10].body.reason === "rate-limit" && /wait one minute/i.test(wifi[10].body.error) && /nothing was sent/i.test(wifi[10].body.error));
+check("the 429 logs one line with no IP", logs.length === 1 && logs[0] === "[register] rejected: rate limit");
+for (let i = 0; i < 20; i++) rateLimit("10.9.0.2", 5, 60_000);
+check("tries on other forms from the same connection don't count against registration",
+  (await post(adultBody([adultPerson(1)]), { from: "10.9.0.2" })).status === 200);
+
+// Every rejection: one fixed line, nothing typed.
+const TYPED = "Zzyzx";
+const typedAdult = (extra = {}, person = {}) => adultBody([adultPerson(1, { lastName: TYPED, ...person })], { contactName: TYPED, contactEmail: `${TYPED}@example.com`, ...extra });
+const typedYouth = (people, extra = {}) => youth(people, { contactName: TYPED, contactEmail: `${TYPED}@example.com`, ...extra });
+const links = "http://a.invalid http://b.invalid http://c.invalid";
+const rejections = [
+  ["no form header", "no form header", 200, typedAdult(), { header: false }],
+  ["a body that is not JSON", "not JSON", 400, null, { raw: `{${TYPED}` }],
+  ["a filled honeypot", "honeypot", 200, typedAdult({ company_website: TYPED })],
+  ["an unknown track", "validation: track", 400, typedAdult({ track: TYPED })],
+  ["a made-up adult category (its message repeats it)", "validation: adult details", 400, typedAdult({}, { category: TYPED })],
+  ["a made-up adult meal (its message repeats it)", "validation: meals or allergies", 400, typedAdult({}, { meals: [TYPED] })],
+  ["a bad adult gift", "validation: gift", 400, typedAdult({ donationCents: TYPED })],
+  ["adult link spam", "spam links", 200, typedAdult({}, { allergies: links })],
+  ["a complimentary request", "complimentary", 403, typedAdult({ isComplimentary: true })],
+  ["a gift with Zelle", "validation: gift without card", 400, typedAdult({ donationCents: 5000, paymentMethod: "zelle" })],
+  ["an adult group too big for Stripe", "too many details for Stripe", 400, adultBody(maxAdults.map((p) => ({ ...p, allergies: "é".repeat(200) })), { contactName: "N".repeat(120), dccZone: "D".repeat(120), contactPhone: "5".repeat(120) })],
+  ["a made-up youth meal (its message repeats it)", "validation: youth details", 400, typedYouth([kid(14, { meals: [TYPED] })])],
+  ["a bad youth payment method", "validation: payment method", 400, typedYouth([kid(22)], { paymentMethod: TYPED })],
+  ["missing child care details", "validation: child care details", 400, typedYouth([kid(7, { care: undefined })])],
+  ["youth link spam", "spam links", 200, typedYouth([kid(14, { allergies: links })])],
+];
+for (const [label, reason, status, body, options] of rejections) {
+  reset();
+  const r = await post(body, options);
+  await settle();
+  check(`${label}: ${status}, logged once as "${reason}", with nothing typed${status === 200 ? ", fake success, nothing recorded" : ""}`,
+    r.status === status && logs.length === 1 && logs[0] === `[register] rejected: ${reason}` &&
+    (status !== 200 || (JSON.stringify(r.body) === '{"success":true}' && rows.length + emails.length + created.length + dbWrites.length === 0)));
+}
+
+// Robot check: the reason reaches the form and the log.
+process.env.TURNSTILE_SECRET_KEY = "check-script-only";
+turnstileCodes = ["timeout-or-duplicate"];
+for (const [label, token, line] of [
+  ["missing", undefined, "turnstile missing"],
+  ["refused", TYPED, "turnstile rejected (timeout-or-duplicate)"],
+]) {
+  reset();
+  const r = await post({ ...typedAdult(), turnstileToken: token });
+  check(`a ${label} robot check is a 400 with reason turnstile, logged as "${line}"`,
+    r.status === 400 && r.body.reason === "turnstile" && /not a robot/.test(r.body.error) && logs.length === 1 && logs[0] === `[register] rejected: ${line}`);
+}
+delete process.env.TURNSTILE_SECRET_KEY;
+
+// Stripe errors: type and code only. Stripe's own message repeats the email.
+stripeDown = true;
+for (const [label, body] of [["adult", typedAdult()], ["youth", typedYouth([kid(22)])]]) {
+  reset();
+  stripeError = Object.assign(new Error(`Invalid email address: ${TYPED}@example.com`), { type: "StripeInvalidRequestError", code: "email_invalid" });
+  const r = await post(body);
+  check(`${label}: a Stripe error is logged by type and code only`,
+    r.status === 500 && logs.length === 1 && logs[0] === "[register] rejected: Stripe session failed (StripeInvalidRequestError email_invalid)");
+}
+stripeDown = false;
+stripeError = null;
+
+// The sheet row and the checkin_people row: either one is enough, neither is a 503.
+const tiers2027 = conventionYears.find((cy) => cy.year === 2027).pricingTiers;
+const adultPrices = tiers2027.map((t) => t.priceCents);
+const PATHS = [
+  // No adult price is $0 today, so the free adult path needs one for the check.
+  { name: "free adult", people: 1, emailed: 0, free: true, body: (email) => adultBody([adultPerson(1)], { contactEmail: email }) },
+  { name: "Zelle adult", people: 1, emailed: 1, body: (email) => adultBody([adultPerson(1)], { contactEmail: email, paymentMethod: "zelle" }) },
+  { name: "free youth", people: 2, emailed: 1, care: true, body: (email) => youth([kid(6), kid(14)], { contactEmail: email }) },
+  { name: "Zelle youth", people: 2, emailed: 1, care: true, body: (email) => youth([kid(6), kid(22)], { contactEmail: email, paymentMethod: "zelle" }) },
+];
+const realTimeout = AbortSignal.timeout;
+let n = 0;
+for (const p of PATHS) {
+  if (p.free) tiers2027.forEach((t) => { t.priceCents = 0; });
+  const send = () => post(p.body(`save-${++n}@example.com`));
+  // Sheet rows: one per person on the youth track, one per registration on the adult track.
+  const confirmed = (r) => r.status === 200 && /confirmation\?t=/.test(r.body.checkoutUrl ?? "");
+  const refused = async (r) => { await Promise.all(afterWork); return r.status === 503 && /not registered/.test(r.body.error ?? "") && emails.length === 0 &&
+    registerLogs().includes("[register] rejected: not saved") &&
+    // A check-in insert that landed after its time limit is removed too.
+    dbDeletes.filter((d) => d.table === "checkin_people" && d.col === "ref" && d.val).length === 1 &&
+    dbDeletes.length === (p.care ? 2 : 1) &&
+    (!p.care || dbDeletes.every((d) => d.val === careRowsWritten()[0]?.ref)); };
+
+  reset(); sheetMode = "slow";
+  const slow = await send();
+  const pending = afterWork.length;
+  await Promise.all(afterWork);
+  check(`${p.name}: with check-in saved, a slow sheet doesn't hold the visitor and is finished by after()`,
+    confirmed(slow) && pending === 1 && rows.length === p.people && logs.length === 0);
+
+  reset(); sheetMode = "refuse";
+  const noSheet = await send();
+  await Promise.all(afterWork);
+  const savedRef = dbWrites.find((w) => w.table === "checkin_people")?.rows[0].ref;
+  check(`${p.name}: a refused sheet row still registers, and is logged by ref only`,
+    confirmed(noSheet) && emails.length === p.emailed && dbDeletes.length === 0 && !!savedRef &&
+    registerLogs().length === 1 && registerLogs()[0] === `[register] ${p.people} of ${p.people} sheet rows failed for ref ${savedRef}`);
+
+  dbFailTable = "checkin_people";
+  reset(); sheetMode = "slow";
+  const noCheckin = await send();
+  check(`${p.name}: with check-in down, the visitor waits for the sheet row and is registered`,
+    confirmed(noCheckin) && rows.length === p.people && emails.length === p.emailed && dbDeletes.length === 0);
+
+  reset(); sheetMode = "refuse";
+  check(`${p.name}: with both down, 503, no email${p.care ? ", care details deleted" : ""}`, await refused(await send()));
+
+  reset(); sheetMode = "ok"; delete process.env.SHEETS_WEBHOOK;
+  check(`${p.name}: no sheet configured and check-in down is a 503 too`, await refused(await send()));
+  process.env.SHEETS_WEBHOOK = SHEETS_URL;
+
+  reset(); sheetMode = "hang";
+  const waits = [];
+  AbortSignal.timeout = (ms) => { waits.push(ms); return realTimeout(Math.min(ms, 30)); };
+  const hung = await send();
+  const answeredFirst = waits.length;
+  await Promise.all(afterWork);
+  AbortSignal.timeout = realTimeout;
+  check(`${p.name}: a sheet that never answers is given up on (within 30s), then 503`,
+    (await refused(hung)) && Math.max(...waits) <= 30_000 && logs.some((l) => /TimeoutError/.test(l)));
+
+  check(`${p.name}: rows that may still land late are cancelled, after the visitor has the answer`, answeredFirst < waits.length && afterWork.length === 1);
+
+  reset(); sheetMode = "late";
+  await refused(await send());
+  const live = rows.filter((r) => !/^NOT REGISTERED/.test(r.Status));
+  const notes = rows.filter((r) => /^NOT REGISTERED/.test(r.Status));
+  check(`${p.name}: a row the sheet saved without answering is marked not registered`,
+    live.length === p.people && live.every((r) => notes.some((c) => c["Check-in Code"] === r["Check-in Code"])));
+
+  dbFailTable = null; sheetMode = "ok";
+  tiers2027.forEach((t, i) => { t.priceCents = adultPrices[i]; });
+}
+dbFailTable = "checkin_people"; sheetMode = "half"; reset();
+const half = await post(youth([kid(6), kid(22)], { contactEmail: "half@example.com", paymentMethod: "zelle" }));
+check("with check-in down, a family with one person's sheet row lost is refused, not confirmed",
+  half.status === 503 && emails.length === 0 && (await Promise.all(afterWork), dbDeletes.length === 2));
+const [landed, note] = rows;
+const noteHas = Object.entries(note ?? {}).filter(([k, v]) => v && k !== "formName").map(([k]) => k).sort().join();
+check("the row that did land is followed by one saying to ignore it, without care details, meals or amounts",
+  rows.length === 2 && landed.Name === "Kid Age6" && note.formName === landed.formName && /^NOT REGISTERED/.test(note.Status) &&
+  note["Check-in Code"] === landed["Check-in Code"] && Object.keys(note).join() === Object.keys(landed).join() &&
+  noteHas === "Check-in Code,Contact Email,Contact Name,Name,Ref,Status,Zelle Reference");
+
+// A save that failed sent no email, so it uses none of the address's daily ones.
+for (const p of PATHS.filter((x) => x.emailed)) {
+  const email = `outage-${++n}@example.com`;
+  dbFailTable = "checkin_people"; sheetMode = "refuse";
+  for (let i = 0; i < 4; i++) await post(p.body(email));
+  dbFailTable = null; sheetMode = "ok"; reset();
+  const sent = [];
+  for (let i = 0; i < 4; i++) { const was = emails.length; await post(p.body(email)); await settleEmail(); sent.push(emails.length - was); }
+  check(`${p.name}: after four failed saves the address still gets its three confirmation emails, and no more`, sent.join() === "1,1,1,0");
+}
+dbFailTable = null; sheetMode = "ok";
+
+// Someone already registered with the same email: asked once, nothing recorded.
+const person = (full_name, contact_email = "family@example.com", year = 2027) => ({ full_name, contact_email, year });
+const nothingRecorded = () => rows.length + emails.length + created.length + dbWrites.length + dbDeletes.length === 0;
+const asked = (r, ...names) => r.status === 409 && r.body.reason === "repeat" && r.body.names.join() === names.join() && nothingRecorded() &&
+  logs.length === 1 && logs[0] === "[register] rejected: asked about a repeat";
+const from = (email) => ({ contactEmail: email });
+const family = from("Family@Example.com");
+const REPEATS = [
+  ["adult by card", (extra) => adultBody([adultPerson(1)], { ...family, ...extra }), "Adult Person1"],
+  ["adult by Zelle", (extra) => adultBody([adultPerson(1)], { ...family, paymentMethod: "zelle", ...extra }), "Adult Person1"],
+  ["free child, care details included", (extra) => youth([kid(6)], { ...family, ...extra }), "Kid Age6"],
+  ["young adult by card", (extra) => youth([kid(22)], { ...family, ...extra }), "Kid Age22"],
+];
+for (const [label, body, name] of REPEATS) {
+  dbPeople = [person(name.toUpperCase().split(" ").reverse().join("  "))];
+  reset();
+  check(`${label}: a person already registered is asked about, and nothing is recorded or charged`, asked(await post(body()), name));
+  reset();
+  const anyway = await post(body({ registerAnyway: [name] }));
+  await settle();
+  check(`${label}: register anyway goes through`, anyway.status === 200 && !!anyway.body.checkoutUrl && !nothingRecorded());
+}
+dbPeople = [person("Adult Person1"), person("Adult Person2")];
+reset();
+check("register anyway covers only the names that were shown",
+  asked(await post(adultBody([adultPerson(1), adultPerson(2), adultPerson(3)], { ...family, registerAnyway: ["Adult Person1"] })), "Adult Person1", "Adult Person2"));
+for (const [label, body] of [
+  ["a new person with the same email", adultBody([adultPerson(3)], family)],
+  ["the same name with another email", adultBody([adultPerson(1)], from("other@example.com"))],
+  ["an email of wildcards", adultBody([adultPerson(1)], from("*@*.*"))],
+  ["part of the email and a wildcard", adultBody([adultPerson(1)], from("fam*@example.com"))],
+  ["an underscore in place of a letter", adultBody([adultPerson(1)], from("famil_@example.com"))],
+]) {
+  reset();
+  const r = await post(body);
+  check(`${label}: not asked, no names shown`, r.status === 200 && !r.body.names && created.length === 1);
+}
+dbPeople = [person("Adult Person1", "family@example.com", 2026)];
+reset();
+check("registered for another year: not asked", (await post(adultBody([adultPerson(1)], family))).status === 200);
+dbPeople = [person("Adult Person1")];
+dbReadError = "57014";
+reset();
+check("a failed lookup is logged and never stops a registration",
+  (await post(adultBody([adultPerson(1)], family))).status === 200 && logs.some((l) => l === "[checkin] repeat check failed: 57014"));
+dbReadError = null; dbReadHangs = true;
+reset();
+const lookupWaits = [];
+AbortSignal.timeout = (ms) => { lookupWaits.push(ms); return realTimeout(Math.min(ms, 30)); };
+const slowLookup = await post(adultBody([adultPerson(1)], family));
+AbortSignal.timeout = realTimeout;
+check("a lookup that never answers is given up on within 3s, and the registration goes ahead",
+  slowLookup.status === 200 && lookupWaits[0] <= 3000 && logs.some((l) => l === "[checkin] repeat check failed: TimeoutError"));
+dbReadHangs = false; dbPeople = [];
+Object.assign(console, realLog);
 
 console.log(failures ? `\n${failures} check(s) FAILED` : "\nAll checks passed");
 process.exit(failures ? 1 : 0);

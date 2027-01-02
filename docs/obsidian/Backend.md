@@ -53,6 +53,23 @@ Care data is never added to the summary, so it is not in the URL token, Stripe
 metadata, sheet or email. `saveChildCare` / `deleteChildCare` log the ref and an
 error code only.
 
+## Saving and refusing in `api/register` (2027-01-01)
+
+- Free and Zelle registrations write the sheet rows (`logToSheetChecked`, in
+  parallel, 20 s limit) and `checkin_people`. Either one is enough. If
+  `checkin_people` has it, the sheet finishes in `after()`; if not, the
+  response waits for the sheet. If both fail, or only some of a family's sheet
+  rows landed, the answer is 503 "not registered yet", with no email and the
+  care and check-in rows deleted. The sheet can only be added to, so each row
+  that landed, or still may, gets another (in `after()`, once the visitor has the answer) with the same check-in code and the status
+  "NOT REGISTERED".
+- Every turned-away request logs one line, `[register] rejected: <reason>`,
+  from a fixed list. Nothing typed, no IP; Stripe errors by type and code only.
+- 10 tries a minute per connection, in the route's own bucket. The 429 carries
+  `reason: "rate-limit"` and a failed robot check `reason: "turnstile"`.
+
+Pinned by `node scripts/check-register-route.mjs`.
+
 ## Scheduled content refresh and revalidation (2026-11-08)
 
 - `app/api/cron/refresh-content/route.ts`: `GET`, authorised by

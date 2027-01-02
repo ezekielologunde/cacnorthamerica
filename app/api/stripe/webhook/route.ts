@@ -358,6 +358,15 @@ async function recordCheckout(stripe: ReturnType<typeof getStripeClient>, sessio
       const regTotalDollars = dollars(subtotalCents - gift);
       const regFeeColumns = { "Processing Fee": dollars(processingFeeCents), "Amount Charged": dollars(totalCents - gift) };
 
+      // Check-in lookup rows (lib/checkinStore.ts). Before the sheet and
+      // whatever it answers: the register route looks here to ask someone who
+      // has already paid before they pay again. Best effort and idempotent:
+      // never throws, never changes sheetOk / emailOk, and a retry inserts
+      // nothing new.
+      if (summary) {
+        await recordCheckinPeople(summary, { paymentStatus: "paid", stripeSession: sessionId, contactEmail });
+      }
+
       if (summary?.youth) {
         // In order, stopping at the first failure so a retry resumes there.
         const startIso = conventionYears.find((cy) => cy.year === summary.year)?.startIso;
@@ -387,13 +396,6 @@ async function recordCheckout(stripe: ReturnType<typeof getStripeClient>, sessio
         // fallback (no ref).
         "Check-in Code": summary ? checkinCodeSheetCell(summary) : "",
       }));
-
-      // Check-in lookup rows (lib/checkinStore.ts), once the sheet has the
-      // registration. Best effort and idempotent: never throws, never changes
-      // sheetOk / emailOk, and a retry inserts nothing new.
-      if (summary && sheetOk) {
-        await recordCheckinPeople(summary, { paymentStatus: "paid", stripeSession: sessionId, contactEmail });
-      }
 
       // Stripe's own customer_details email is more authoritative than
       // whatever the registrant originally typed into the form (matches

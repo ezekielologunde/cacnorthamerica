@@ -5,6 +5,7 @@ import { Nav } from "@/components/navigation/Nav";
 import { FooterExperience } from "@/components/sections/FooterExperience";
 import { RegisterHeader } from "@/components/register/RegisterHeader";
 import { RegisterForm } from "@/components/register/RegisterForm";
+import { ContactHelp } from "@/components/register/ContactHelp";
 import { CONVENTION_VENUE, conventionYears, dateRangeLabel, activePricing, type ConventionYear } from "@/lib/conventions";
 import { registrationGuidelines } from "@/lib/registrationInfo";
 import { PaymentOptions } from "@/components/register/PaymentOptions";
@@ -107,7 +108,7 @@ export default async function RegisterPage({ params }: { params: Promise<{ local
       <section id="register-form" style={{ background: "var(--paper)", padding: "clamp(12px,4vw,44px) clamp(20px,5vw,64px) clamp(48px,6vw,72px)", scrollMarginTop: 72 }}>
         <div style={{ maxWidth: 640, margin: "0 auto" }}>
           {isOpen ? (
-            <RegisterForm year={cy.year} startIso={cy.startIso} priceMap={priceMap} />
+            <RegisterForm year={cy.year} startIso={cy.startIso} priceMap={priceMap} contactHelp={<ContactHelp />} />
           ) : (
             <div style={{ textAlign: "center", background: "var(--cream)", border: "1px solid var(--line)", borderRadius: 20, padding: "clamp(32px,5vw,48px)" }}>
               <Sparkles size={28} strokeWidth={2} color="var(--gold)" aria-hidden style={{ marginBottom: 16 }} />
@@ -175,6 +176,10 @@ export default async function RegisterPage({ params }: { params: Promise<{ local
           </div>
           <div>
             <h2 style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: "clamp(22px,3vw,30px)", color: "var(--ink)", margin: "0 0 16px" }}>{t("paymentOptionsHeading")}</h2>
+            <p style={{ margin: "0 0 4px", fontSize: 14.5, lineHeight: 1.6, color: "var(--ink)" }}>
+              The form takes Zelle or card. To pay by bank deposit or check, contact us first:
+            </p>
+            <div style={{ marginBottom: 12 }}><ContactHelp /></div>
             <PaymentOptions />
           </div>
         </div>

@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
@@ -8,6 +9,7 @@ import { getStripeClient } from "@/lib/stripe";
 import { resolveRegistrationConfirmation } from "@/lib/registrationConfirmation";
 import { GIFT_LINE_LABEL, giftOf } from "@/lib/registrationGift";
 import { PaymentOptions } from "@/components/register/PaymentOptions";
+import { ClearPaidDraft } from "@/components/register/ClearPaidDraft";
 import { RegistrantCheckinList } from "@/components/register/RegistrantCheckinList";
 import { ZellePaymentPanel } from "@/components/register/ZellePaymentPanel";
 import { conventionYears, type ConventionYear } from "@/lib/conventions";
@@ -28,6 +30,11 @@ export const metadata: Metadata = {
   // (same-origin included) or into analytics page_referrer.
   referrer: "no-referrer",
   alternates: { canonical: null },
+};
+
+const AGAIN_LINK: CSSProperties = {
+  display: "inline-flex", alignItems: "center", minHeight: 48, padding: "12px 22px", borderRadius: 999,
+  background: "#fff", color: "var(--ink)", fontWeight: 700, fontSize: 15, textDecoration: "none",
 };
 
 export default async function RegisterConfirmationPage({
@@ -84,9 +91,14 @@ export default async function RegisterConfirmationPage({
   // Only a free or Zelle token the server sealed with `emailed` says a
   // confirmation email was attempted; the page never claims delivery.
   const emailAttempted = (isFree || awaitingZelle) && summary.emailed === true;
+  // Free and Zelle registrations past the daily cap for one address (or with
+  // email switched off) get no email, so this page is their only record.
+  const noEmail = (isFree || awaitingZelle) && !emailAttempted;
 
   return (
     <main id="main-content">
+      {/* Only the adult form keeps a draft; a youth registration must not clear it. */}
+      {isPaid && payment === "card" && sessionId && !summary.youth && <ClearPaidDraft year={cy.year} session={sessionId} />}
       <Nav heroDark />
       <section style={{ background: "var(--ink)", padding: "150px clamp(20px,5vw,64px) 100px", textAlign: "center" }}>
         {awaitingZelle ? (
@@ -97,7 +109,7 @@ export default async function RegisterConfirmationPage({
         <h1 style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: "clamp(28px,4vw,44px)", color: "#fff", margin: "0 0 14px" }}>
           {awaitingZelle ? "Registration received. Now send your payment" : `You're registered for CACNA ${cy.year}!`}
         </h1>
-        <p style={{ fontSize: 15.5, color: "rgba(245,246,250,.65)", maxWidth: 480, margin: `0 auto ${emailAttempted ? 12 : 32}px`, lineHeight: 1.7 }}>
+        <p style={{ fontSize: 15.5, color: "rgba(245,246,250,.65)", maxWidth: 480, margin: `0 auto ${emailAttempted || noEmail ? 12 : 32}px`, lineHeight: 1.7 }}>
           {awaitingZelle
             ? "Your spot is held and your check-in codes below work now. Staff confirm your payment when the Zelle arrives; we match payments to the reference."
             : isFree
@@ -107,6 +119,12 @@ export default async function RegisterConfirmationPage({
         {emailAttempted && (
           <p style={{ fontSize: 14, color: "rgba(245,246,250,.6)", maxWidth: 480, margin: "0 auto 32px", lineHeight: 1.7 }}>
             We are emailing a confirmation to {summary.contactEmail}; check your spam folder if it does not arrive.
+          </p>
+        )}
+
+        {noEmail && (
+          <p style={{ fontSize: 14.5, fontWeight: 700, color: "#fff", maxWidth: 480, margin: "0 auto 32px", lineHeight: 1.7 }}>
+            No email will be sent for this registration. Take a screenshot of this page now and keep it.
           </p>
         )}
 
@@ -161,9 +179,15 @@ export default async function RegisterConfirmationPage({
           </div>
         </div>
 
-        {/* Nothing to pay on a $0 registration, so no payment options; a Zelle
+        {isPaid && summary.totalAmountCents > 0 && (
+          <p style={{ fontSize: 14.5, color: "rgba(245,246,250,.75)", maxWidth: 460, margin: "20px auto 0", lineHeight: 1.7 }}>
+            Your payment is received. There is nothing more to send.
+          </p>
+        )}
+
+        {/* Nothing to pay once paid or on a $0 registration, so no payment options; a Zelle
             registration has its own panel above. */}
-        {summary.totalAmountCents > 0 && !awaitingZelle && (
+        {summary.totalAmountCents > 0 && !awaitingZelle && !isPaid && (
           <div style={{ maxWidth: 460, margin: "24px auto 0", textAlign: "left" }}>
             <h2 style={{ fontSize: 12, fontWeight: 700, letterSpacing: "1.5px", textTransform: "uppercase", color: "var(--gold)", margin: "0 0 14px" }}>
               Payment Options
@@ -171,6 +195,21 @@ export default async function RegisterConfirmationPage({
             <PaymentOptions variant="dark" />
           </div>
         )}
+
+        {/* This registration is finished; another person starts a new one. */}
+        <div style={{ maxWidth: 460, margin: "36px auto 0" }}>
+          <h2 style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: 20, color: "#fff", margin: "0 0 8px" }}>
+            Registering someone else?
+          </h2>
+          <p style={{ fontSize: 14.5, color: "rgba(245,246,250,.75)", margin: "0 0 16px", lineHeight: 1.7 }}>
+            Add only the new person. Everyone listed above is already registered.
+            {awaitingZelle && " The new registration gets its own amount and its own Zelle reference."}
+          </p>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 12, justifyContent: "center" }}>
+            <Link href={`${cy.href}/register`} className="press" style={AGAIN_LINK}>Register an adult (30+)</Link>
+            <Link href={`${cy.href}/register/youth`} className="press" style={AGAIN_LINK}>Register a child or youth</Link>
+          </div>
+        </div>
 
         <div style={{ marginTop: 32 }}>
           <Link href={cy.href} className="press" style={{ display: "inline-flex", alignItems: "center", gap: 8, background: "rgba(245,246,250,.09)", color: "var(--cream)", fontWeight: 700, fontSize: 14.5, padding: "14px 26px", borderRadius: 999, textDecoration: "none", border: "1px solid rgba(245,246,250,.2)" }}>

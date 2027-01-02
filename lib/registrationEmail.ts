@@ -66,8 +66,10 @@ function buildHtml(summary: RegistrationSummary, confirmationUrl: string, isPaid
     </div>`
     : "";
 
-  // Nothing to pay on a $0 registration, so no payment options.
-  const paymentBlock = zelleBlock ? zelleBlock : summary.totalAmountCents > 0
+  // Nothing to pay once paid or on a $0 registration, so no payment options.
+  const paymentBlock = zelleBlock ? zelleBlock : isPaid && summary.totalAmountCents > 0
+    ? `<p style="padding-top:20px;margin:0;font-size:14px;line-height:1.55;color:#12141E">Your payment is received. There is nothing more to send.</p>`
+    : summary.totalAmountCents > 0
     ? `<div style="padding-top:20px">
       <h2 style="font-size:14px;font-weight:800;color:#12141E;margin:0 0 12px;text-transform:uppercase;letter-spacing:1.2px">Payment Options</h2>
       ${paymentOptions.map((o) => emailCard(escapeHtml(o.name), escapeHtml(o.detail))).join("")}

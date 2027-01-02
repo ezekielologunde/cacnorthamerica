@@ -1,17 +1,18 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from "react";
 import { EmbeddedCheckoutScreen } from "@/components/checkout/EmbeddedStripeCheckout";
-import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { FORM_HEADER, HONEYPOT_FIELD, TURNSTILE_FIELD } from "@/lib/spam";
-import { TurnstileField, resetTurnstile } from "@/components/TurnstileField";
+import { FORM_HEADER, HONEYPOT_FIELD } from "@/lib/spam";
+import { CardPageWarning, ProblemMessage, RepeatQuestion, RobotCheck, useRegistrationSend } from "@/components/register/registrationSend";
 import { FeeBreakdown } from "@/components/checkout/FeeBreakdown";
 import { WhoSwitch } from "@/components/register/WhoSwitch";
 import { GiftChoice } from "@/components/register/GiftChoice";
 import { GIFT_LINE_LABEL } from "@/lib/registrationGift";
 import { DEFAULT_PAYMENT_METHOD, PaymentMethodChoice, ZelleTotal, paidSubmitLabel, type PaymentMethod } from "@/components/register/PaymentMethodChoice";
 import { MAX_ALLERGIES_LENGTH, MEAL_SLOTS, mealSlotLabel, type MealSlot } from "@/lib/youthRegistration";
+import { EMPTY_DRAFT, cardPageShown, clearDraft, loadDraft, mayHaveArrived, saveDraft, type RegistrationDraft } from "@/lib/registrationDraft";
+import { EARLIER_MAYBE_ARRIVED } from "@/lib/registrationSubmit";
 
 export type RegistrantCategory = "adult" | "young_adult" | "child";
 // Adults (30+) only: everyone under 30 registers on the Youth & Child form
@@ -50,11 +51,23 @@ function StepHeading({ n, title }: { n: number; title: string }) {
   );
 }
 
-export function RegisterForm({ year, startIso, priceMap }: { year: number; startIso?: string; priceMap: Partial<Record<RegistrantCategory, number>> }) {
+export function RegisterForm({
+  year,
+  startIso,
+  priceMap,
+  contactHelp,
+}: {
+  year: number;
+  startIso?: string;
+  priceMap: Partial<Record<RegistrantCategory, number>>;
+  /** Our email and phone (ContactHelp), for when the form can't be sent. */
+  contactHelp: ReactNode;
+}) {
   const t = useTranslations("Register");
   // Meal, allergy and DCC / Zone copy is shared with the youth form.
   const ty = useTranslations("YouthRegister");
-  const router = useRouter();
+  const sending = useRegistrationSend(year);
+  const { loading, registered, problem, setProblem, setCardReturned } = sending;
   const [mode, setMode] = useState<Mode>("individual");
   const [churchName, setChurchName] = useState("");
   const [registrants, setRegistrants] = useState<RegistrantRow[]>([emptyRow()]);
@@ -65,15 +78,22 @@ export function RegisterForm({ year, startIso, priceMap }: { year: number; start
   const [dccZone, setDccZone] = useState("");
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>(DEFAULT_PAYMENT_METHOD);
   const [giftCents, setGiftCents] = useState(0);
-  const [status, setStatus] = useState<"idle" | "loading" | "error">("idle");
-  const [clientSecret, setClientSecret] = useState<string | null>(null);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  // Everything above except the allergy notes is kept in this browser tab
+  // (lib/registrationDraft.ts).
+  /** Storage has been read; before that, saving would overwrite it. */
+  const [restored, setRestored] = useState(false);
+  const [kept, setKept] = useState<"none" | "back" | "cleared">("none");
+  /** The last send was cut off by a reload, so it may have arrived. */
+  const [maybeSent, setMaybeSent] = useState(false);
+  /** Changes when answers are restored or cleared, so GiftChoice starts from giftCents again. */
+  const [fillCount, setFillCount] = useState(0);
+  const keptRef = useRef<HTMLDivElement>(null);
+  const bulkRef = useRef<HTMLDetailsElement>(null);
 
   // After "+ Add", jump straight into the new row's name field
   // so a phone user keeps typing instead of hunting for it.
   const nameRefs = useRef<(HTMLInputElement | null)[]>([]);
   const focusRow = useRef<number | null>(null);
-  const errorRef = useRef<HTMLParagraphElement | null>(null);
 
   useEffect(() => {
     if (focusRow.current !== null) {
@@ -82,9 +102,51 @@ export function RegisterForm({ year, startIso, priceMap }: { year: number; start
     }
   }, [registrants.length]);
 
+  function fill(draft: RegistrationDraft) {
+    setMode(draft.mode);
+    setChurchName(draft.churchName);
+    setRegistrants(draft.registrants.map((r) => ({ ...r, allergies: "" })));
+    setBulkNames(draft.bulkNames);
+    setContactName(draft.contactName);
+    setContactEmail(draft.contactEmail);
+    setContactPhone(draft.contactPhone);
+    setDccZone(draft.dccZone);
+    setPaymentMethod(draft.paymentMethod);
+    setGiftCents(draft.giftCents);
+    setFillCount((n) => n + 1);
+  }
+
+  // Read storage after mount, so the first render matches the server's HTML.
   useEffect(() => {
-    if (errorMessage) errorRef.current?.scrollIntoView({ block: "center", behavior: "smooth" });
-  }, [errorMessage]);
+    const timer = setTimeout(() => {
+      const draft = loadDraft(year);
+      if (draft) {
+        fill(draft);
+        setKept("back");
+        setMaybeSent(mayHaveArrived(year));
+        if (draft.bulkNames && bulkRef.current) bulkRef.current.open = true;
+      }
+      setCardReturned(cardPageShown(year));
+      setRestored(true);
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [year, setCardReturned]);
+
+  useEffect(() => {
+    if (!restored || registered) return;
+    saveDraft(year, { mode, churchName, registrants, bulkNames, contactName, contactEmail, contactPhone, dccZone, paymentMethod, giftCents });
+  }, [restored, registered, year, mode, churchName, registrants, bulkNames, contactName, contactEmail, contactPhone, dccZone, paymentMethod, giftCents]);
+
+  function clearAnswers() {
+    clearDraft(year);
+    fill(EMPTY_DRAFT);
+    setProblem(null);
+    sending.forgetRepeats();
+    setMaybeSent(false);
+    sending.forgetCard();
+    setKept("cleared");
+    keptRef.current?.focus(); // the button that was pressed goes away
+  }
 
   // Individual and Group both support registering any number of people; the
   // only difference between them is whether a church name is collected.
@@ -99,10 +161,12 @@ export function RegisterForm({ year, startIso, priceMap }: { year: number; start
   function addRegistrant() {
     focusRow.current = registrants.length;
     setRegistrants((current) => [...current, emptyRow()]);
+    sending.forgetRepeats();
   }
 
   function removeRegistrant(index: number) {
     setRegistrants((current) => current.filter((_, i) => i !== index));
+    sending.forgetRepeats();
   }
 
   // Pastes a block of names (one per line) into that many new registrant
@@ -124,6 +188,7 @@ export function RegisterForm({ year, startIso, priceMap }: { year: number; start
       current.length === 1 && current[0].firstName.trim() === "" && current[0].lastName.trim() === "" ? newRows : [...current, ...newRows]
     );
     setBulkNames("");
+    sending.forgetRepeats();
   }
 
   function toggleMeal(index: number, slot: MealSlot) {
@@ -132,30 +197,27 @@ export function RegisterForm({ year, startIso, priceMap }: { year: number; start
     updateRegistrant(index, { meals: r.meals.includes(slot) ? r.meals.filter((m) => m !== slot) : [...r.meals, slot], noMeals: false });
   }
 
-  async function handleSubmit(event: FormEvent) {
-    event.preventDefault();
+  /** registerAnyway: the names the visitor was asked about and chose to register again. */
+  async function submit(form: HTMLFormElement, registerAnyway: string[] = []) {
+    if (registerAnyway.length === 0) sending.forgetRepeats();
     // Same explicit-choice rule the server enforces (parseMealsAndAllergies).
     const missingMeals = mode === "individual" ? registrants.findIndex((r) => !r.noMeals && r.meals.length === 0) : -1;
     if (missingMeals !== -1) {
-      setErrorMessage(`${registrants.length > 1 ? `Person ${missingMeals + 1}` : "This person"}: ${ty("errMeals")}`);
-      setStatus("error");
+      setProblem({ message: `${registrants.length > 1 ? `Person ${missingMeals + 1}` : "This person"}: ${ty("errMeals")}` });
       return;
     }
-    setStatus("loading");
-    setErrorMessage(null);
-    const form = event.currentTarget as HTMLFormElement;
-    const formData = new FormData(form);
-    const honeypot = formData.get(HONEYPOT_FIELD);
-    const turnstileToken = formData.get(TURNSTILE_FIELD);
+    const honeypot = new FormData(form).get(HONEYPOT_FIELD);
 
-    try {
-      const response = await fetch("/api/register", {
+    await sending.send(form, total > 0 && paymentMethod === "card", (turnstileToken, signal) =>
+      fetch("/api/register", {
         method: "POST",
         headers: { "Content-Type": "application/json", [FORM_HEADER]: "1" },
+        signal,
         body: JSON.stringify({
           [HONEYPOT_FIELD]: typeof honeypot === "string" ? honeypot : "",
-          turnstileToken: typeof turnstileToken === "string" ? turnstileToken : "",
+          turnstileToken,
           track: "adult",
+          registerAnyway,
           paymentMethod,
           donationCents: gift,
           registrationType: mode,
@@ -174,44 +236,39 @@ export function RegisterForm({ year, startIso, priceMap }: { year: number; start
               : {}),
           })),
         }),
-      });
-
-      const data = await response.json().catch(() => null);
-      if (response.ok && typeof data?.clientSecret === "string") {
-        setClientSecret(data.clientSecret);
-        setStatus("idle");
-        return;
-      }
-      if (!response.ok || !data?.checkoutUrl) {
-        setErrorMessage(typeof data?.error === "string" ? data.error : "Something went wrong. Please try again.");
-        resetTurnstile(form);
-        setStatus("error");
-        return;
-      }
-
-      if (data.checkoutUrl.startsWith("http")) {
-        window.location.href = data.checkoutUrl;
-      } else {
-        router.push(data.checkoutUrl);
-      }
-    } catch {
-      resetTurnstile(form);
-      setErrorMessage("Something went wrong. Please try again.");
-      setStatus("error");
-    }
+      })
+    );
   }
 
   const submitLabel =
-    status === "loading" ? t("submitting") : total > 0 ? paidSubmitLabel(paymentMethod) : `${t("submit")} — CACNA ${year}`;
+    loading ? t("submitting") : total > 0 ? paidSubmitLabel(paymentMethod) : `${t("submit")} — CACNA ${year}`;
 
-  if (clientSecret) {
-    return <EmbeddedCheckoutScreen clientSecret={clientSecret} onBack={() => setClientSecret(null)} backLabel="← Back to my registration" />;
+  if (sending.clientSecret) {
+    return <EmbeddedCheckoutScreen clientSecret={sending.clientSecret} onBack={sending.closeCheckout} backLabel="← Back to my registration" />;
   }
 
   return (
-    <form onSubmit={handleSubmit}>
+    <form onSubmit={(e: FormEvent<HTMLFormElement>) => { e.preventDefault(); void submit(e.currentTarget); }} onInput={sending.forgetRepeats} aria-busy={loading || undefined}>
+      <div ref={keptRef} tabIndex={-1} role="status" className="reg-kept">
+        {kept === "back" && (
+          <div className="reg-kept-box">
+            {maybeSent && (
+              <>
+                <strong>{EARLIER_MAYBE_ARRIVED}</strong>
+                {contactHelp}
+              </>
+            )}
+            <p>
+              Your earlier answers are back.
+              {mode === "individual" && <> For your privacy we don&apos;t keep the &ldquo;{ty("allergies")}&rdquo; box, so please fill it in again if it applies.</>}
+            </p>
+            <button type="button" className="reg-btn press" onClick={clearAnswers}>Not you? Clear these answers</button>
+          </div>
+        )}
+        {kept === "cleared" && <p className="reg-kept-box">The answers are cleared. You can start again.</p>}
+      </div>
       <WhoSwitch year={year} current="adult" />
-      <input type="text" name={HONEYPOT_FIELD} tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: "absolute", left: "-9999px", width: 1, height: 1, opacity: 0 }} />
+      <input type="text" name={HONEYPOT_FIELD} tabIndex={-1} autoComplete="off" data-1p-ignore="" data-lpignore="true" aria-hidden="true" style={{ position: "absolute", left: "-9999px", width: 1, height: 1, opacity: 0 }} />
       {/* Two big, equal tabs. */}
       <div role="group" aria-label="Registration type" className="reg-seg">
         {([
@@ -222,7 +279,7 @@ export function RegisterForm({ year, startIso, priceMap }: { year: number; start
             key={m.key}
             type="button"
             aria-pressed={mode === m.key}
-            onClick={() => setMode(m.key)}
+            onClick={() => { setMode(m.key); sending.forgetRepeats(); }}
             className={mode === m.key ? "reg-seg-btn on" : "reg-seg-btn"}
           >
             {m.label}
@@ -338,7 +395,7 @@ export function RegisterForm({ year, startIso, priceMap }: { year: number; start
           {/* Registering a large group (a church bus, a whole family) one
               tap at a time is tedious -- collapsed by default so it does not
               crowd a phone screen, but one tap away. */}
-          <details className="reg-bulk">
+          <details ref={bulkRef} className="reg-bulk">
             <summary>Registering many people? Paste a list of names</summary>
             <label style={{ display: "block", marginTop: 12 }}>
               <span style={labelStyle}>One name per line</span>
@@ -442,14 +499,11 @@ export function RegisterForm({ year, startIso, priceMap }: { year: number; start
       )}
 
       {total > 0 && (
-        <GiftChoice giftCents={giftCents} onChange={setGiftCents} cardSelected={paymentMethod === "card"} legendStyle={labelStyle} />
+        <GiftChoice key={fillCount} giftCents={giftCents} onChange={(cents) => { setGiftCents(cents); sending.forgetRepeats(); }} cardSelected={paymentMethod === "card"} legendStyle={labelStyle} />
       )}
 
-      {status === "error" && errorMessage && (
-        <p ref={errorRef} role="alert" style={{ color: "var(--red)", fontWeight: 700, fontSize: 14.5, margin: "4px 0 12px", padding: "12px 14px", borderRadius: 12, background: "rgba(200,30,58,.08)" }}>
-          {errorMessage}
-        </p>
-      )}
+      {sending.repeats.length > 0 && <RepeatQuestion names={sending.repeats} contactHelp={contactHelp} onAnyway={(form) => { if (form.reportValidity()) void submit(form, sending.repeats); }} />}
+      {problem && <ProblemMessage problem={problem} contactHelp={contactHelp} />}
 
       {/* Running total and pay button. It floats only on roomy screens (see
           .reg-sticky); on a phone it sits at the end of the form. The total is
@@ -472,16 +526,21 @@ export function RegisterForm({ year, startIso, priceMap }: { year: number; start
             </div>
           )}
         </div>
-        <TurnstileField />
+        <RobotCheck robot={sending.robot} contactHelp={contactHelp} />
+        {/* Said at the top too, but after Back the browser may show only this end of the form. */}
+        {kept === "back" && mode === "individual" && (
+          <p className="reg-kept-box reg-allergy-note">Any allergies? We didn&apos;t keep the &ldquo;{ty("allergies")}&rdquo; box, so please fill it in again before you send this.</p>
+        )}
+        <CardPageWarning show={sending.cardReturned} contactHelp={contactHelp} />
         <button
           type="submit"
-          disabled={status === "loading"}
+          disabled={loading}
           className="btn-sheen press"
           style={{
             width: "100%", minHeight: 54, padding: "0 24px", borderRadius: 999,
-            background: status === "loading" ? "var(--line)" : "linear-gradient(100deg,var(--red-deep),var(--red))",
-            color: "#fff", fontWeight: 800, fontSize: 16, border: "none",
-            cursor: status === "loading" ? "not-allowed" : "pointer",
+            background: loading ? "var(--line)" : "linear-gradient(100deg,var(--red-deep),var(--red))",
+            color: loading ? "var(--ink)" : "#fff", fontWeight: 800, fontSize: 16, border: "none",
+            cursor: loading ? "not-allowed" : "pointer",
           }}
         >
           {submitLabel}

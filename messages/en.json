@@ -197,7 +197,6 @@
     "errChurch": "Enter your church name.",
     "errLeader": "Enter your youth leader's name.",
     "errGuardian": "Please confirm you are the parent or guardian.",
-    "errGeneric": "Something went wrong. Please try again.",
     "stepCare": "Pickup and emergency contact",
     "stepCareBody": "For the Children's Ministry. One set of details covers every child in this registration.",
     "progressLabel": "Your progress",

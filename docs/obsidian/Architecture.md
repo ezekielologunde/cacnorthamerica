@@ -166,11 +166,13 @@ verify the name.
 Written only server-side by `recordCheckinPeople()` in
 `lib/checkinStore.ts` (service-role client): from `api/register` on the free
 adult and free Youth & Child paths, and from `api/stripe/webhook` for paid
-registrations once the sheet row is written. It upserts on `(ref, idx)` with
+registrations before the sheet row, whatever the sheet answers. It upserts on `(ref, idx)` with
 do-nothing on conflict, so Stripe retries never duplicate a row or reset a
-check-in. It is best-effort: a missing `SUPABASE_SERVICE_ROLE_KEY`, a
-database error or anything thrown is logged with the ref only and never
-fails a registration or a webhook. The Google Sheet stays the record staff
+check-in. It never throws: a missing `SUPABASE_SERVICE_ROLE_KEY`, a
+database error or anything thrown is logged with the ref only and resolves
+to `false`. The webhook ignores that. `api/register` (free and Zelle) still
+registers as long as the sheet rows landed, and answers 503 with no email
+when neither did ([[Backend]]). The Google Sheet stays the record staff
 already use; this table is a lookup copy of it. PII: RLS on, no anon access,
 admins read it through a `cacna.is_admin()` select policy. Pinned by
 `node scripts/check-checkin-store.mjs`.

@@ -4,6 +4,7 @@ import { ArrowLeft, Sparkles } from "lucide-react";
 import { Nav } from "@/components/navigation/Nav";
 import { FooterExperience } from "@/components/sections/FooterExperience";
 import { YouthRegisterForm } from "@/components/register/YouthRegisterForm";
+import { ContactHelp } from "@/components/register/ContactHelp";
 import { RegisterHeader } from "@/components/register/RegisterHeader";
 import { QuickHelp } from "@/components/register/QuickHelp";
 import { ServeCallout } from "@/components/ServeCallout";
@@ -64,7 +65,7 @@ export default async function YouthRegisterPage({ params }: { params: Promise<{ 
       <section id="register-form" style={{ background: "var(--paper)", padding: "clamp(12px,4vw,44px) clamp(20px,5vw,64px) clamp(56px,7vw,90px)", scrollMarginTop: 72 }}>
         <div style={{ maxWidth: 640, margin: "0 auto" }}>
           {isOpen ? (
-            <YouthRegisterForm year={cy.year} startIso={cy.startIso} youngAdultPriceCents={youngAdultPriceCents} />
+            <YouthRegisterForm year={cy.year} startIso={cy.startIso} youngAdultPriceCents={youngAdultPriceCents} contactHelp={<ContactHelp />} />
           ) : (
             <div style={{ textAlign: "center", background: "var(--cream)", border: "1px solid var(--line)", borderRadius: 20, padding: "clamp(32px,5vw,48px)" }}>
               <Sparkles size={28} strokeWidth={2} color="var(--gold)" aria-hidden style={{ marginBottom: 16 }} />

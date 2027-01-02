@@ -33,6 +33,9 @@ The form writes nothing to `sessionStorage` or `localStorage` (owner decision),
 so a child's medical details typed into it never outlive the page. The cost is
 that a reload loses what was typed. See [[Security]].
 
+This is the Youth & Child form. Since 2027-01-01 the adult form keeps a draft in
+the browser tab, without allergy notes (`lib/registrationDraft.ts`).
+
 ## Daily cron, not sub-daily (2026-11-08)
 
 The content refresh runs once a day (`0 9 * * *`) because the project is on

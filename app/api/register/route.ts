@@ -1,23 +1,27 @@
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
 import { getStripeClient } from "@/lib/stripe";
 import { checkoutModeParams, checkoutResponseBody } from "@/lib/stripeEmbed";
-import { logToSheet } from "@/lib/sheetsWebhook";
-import { clientIp, rateLimit } from "@/lib/rateLimit";
+import { writeToSheet } from "@/lib/sheetsWebhook";
+import { clientIp, rateLimit, refundRateLimit } from "@/lib/rateLimit";
 import { SITE_URL } from "@/lib/site";
 import { currentOrNextConvention, activePricing, priceForCategory, type RegistrantCategory } from "@/lib/conventions";
 import { encodeSummary, chunkForMetadata, fitsStripeMetadata, type RegistrationSummary } from "@/lib/checkoutSummary";
 import { sealRegistrationToken } from "@/lib/registrationToken";
 import { checkinCodesFor, checkinCodeSheetCell } from "@/lib/checkinCode";
-import { recordCheckinPeople } from "@/lib/checkinStore";
+import { deleteCheckinPeople, recordCheckinPeople, registeredNames } from "@/lib/checkinStore";
+import { repeatedNames } from "@/lib/repeatRegistration";
 import { zelleReferenceFor } from "@/lib/zelleReference";
 import { sendRegistrationConfirmationEmail } from "@/lib/registrationEmail";
 import { FORM_HEADER, HONEYPOT_FIELD, looksLikeSpam } from "@/lib/spam";
-import { TURNSTILE_ERROR, verifyTurnstile } from "@/lib/turnstile";
+import { TURNSTILE_ERROR, checkTurnstile } from "@/lib/turnstile";
 import { processingFeeLineItem, processingFeeMetadata } from "@/lib/processingFee";
 import { giftLineItems, parseGiftCents } from "@/lib/registrationGift";
 import { adultSheetExtras, categoryForAge, EMAIL_RE, encodeMeals, parseMealsAndAllergies, parseYouthRegistration, youthSheetName, youthSheetRows } from "@/lib/youthRegistration";
 import { childCareRows, needsChildCare, parseRegistrationCare } from "@/lib/childCare";
 import { deleteChildCare, saveChildCare } from "@/lib/childCareStore";
+
+/** Room for the sheet rows still being written after the response is sent. */
+export const maxDuration = 60;
 
 type RegisterRequestBody = {
   registrationType: "individual" | "group";
@@ -49,8 +53,107 @@ const DAY_MS = 24 * 60 * 60 * 1000;
  *  was padded or cased. */
 const confirmCapKey = (prefix: string, email: string) => `${prefix}:${email.trim().toLowerCase()}`;
 const dollars = (cents: number) => `$${(cents / 100).toFixed(2)}`;
+/** How long a sheet row may take. The Apps Script writes one row at a time, so
+ *  a 30-person registration needs most of this. */
+const SHEET_TIMEOUT_MS = 20_000;
 /** Sheet Status for a Zelle registration until staff mark it paid. */
 const ZELLE_STATUS = "awaiting Zelle (unverified email)";
+
+// Every turned-away request logs one line saying why, from a fixed list: never
+// anything the visitor typed (an error message can repeat it) and no IP.
+const logRejected = (reason: string) => console.warn(`[register] rejected: ${reason}`);
+
+function turnAway(reason: string, status: number, error: string, extra?: { reason: string; names?: string[] }): Response {
+  logRejected(reason);
+  return NextResponse.json({ error, ...extra }, { status });
+}
+
+/** Bots get a normal-looking success; nothing is recorded or priced. */
+function fakeSuccess(reason: string): Response {
+  logRejected(reason);
+  return NextResponse.json({ success: true });
+}
+
+/** Stripe's error type and code. Its message can repeat the customer's email. */
+function stripeErrorLabel(err: unknown): string {
+  const { type, code } = (err ?? {}) as { type?: unknown; code?: unknown };
+  const label = [type, code].filter((v) => typeof v === "string" && v !== "").join(" ");
+  return label || (err instanceof Error ? err.name : "unknown");
+}
+
+type SheetWrite = {
+  /** True only when a sheet is configured and every row landed. Never rejects. */
+  saved: Promise<boolean>;
+  /** The registration is being refused: says so below each row that landed, or still may. */
+  cancel: () => Promise<void>;
+};
+
+// What a cancelling row repeats, so staff can tell which row it is about. The
+// rest stays blank: no second copy of anyone's details, no amount to add up.
+const CANCEL_KEEPS = new Set(["Ref", "Name", "Registrants", "Contact Name", "Contact Email", "Zelle Reference", "Check-in Code"]);
+const CANCELLED_STATUS = "NOT REGISTERED: the site could not save this in full and asked them to try again. Ignore the row with this check-in code.";
+
+/** Writes a registration's sheet rows in parallel. The sheet can only be added
+ *  to, so a row that has to be taken back gets another one saying so. */
+function writeSheetRows(ref: string, formName: string, rows: Record<string, string>[]): SheetWrite {
+  if (!process.env.SHEETS_WEBHOOK) return { saved: Promise.resolve(false), cancel: async () => {} };
+  const results = Promise.all(rows.map((row) => writeToSheet(formName, row, SHEET_TIMEOUT_MS)));
+  return {
+    saved: results.then((outcomes) => {
+      const lost = outcomes.filter((o) => o !== "saved").length;
+      if (lost > 0) console.error(`[register] ${lost} of ${rows.length} sheet rows failed for ref ${ref}`);
+      return lost === 0;
+    }),
+    cancel: async () => {
+      const outcomes = await results;
+      const cancelled = await Promise.all(
+        rows.filter((_, i) => outcomes[i] !== "refused").map((row) => {
+          const note = Object.fromEntries(Object.entries(row).map(([k, v]) => [k, CANCEL_KEEPS.has(k) ? v : ""]));
+          return writeToSheet(formName, { ...note, Status: CANCELLED_STATUS }, SHEET_TIMEOUT_MS);
+        })
+      );
+      if (cancelled.some((o) => o !== "saved")) console.error(`[register] refused ref ${ref} may have sheet rows that do not say so`);
+    },
+  };
+}
+
+/** Whether anything holds this registration. When checkin_people does, the
+ *  visitor need not wait for the sheet: after() keeps the function alive until
+ *  the rows are written. Otherwise the sheet is the only record, so wait. When
+ *  neither does, whatever did land is taken back: the visitor is told they are
+ *  not registered, and their next try starts over. That happens in after(), so
+ *  the form gets its answer before it gives up waiting. */
+async function isRecorded(ref: string, inCheckin: boolean, sheet: SheetWrite): Promise<boolean> {
+  if (inCheckin) {
+    after(() => sheet.saved);
+    return true;
+  }
+  if (await sheet.saved) return true;
+  after(() => Promise.all([deleteCheckinPeople(ref), sheet.cancel()]));
+  return false;
+}
+
+const notSaved = () =>
+  turnAway("not saved", 503, "We couldn't save your registration just now, so you are not registered yet. Please try again in a minute.");
+
+/** Someone on this registration is already registered with this email: ask
+ *  before anything is saved or a payment page opens. The form sends the names
+ *  back as registerAnyway to go ahead. Null when there is nothing to ask. */
+async function askAboutRepeats(summary: RegistrationSummary, body: unknown): Promise<Response | null> {
+  const names = repeatedNames(
+    summary.registrants.map((r) => r.n),
+    await registeredNames(summary.year, summary.contactEmail),
+    (body as Record<string, unknown>).registerAnyway
+  );
+  if (names.length === 0) return null;
+  // The text is for a page opened before the form could ask.
+  return turnAway(
+    "asked about a repeat",
+    409,
+    "Someone on this form is already registered with this email address, so nothing was sent and nothing was charged. Reload this page to see who, or to register them anyway.",
+    { reason: "repeat", names }
+  );
+}
 
 /** The body's paymentMethod ("card" when absent), or null if it is invalid. */
 function parsePaymentMethod(body: unknown): PaymentMethod | null {
@@ -70,11 +173,10 @@ function parsePaymentMethod(body: unknown): PaymentMethod | null {
 async function confirmByZelle(
   summary: RegistrationSummary,
   sealedRegistrants: RegistrationSummary["registrants"],
-  logRows: (zelleRef: string) => void
+  logRows: (zelleRef: string) => SheetWrite
 ): Promise<Response> {
-  const emailed =
-    !!process.env.RESEND_API_KEY &&
-    rateLimit(confirmCapKey("zelle-confirm", summary.contactEmail), YOUTH_CONFIRM_MAX, DAY_MS);
+  const capKey = confirmCapKey("zelle-confirm", summary.contactEmail);
+  const emailed = !!process.env.RESEND_API_KEY && rateLimit(capKey, YOUTH_CONFIRM_MAX, DAY_MS);
   let zelleRef: string;
   let token: string;
   try {
@@ -87,11 +189,14 @@ async function confirmByZelle(
       ...(emailed ? { emailed: true } : {}),
     });
   } catch {
-    return NextResponse.json({ error: "Registration is temporarily unavailable" }, { status: 500 });
+    return turnAway("confirmation link not sealed", 500, "Registration is temporarily unavailable");
   }
-  logRows(zelleRef);
-  // Awaited, never throws, never fails the registration (as on the free paths).
-  await recordCheckinPeople(summary, { paymentStatus: "awaiting_zelle", zelleRef });
+  const sheetRows = logRows(zelleRef);
+  const inCheckin = await recordCheckinPeople(summary, { paymentStatus: "awaiting_zelle", zelleRef });
+  if (!(await isRecorded(summary.ref, inCheckin, sheetRows))) {
+    if (emailed) refundRateLimit(capKey); // no email goes out
+    return notSaved();
+  }
   const checkoutUrl = `${SITE_URL}/events/cacna-${summary.year}/register/confirmation?t=${token}`;
   if (emailed) {
     // Awaited like the free youth path so the function cannot be suspended
@@ -181,37 +286,49 @@ function validateRequestBody(body: unknown): string | null {
 }
 
 export async function POST(request: Request) {
-  if (!rateLimit(clientIp(request.headers), 5, 60_000)) {
-    return NextResponse.json({ error: "Too many requests" }, { status: 429 });
+  // 10 a minute: many families register over one church wifi.
+  if (!rateLimit(`register:${clientIp(request.headers)}`, 10, 60_000)) {
+    return turnAway(
+      "rate limit",
+      429,
+      "Too many registrations came from this connection in the last minute. Nothing was sent. Please wait one minute, then try again.",
+      { reason: "rate-limit" }
+    );
   }
 
   // Same bot guards as app/api/contact: a direct API post that skips our own
   // form code (no FORM_HEADER), a filled honeypot, or a link-stuffed
-  // submission gets a normal-looking success and is never logged or priced.
+  // submission gets a normal-looking success and is never recorded or priced.
   if (!request.headers.get(FORM_HEADER)) {
-    return NextResponse.json({ success: true });
+    return fakeSuccess("no form header");
   }
 
   let rawBody: unknown;
   try {
     rawBody = await request.json();
   } catch {
-    return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
+    return turnAway("not JSON", 400, "Invalid JSON body");
   }
 
   const honeypot = rawBody && typeof rawBody === "object" ? (rawBody as Record<string, unknown>)[HONEYPOT_FIELD] : undefined;
   if (typeof honeypot === "string" && honeypot !== "") {
-    return NextResponse.json({ success: true });
+    return fakeSuccess("honeypot");
   }
 
   const turnstileToken = rawBody && typeof rawBody === "object" ? (rawBody as Record<string, unknown>).turnstileToken : undefined;
-  if (!(await verifyTurnstile(turnstileToken, clientIp(request.headers)))) {
-    return NextResponse.json({ error: TURNSTILE_ERROR }, { status: 400 });
+  const robot = await checkTurnstile(turnstileToken, clientIp(request.headers));
+  if (!robot.ok) {
+    return turnAway(
+      robot.reason === "missing" ? "turnstile missing" : `turnstile rejected (${robot.codes})`,
+      400,
+      TURNSTILE_ERROR,
+      { reason: "turnstile" }
+    );
   }
 
   const track = rawBody && typeof rawBody === "object" ? ((rawBody as Record<string, unknown>).track ?? "adult") : "adult";
   if (track !== "adult" && track !== "youth") {
-    return NextResponse.json({ error: "track must be 'adult' or 'youth'" }, { status: 400 });
+    return turnAway("validation: track", 400, "track must be 'adult' or 'youth'");
   }
   if (track === "youth") {
     return registerYouth(rawBody);
@@ -219,7 +336,7 @@ export async function POST(request: Request) {
 
   const validationError = validateRequestBody(rawBody);
   if (validationError) {
-    return NextResponse.json({ error: validationError }, { status: 400 });
+    return turnAway("validation: adult details", 400, validationError);
   }
 
   // The contact fields are trimmed once here, as the youth track's parser
@@ -235,7 +352,7 @@ export async function POST(request: Request) {
   };
   const dccZone = body.dccZone.trim();
   const giftParsed = parseGiftCents((rawBody as Record<string, unknown>).donationCents);
-  if (!giftParsed.ok) return NextResponse.json({ error: giftParsed.error }, { status: 400 });
+  if (!giftParsed.ok) return turnAway("validation: gift", 400, giftParsed.error);
   const gift = giftParsed.cents;
 
   // Individual mode: each person's meals (an explicit choice) and allergy
@@ -246,7 +363,7 @@ export async function POST(request: Request) {
     for (const [i, registrant] of body.registrants.entries()) {
       const who = body.registrants.length > 1 ? `Person ${i + 1}` : "This person";
       const choice = parseMealsAndAllergies(registrant as unknown as Record<string, unknown>, who);
-      if (!choice.ok) return NextResponse.json({ error: choice.error }, { status: 400 });
+      if (!choice.ok) return turnAway("validation: meals or allergies", 400, choice.error);
       extras.push({ m: encodeMeals(choice.meals), ...(choice.allergies ? { l: choice.allergies } : {}) });
     }
   }
@@ -262,21 +379,21 @@ export async function POST(request: Request) {
       ...extras.map((e) => e.l ?? ""),
     ])
   ) {
-    return NextResponse.json({ success: true });
+    return fakeSuccess("spam links");
   }
   const isComplimentary = body.isComplimentary === true;
 
   // Complimentary (zero-price) registrations were removed. Reject any request
   // that still asks for one rather than quietly pricing it as a normal booking.
   if (isComplimentary) {
-    return NextResponse.json({ error: "Complimentary registration is not available" }, { status: 403 });
+    return turnAway("complimentary", 403, "Complimentary registration is not available");
   }
 
   const cy = currentOrNextConvention();
   const tiers = activePricing(cy);
 
   if (!isComplimentary && tiers.length === 0) {
-    return NextResponse.json({ error: "Registration is not open" }, { status: 409 });
+    return turnAway("registration not open", 409, "Registration is not open");
   }
 
   // Re-price every registrant from the server-side tiers looked up above --
@@ -296,7 +413,7 @@ export async function POST(request: Request) {
     }
     const price = priceForCategory(tiers, registrant.category);
     if (price === null) {
-      return NextResponse.json({ error: `No active price for category ${registrant.category}` }, { status: 400 });
+      return turnAway("no active price", 400, `No active price for category ${registrant.category}`);
     }
     pricedRegistrants.push({ fullName, category: registrant.category, priceCents: price });
   }
@@ -305,7 +422,7 @@ export async function POST(request: Request) {
   // A gift rides on a card payment for a paid registration; Zelle and free
   // registrations have no Stripe session to carry it.
   if (gift > 0 && (totalAmountCents === 0 || parsePaymentMethod(body) !== "card")) {
-    return NextResponse.json({ error: "A gift can be added when paying by card" }, { status: 400 });
+    return turnAway("validation: gift without card", 400, "A gift can be added when paying by card");
   }
   const ref = crypto.randomUUID();
 
@@ -323,6 +440,8 @@ export async function POST(request: Request) {
     isComplimentary,
     dcc: dccZone,
   };
+  const question = await askAboutRepeats(summary, rawBody);
+  if (question) return question;
   const encoded = encodeSummary(summary);
 
   // If every registrant is a child there's nothing for Stripe to charge --
@@ -342,9 +461,9 @@ export async function POST(request: Request) {
       // the youth track; the sheet row has them.
       token = sealRegistrationToken({ ...summary, registrants: summary.registrants.map((r) => ({ n: r.n, c: r.c, ...(r.m !== undefined ? { m: r.m } : {}) })) });
     } catch {
-      return NextResponse.json({ error: "Registration is temporarily unavailable" }, { status: 500 });
+      return turnAway("confirmation link not sealed", 500, "Registration is temporarily unavailable");
     }
-    logToSheet(`Registration — CACNA ${cy.year}`, {
+    const sheetRows = writeSheetRows(ref, `Registration — CACNA ${cy.year}`, [{
       "Registration Type": body.registrationType,
       "Church Name": body.churchName ?? "",
       "Contact Name": body.contactName,
@@ -356,10 +475,11 @@ export async function POST(request: Request) {
       "Status": "free (email unverified)",
       ...adultSheetExtras(summary, cy.startIso),
       "Check-in Code": checkinCodeSheetCell(summary),
-    });
-    // Awaited so the serverless function cannot be suspended mid-write; the
-    // helper never throws, and a failed write never fails the registration.
-    await recordCheckinPeople(summary, { paymentStatus: "free" });
+    }]);
+    // Awaited so the serverless function cannot be suspended mid-write. The
+    // registration fails only when the sheet write failed too.
+    const inCheckin = await recordCheckinPeople(summary, { paymentStatus: "free" });
+    if (!(await isRecorded(ref, inCheckin, sheetRows))) return notSaved();
     const checkoutUrl = `${SITE_URL}/events/cacna-${cy.year}/register/confirmation?t=${token}`;
     return NextResponse.json({ checkoutUrl });
   }
@@ -368,7 +488,7 @@ export async function POST(request: Request) {
     return confirmByZelle(
       summary,
       summary.registrants.map((r) => ({ n: r.n, c: r.c, ...(r.m !== undefined ? { m: r.m } : {}) })),
-      (zelleRef) => logToSheet(`Registration — CACNA ${cy.year}`, {
+      (zelleRef) => writeSheetRows(ref, `Registration — CACNA ${cy.year}`, [{
         "Registration Type": body.registrationType,
         "Church Name": body.churchName ?? "",
         "Contact Name": body.contactName,
@@ -384,7 +504,7 @@ export async function POST(request: Request) {
         // New columns go before "Check-in Code" so it stays last.
         "Zelle Reference": zelleRef,
         "Check-in Code": checkinCodeSheetCell(summary),
-      })
+      }])
     );
   }
 
@@ -393,9 +513,10 @@ export async function POST(request: Request) {
   // cannot fit rather than let Stripe reject the session (4 = kind,
   // convention_year, subtotal_cents, processing_fee_cents).
   if (!fitsStripeMetadata(encoded, 4)) {
-    return NextResponse.json(
-      { error: "This registration has too many details to process in one payment. Please split it into two smaller registrations." },
-      { status: 400 }
+    return turnAway(
+      "too many details for Stripe",
+      400,
+      "This registration has too many details to process in one payment. Please split it into two smaller registrations."
     );
   }
 
@@ -435,9 +556,9 @@ export async function POST(request: Request) {
       },
     });
 
-    return NextResponse.json(checkoutResponseBody(session));
-  } catch {
-    return NextResponse.json({ error: "Failed to create checkout session" }, { status: 500 });
+    return NextResponse.json({ ...checkoutResponseBody(session), sessionId: session.id });
+  } catch (err) {
+    return turnAway(`Stripe session failed (${stripeErrorLabel(err)})`, 500, "Failed to create checkout session");
   }
 }
 
@@ -447,15 +568,15 @@ export async function POST(request: Request) {
 async function registerYouth(rawBody: unknown): Promise<Response> {
   const parsed = parseYouthRegistration(rawBody, { maxRegistrants: MAX_REGISTRANTS, maxFieldLength: MAX_FIELD_LENGTH });
   if (!parsed.ok) {
-    return NextResponse.json({ error: parsed.error }, { status: 400 });
+    return turnAway("validation: youth details", 400, parsed.error);
   }
   const complimentary = (rawBody as Record<string, unknown>).isComplimentary;
   if (complimentary !== undefined && typeof complimentary !== "boolean") {
-    return NextResponse.json({ error: "isComplimentary must be a boolean" }, { status: 400 });
+    return turnAway("validation: complimentary", 400, "isComplimentary must be a boolean");
   }
   const paymentMethod = parsePaymentMethod(rawBody);
   if (paymentMethod === null) {
-    return NextResponse.json({ error: "paymentMethod must be 'zelle' or 'card'" }, { status: 400 });
+    return turnAway("validation: payment method", 400, "paymentMethod must be 'zelle' or 'card'");
   }
   const input = parsed.value;
   // Children's Ministry care details for everyone 12 and under
@@ -464,11 +585,11 @@ async function registerYouth(rawBody: unknown): Promise<Response> {
   // sheet or the email.
   const careParsed = parseRegistrationCare(rawBody, input.registrants.map((r) => r.age));
   if (!careParsed.ok) {
-    return NextResponse.json({ error: careParsed.error }, { status: 400 });
+    return turnAway("validation: child care details", 400, careParsed.error);
   }
   const care = careParsed.value;
   const giftParsed = parseGiftCents((rawBody as Record<string, unknown>).donationCents);
-  if (!giftParsed.ok) return NextResponse.json({ error: giftParsed.error }, { status: 400 });
+  if (!giftParsed.ok) return turnAway("validation: gift", 400, giftParsed.error);
   const gift = giftParsed.cents;
 
   if (
@@ -482,18 +603,18 @@ async function registerYouth(rawBody: unknown): Promise<Response> {
       ...input.registrants.flatMap((r) => [r.firstName, r.lastName, r.allergies]),
     ])
   ) {
-    return NextResponse.json({ success: true });
+    return fakeSuccess("spam links");
   }
 
   // Same rule as the adult track: complimentary registration was removed.
   if (complimentary === true) {
-    return NextResponse.json({ error: "Complimentary registration is not available" }, { status: 403 });
+    return turnAway("complimentary", 403, "Complimentary registration is not available");
   }
 
   const cy = currentOrNextConvention();
   const tiers = activePricing(cy);
   if (tiers.length === 0) {
-    return NextResponse.json({ error: "Registration is not open" }, { status: 409 });
+    return turnAway("registration not open", 409, "Registration is not open");
   }
 
   const priced: { registrant: RegistrationSummary["registrants"][number]; priceCents: number }[] = [];
@@ -501,7 +622,7 @@ async function registerYouth(rawBody: unknown): Promise<Response> {
     const category = categoryForAge(r.age);
     const price = category === "child" ? 0 : priceForCategory(tiers, category);
     if (price === null) {
-      return NextResponse.json({ error: `No active price for category ${category}` }, { status: 400 });
+      return turnAway("no active price", 400, `No active price for category ${category}`);
     }
     priced.push({
       registrant: {
@@ -519,7 +640,7 @@ async function registerYouth(rawBody: unknown): Promise<Response> {
 
   const totalAmountCents = priced.reduce((sum, p) => sum + p.priceCents, 0);
   if (gift > 0 && (totalAmountCents === 0 || paymentMethod !== "card")) {
-    return NextResponse.json({ error: "A gift can be added when paying by card" }, { status: 400 });
+    return turnAway("validation: gift without card", 400, "A gift can be added when paying by card");
   }
   const summary: RegistrationSummary = {
     ref: crypto.randomUUID(),
@@ -535,6 +656,9 @@ async function registerYouth(rawBody: unknown): Promise<Response> {
     isComplimentary: false,
     youth: { leader: input.youthLeaderName, dcc: input.dccZone, guardian: input.guardianConfirmed },
   };
+  // Before the care details are saved, so a question leaves nothing behind.
+  const question = await askAboutRepeats(summary, rawBody);
+  if (question) return question;
 
   // The full summary (allergies included) rides in the card path's session
   // metadata for the webhook's sheet rows and email. Refuse up front if it
@@ -543,9 +667,10 @@ async function registerYouth(rawBody: unknown): Promise<Response> {
   // care details are saved, so this refusal leaves no care rows behind.
   const encoded = encodeSummary(summary);
   if (totalAmountCents > 0 && paymentMethod !== "zelle" && !fitsStripeMetadata(encoded, 4)) {
-    return NextResponse.json(
-      { error: "This registration has too many details to process in one payment. Please split it into two smaller registrations." },
-      { status: 400 }
+    return turnAway(
+      "too many details for Stripe",
+      400,
+      "This registration has too many details to process in one payment. Please split it into two smaller registrations."
     );
   }
 
@@ -565,9 +690,10 @@ async function registerYouth(rawBody: unknown): Promise<Response> {
     now: new Date(),
   });
   if (!(await saveChildCare(summary.ref, careRows))) {
-    return NextResponse.json(
-      { error: "We couldn't save your children's care details just now, so nothing was registered. Please try again in a minute." },
-      { status: 503 }
+    return turnAway(
+      "care details not saved",
+      503,
+      "We couldn't save your children's care details just now, so nothing was registered. Please try again in a minute."
     );
   }
   const discardCare = async () => {
@@ -588,9 +714,8 @@ async function registerYouth(rawBody: unknown): Promise<Response> {
     // Checked before sealing so the confirmation page can say an email was
     // attempted. Without Resend configured, skip silently (and spend no
     // slot), like every other optional integration here.
-    const emailed =
-      !!process.env.RESEND_API_KEY &&
-      rateLimit(confirmCapKey("youth-confirm", input.contactEmail), YOUTH_CONFIRM_MAX, DAY_MS);
+    const capKey = confirmCapKey("youth-confirm", input.contactEmail);
+    const emailed = !!process.env.RESEND_API_KEY && rateLimit(capKey, YOUTH_CONFIRM_MAX, DAY_MS);
     let token: string;
     try {
       token = sealRegistrationToken({
@@ -600,18 +725,25 @@ async function registerYouth(rawBody: unknown): Promise<Response> {
       });
     } catch {
       await discardCare();
-      return NextResponse.json({ error: "Registration is temporarily unavailable" }, { status: 500 });
+      return turnAway("confirmation link not sealed", 500, "Registration is temporarily unavailable");
     }
-    for (const row of youthSheetRows(summary, { stripeSession: "", status: "free (email unverified)", startIso: cy.startIso, checkinCodes: checkinCodesFor(summary) })) {
-      logToSheet(youthSheetName(cy.year), row);
+    const sheetRows = writeSheetRows(
+      summary.ref,
+      youthSheetName(cy.year),
+      youthSheetRows(summary, { stripeSession: "", status: "free (email unverified)", startIso: cy.startIso, checkinCodes: checkinCodesFor(summary) })
+    );
+    // As on the adult free path.
+    const inCheckin = await recordCheckinPeople(summary, { paymentStatus: "free" });
+    if (!(await isRecorded(summary.ref, inCheckin, sheetRows))) {
+      if (emailed) refundRateLimit(capKey); // no email goes out
+      await discardCare();
+      return notSaved();
     }
-    // Awaited, never throws, never fails the registration (as above).
-    await recordCheckinPeople(summary, { paymentStatus: "free" });
     const confirmationUrl = `${SITE_URL}/events/cacna-${cy.year}/register/confirmation?t=${token}`;
     if (emailed) {
       // Awaited so the serverless function cannot be suspended before the
       // send finishes. The helper never throws, and a failed send never fails
-      // the registration, which is already logged.
+      // the registration, which is already recorded.
       const sent = await sendRegistrationConfirmationEmail(summary, confirmationUrl, true);
       if (!sent) console.error(`[register] youth confirmation email failed for ref ${summary.ref}`);
     }
@@ -622,18 +754,14 @@ async function registerYouth(rawBody: unknown): Promise<Response> {
     const zelleResponse = await confirmByZelle(
       summary,
       summary.registrants.map((r) => ({ n: r.n, c: r.c, a: r.a, m: r.m })),
-      (zelleRef) => {
-        for (const row of youthSheetRows(summary, {
-          stripeSession: "",
-          status: ZELLE_STATUS,
-          startIso: cy.startIso,
-          feeColumns: { "Processing Fee": dollars(0), "Amount Charged": "" },
-          zelleReference: zelleRef,
-          checkinCodes: checkinCodesFor(summary),
-        })) {
-          logToSheet(youthSheetName(cy.year), row);
-        }
-      }
+      (zelleRef) => writeSheetRows(summary.ref, youthSheetName(cy.year), youthSheetRows(summary, {
+        stripeSession: "",
+        status: ZELLE_STATUS,
+        startIso: cy.startIso,
+        feeColumns: { "Processing Fee": dollars(0), "Amount Charged": "" },
+        zelleReference: zelleRef,
+        checkinCodes: checkinCodesFor(summary),
+      }))
     );
     if (!zelleResponse.ok) await discardCare();
     return zelleResponse;
@@ -674,8 +802,8 @@ async function registerYouth(rawBody: unknown): Promise<Response> {
       },
     });
     return NextResponse.json(checkoutResponseBody(session));
-  } catch {
+  } catch (err) {
     await discardCare();
-    return NextResponse.json({ error: "Failed to create checkout session" }, { status: 500 });
+    return turnAway(`Stripe session failed (${stripeErrorLabel(err)})`, 500, "Failed to create checkout session");
   }
 }

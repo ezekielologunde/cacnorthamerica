@@ -17,8 +17,15 @@ import vm from "node:vm";
 const root = path.resolve(import.meta.dirname, "..");
 const FAKE_STRIPE_MODULE = "data:text/javascript,export const getStripeClient = () => globalThis.__fakeStripe;";
 const FAKE_SUPABASE_MODULE = "data:text/javascript,export const createServiceClient = () => globalThis.__fakeSupabase;";
+// The real after() only works inside a Next.js request: run the work once the
+// current turn is over and keep its promise.
+const NEXT_SERVER_URL = pathToFileURL(path.join(root, "node_modules/next/server.js")).href;
+const FAKE_NEXT_SERVER = `data:text/javascript,import next from "${NEXT_SERVER_URL}"; export const NextResponse = next.NextResponse; export const after = (task) => globalThis.__after(task);`;
+const afterWork = [];
+globalThis.__after = (task) => { afterWork.push(Promise.resolve().then(task)); };
 registerHooks({
   resolve(specifier, context, next) {
+    if (specifier === "next/server" && context.parentURL?.endsWith("/api/register/route.ts")) return { url: FAKE_NEXT_SERVER, shortCircuit: true };
     if (specifier === "@/lib/stripe") return { url: FAKE_STRIPE_MODULE, shortCircuit: true };
     if (specifier === "@/lib/supabase/server") return { url: FAKE_SUPABASE_MODULE, shortCircuit: true };
     if (specifier === "next/server" || specifier === "next/headers") return next(`${specifier}.js`, context);

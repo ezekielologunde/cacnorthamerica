@@ -12,6 +12,20 @@ Related: [[Project]] · [[Decisions]] · [[Features]] · [[Payments]] · [[Secur
 
 ## 2027-01-02: Ask before registering the same person twice
 - If someone on a pilgrimage registration is already registered for that edition with the same email address, the form says so before anything is saved and offers "Register anyway" (`lib/repeatRegistration.ts`). If the lookup fails, the registration goes ahead.
+- The two convention forms do the same, across both forms, before child care details are saved or a card payment page opens. A card registration counts once it is paid: the Stripe webhook now writes the check-in rows before the staff sheet, so a sheet outage no longer hides a paid person.
+- A convention registration that could not be saved leaves no check-in rows behind and uses none of the address's daily confirmation emails.
+
+## 2027-01-01: Convention registration forms recover from failures
+- The adult form keeps typed answers in the browser tab (sessionStorage) across a reload, the Back button and a cancelled card payment. Allergy notes, the robot-check token and the honeypot are never stored. A Zelle or free registration clears them when it succeeds; a card payment clears them on its paid confirmation page. "Not you? Clear these answers" removes them at once.
+- The Youth & Child form still stores nothing (owner decision, [[Decisions]]).
+- Someone back from the card payment page sees a warning right above the button: if they already paid, don't pay again, with our email and phone. After a reload only the adult form can know this, because the Youth & Child form stores nothing.
+- Both forms explain a robot check that fails or stalls, a timeout (30 seconds), a lost connection, too many tries and a server problem, with our email and phone. They say when a Zelle or free registration may already have arrived, and that a failed card try charged nothing. Back no longer leaves the button on "Submitting".
+- The register page says the form takes Zelle or card, and to contact us first to pay by bank deposit or check. Quick help's Zelle answer now fits both pages.
+- Code: `lib/registrationDraft.ts`, `lib/registrationSubmit.ts`, `components/register/registrationSend.tsx`.
+
+## 2027-01-01: Convention registrations are not lost silently
+- Free and Zelle registrations now make sure the staff sheet row is written. If neither the sheet nor the check-in list could save one, the visitor is told they are not registered yet and no email goes out.
+- 10 tries a minute per connection (was 5), so families on one church wifi are not refused. Each refusal logs its reason, never what was typed.
 
 ## 2027-01-01: Pilgrimage registration form recovers from failures
 - Typed answers and the sent reference stay in the browser tab (sessionStorage) across a reload. The dietary/medical box, robot-check token and honeypot are never stored, and "Not you? Clear these answers" removes the rest.
