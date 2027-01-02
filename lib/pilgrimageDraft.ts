@@ -73,6 +73,7 @@ export function packDraft(value: unknown): PilgrimageDraft {
 
 const draftKey = (edition: number) => `cacna-pilgrimage-${edition}-draft`;
 const doneKey = (edition: number) => `cacna-pilgrimage-${edition}-done`;
+const sendingKey = (edition: number) => `cacna-pilgrimage-${edition}-sending`;
 
 function read(key: string): unknown {
   try {
@@ -114,7 +115,19 @@ export function loadDone(edition: number): PilgrimageDone | null {
 /** The registration went through: keep its reference and number of travelers, drop the typed answers. */
 export function saveDone(edition: number, done: PilgrimageDone): void {
   write(draftKey(edition), null);
+  write(sendingKey(edition), null);
   write(doneKey(edition), { status: done.status, reference: done.reference, travelers: done.travelers });
+}
+
+/** True from just before a send until its outcome is known, so a reload in
+ *  between can warn that the registration may already have arrived. */
+export function markSending(edition: number, unknown: boolean): void {
+  write(sendingKey(edition), unknown ? { unknown } : null);
+}
+
+export function mayHaveArrived(edition: number): boolean {
+  const v = read(sendingKey(edition));
+  return isRecord(v) && v.unknown === true;
 }
 
 /** "Register someone else": forget the last registration. */

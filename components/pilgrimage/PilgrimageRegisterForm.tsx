@@ -18,8 +18,8 @@ import {
   validatePilgrimageRegistration,
   type PilgrimageField,
 } from "@/lib/pilgrimageRegistration";
-import { EMPTY_DRAFT, clearDone, loadDone, loadDraft, resizeCompanions, saveDone, saveDraft, type PilgrimageDraft } from "@/lib/pilgrimageDraft";
-import { PilgrimageSubmitError, robotMessage } from "@/lib/pilgrimageSubmit";
+import { EMPTY_DRAFT, clearDone, loadDone, loadDraft, markSending, mayHaveArrived, resizeCompanions, saveDone, saveDraft, type PilgrimageDraft } from "@/lib/pilgrimageDraft";
+import { EARLIER_MAYBE_ARRIVED, PilgrimageSubmitError, outcomeUnknown, robotMessage } from "@/lib/pilgrimageSubmit";
 import { getEdition, groupDeposit } from "@/lib/pilgrimages";
 
 // Styles: app/(site)/[locale]/pilgrimage/[year]/register/register.css (pr-*),
@@ -81,6 +81,8 @@ export function PilgrimageRegisterForm({ edition }: { edition: number }) {
   const [restored, setRestored] = useState(false);
   /** What the visitor sees came from storage, not from this page view. */
   const [fromEarlier, setFromEarlier] = useState(false);
+  /** The last send was cut off by a reload, so it may have arrived. */
+  const [maybeSent, setMaybeSent] = useState(false);
   const [robot, setRobot] = useState<TurnstileStatus>("loading");
   const [robotTry, setRobotTry] = useState(0);
   const [robotAsked, setRobotAsked] = useState(false);
@@ -109,6 +111,7 @@ export function PilgrimageRegisterForm({ edition }: { edition: number }) {
       }
       if (typed) setDraft(typed);
       setFromEarlier(!!earlier || !!typed);
+      setMaybeSent(!!typed && mayHaveArrived(edition));
       setRestored(true);
     }, 0);
     return () => clearTimeout(timer);
@@ -128,13 +131,22 @@ export function PilgrimageRegisterForm({ edition }: { edition: number }) {
     setDraft((prev) => ({ ...prev, companions: prev.companions.map((c, j) => (j === i ? { ...c, [key]: value } : c)) }));
   }
 
-  function registerAnother() {
-    clearDone(edition);
-    setDraft(EMPTY_DRAFT);
+  function clearAnswers() {
+    markSending(edition, false);
+    setDraft(EMPTY_DRAFT); // saving an empty draft removes the stored one
     setNeeds("");
     setHoneypot("");
-    setReference("");
+    setErrMsg("");
+    setErrField(null);
     setFromEarlier(false);
+    setMaybeSent(false);
+    titleRef.current?.focus(); // the button that was pressed goes away
+  }
+
+  function registerAnother() {
+    clearDone(edition);
+    clearAnswers();
+    setReference("");
     setRobotAsked(false);
     moveFocus.current = true;
     setStatus("idle");
@@ -192,12 +204,15 @@ export function PilgrimageRegisterForm({ edition }: { edition: number }) {
     }
 
     setStatus("loading");
+    const earlierUnknown = mayHaveArrived(edition);
+    markSending(edition, true);
     try {
       const result = await submitPilgrimageRegistration(payload, turnstileToken);
       saveDone(edition, { ...result, travelers });
       setReference(result.reference);
       setSentTravelers(travelers);
       setFromEarlier(false);
+      setMaybeSent(false);
       moveFocus.current = true;
       setStatus(result.status);
     } catch (err) {
@@ -206,6 +221,8 @@ export function PilgrimageRegisterForm({ edition }: { edition: number }) {
       resetTurnstile(form);
       setStatus("idle");
       const problem = err instanceof PilgrimageSubmitError ? err : new PilgrimageSubmitError("server");
+      // A definite "no" settles this try, not an earlier one that got no answer.
+      if (!outcomeUnknown(problem.kind)) markSending(edition, earlierUnknown);
       invalid(problem.message, problem.field, problem.kind !== "validation" || problem.field === "edition");
     }
   }
@@ -285,9 +302,18 @@ export function PilgrimageRegisterForm({ edition }: { edition: number }) {
       <h2 ref={titleRef} tabIndex={-1} className="pr-form__title">The registration form</h2>
       <p className="pr-form__hint">Fields marked {required} are required.</p>
       {fromEarlier && (
-        <p role="status" className="pr-kept">
-          Your earlier answers are back. For your privacy we don&apos;t keep the &ldquo;Dietary, mobility or medical needs&rdquo; box, so please fill it in again if it applies.
-        </p>
+        <div role="status" className="pr-kept">
+          {maybeSent && (
+            <>
+              <strong>{EARLIER_MAYBE_ARRIVED}</strong>
+              <ContactHelp edition={edition} />
+            </>
+          )}
+          <p>
+            Your earlier answers are back. For your privacy we don&apos;t keep the &ldquo;Dietary, mobility or medical needs&rdquo; box, so please fill it in again if it applies.
+          </p>
+          <button type="button" className="pr-copy press" onClick={clearAnswers}>Not you? Clear these answers</button>
+        </div>
       )}
 
       <fieldset className="pr-group">
@@ -440,7 +466,7 @@ export function PilgrimageRegisterForm({ edition }: { edition: number }) {
         <div id="p-robot" tabIndex={-1} role="group" aria-label="Robot check" className="pr-robot">
           <TurnstileField key={robotTry} onStatus={setRobot} />
           <p role="status" className={robot === "ready" ? "pr-robot__note" : "pr-robot__note pr-robot__note--wait"}>{robotMessage(robot, robotAsked)}</p>
-          {robot === "failed" && (
+          {(robot === "failed" || (robotAsked && robot !== "ready")) && (
             <>
               <ContactHelp edition={edition} />
               <button type="button" className="pr-copy press" onClick={retryRobot}>

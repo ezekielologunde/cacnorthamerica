@@ -82,6 +82,7 @@
 .pr-help { list-style: none; margin: 4px 0 0; padding: 0; font-size: 14.5px; font-weight: 500; line-height: 1.5; color: var(--ink); }
 .pr-help a { display: inline-block; padding: 10px 2px; color: var(--red); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
 .pr-kept { margin: 14px 0 0; padding: 12px 14px; border-radius: 14px; border: 2px solid var(--line); font-size: 14.5px; line-height: 1.55; color: var(--ink); }
+.pr-kept p { margin: 0 0 10px; }
 
 .pr-robot { margin-bottom: 14px; border-radius: 6px; scroll-margin-block: 120px; }
 .pr-robot:focus { outline: none; }
@@ -108,7 +109,7 @@
 .pr-zelle__row + .pr-zelle__row { border-top: 1px solid var(--line); }
 .pr-zelle dt { font-size: 13px; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase; color: var(--ink-soft); }
 .pr-zelle dd { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; font-size: 15.5px; line-height: 1.55; color: var(--ink); }
-.pr-zelle__addr { font-weight: 800; font-size: clamp(20px, 4vw, 28px); line-height: 1.15; overflow-wrap: anywhere; }
+.pr-zelle__addr { font-weight: 800; font-size: clamp(15px, 4.4vw, 28px); line-height: 1.15; overflow-wrap: anywhere; }
 .pr-zelle__amount { font-family: var(--font-display); font-weight: 800; font-size: 26px; }
 .pr-done__keep { margin: 14px 0 0; font-size: 15.5px; line-height: 1.65; color: var(--ink-soft); }
 .pr-done__keep strong { color: var(--ink); }

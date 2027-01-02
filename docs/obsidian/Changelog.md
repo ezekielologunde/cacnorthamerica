@@ -10,6 +10,11 @@ tags: [project/cacnorthamerica]
 
 Related: [[Project]] · [[Decisions]] · [[Features]] · [[Payments]] · [[Security]]
 
+## 2027-01-01: Pilgrimage registration form recovers from failures
+- Typed answers and the sent reference stay in the browser tab (sessionStorage) across a reload. The dietary/medical box, robot-check token and honeypot are never stored, and "Not you? Clear these answers" removes the rest.
+- The form explains a robot check that fails or stalls, a timeout, a lost connection and too many tries, with the team's contacts. It warns when a registration may already have arrived.
+- 10 tries a minute per connection (was 5); up to 3 confirmation emails a day per address (was 1). Each rejection logs its reason, never what was typed.
+
 ## 2027-01-01: Pilgrimage payment wording and Register buttons
 - The registration success screen and confirmation email show the group's deposit total. Every pilgrimage page now says one form covers up to 6 travellers and that Zelle is matched by the PIL- reference.
 - On `/pilgrimage` pages the header and footer Register buttons go to the open pilgrimage (`pilgrimageCta` in `lib/pilgrimages.ts`); with registration closed they stay on the convention.

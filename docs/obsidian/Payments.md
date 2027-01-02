@@ -88,11 +88,10 @@ also shows a bank wire/transfer option (hard-coded in the page, not in
    sends the payment confirmation to the leaders with the PIL- reference.
 
 The team notice email goes to cacnapilgrimage@gmail.com (mailto fallback when
-Resend is not configured or fails). Migration
-`0029_pilgrimage_registrations.sql` is **not applied**: until it is, the
-Supabase save fails (logged) and the registrant confirmation email is not sent,
-because its once-per-address-per-day check reads that table. The team email and
-Sheet row do not depend on it. Passport numbers and dates of birth are never
+Resend is not configured or fails). Registrations are saved in
+`cacna.pilgrimage_registrations` (migration 0029, applied). Each address gets
+at most 3 confirmation emails a day; if the check against that table fails, no
+confirmation is sent. The team email and Sheet row do not depend on it. Passport numbers and dates of birth are never
 collected online.
 
 ## Logging
