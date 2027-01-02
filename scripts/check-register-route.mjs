@@ -58,6 +58,7 @@ let dbFailTable = null;
 // What a read of checkin_people finds: rows, or an error code.
 let dbPeople = [];
 let dbReadError = null;
+let dbReadHangs = false; // only an abort ends the read
 globalThis.__fakeSupabase = () => ({
   from: (table) => {
     const write = (rows) => ({
@@ -71,7 +72,11 @@ globalThis.__fakeSupabase = () => ({
       eq: (col, val) => ({ abortSignal: async () => { dbDeletes.push({ table, col, val }); return { error: null }; } }),
     });
     // Reads * the way PostgREST does: as "anything", like %.
-    const select = () => ({ eq: (_col, year) => ({ ilike: (col, pattern) => ({ abortSignal: async () => {
+    const select = () => ({ eq: (_col, year) => ({ ilike: (col, pattern) => ({ abortSignal: async (signal) => {
+      if (dbReadHangs) await new Promise((_, reject) => {
+        const giveUp = setTimeout(() => reject(new Error("never aborted")), 1000);
+        signal.addEventListener("abort", () => { clearTimeout(giveUp); reject(signal.reason); });
+      });
       if (dbReadError) return { data: null, error: { code: dbReadError } };
       const source = pattern.replace(/\\(.)|([*%])|(_)|([^])/g, (_m, esc, any, one, lit) => any ? ".*" : one ? "." : `\\u${(esc ?? lit).charCodeAt(0).toString(16).padStart(4, "0")}`);
       return { data: dbPeople.filter((p) => p.year === year && new RegExp(`^${source}$`, "i").test(p[col])), error: null };
@@ -621,7 +626,10 @@ for (const p of PATHS) {
   const confirmed = (r) => r.status === 200 && /confirmation\?t=/.test(r.body.checkoutUrl ?? "");
   const refused = (r) => r.status === 503 && /not registered/.test(r.body.error ?? "") && emails.length === 0 &&
     registerLogs().includes("[register] rejected: not saved") &&
-    (!p.care || (dbDeletes.length === 1 && dbDeletes[0].val === careRowsWritten()[0]?.ref));
+    // A check-in insert that landed after its time limit is removed too.
+    dbDeletes.filter((d) => d.table === "checkin_people" && d.col === "ref" && d.val).length === 1 &&
+    dbDeletes.length === (p.care ? 2 : 1) &&
+    (!p.care || dbDeletes.every((d) => d.val === careRowsWritten()[0]?.ref));
 
   reset(); sheetMode = "slow";
   const slow = await send();
@@ -665,7 +673,18 @@ for (const p of PATHS) {
 dbFailTable = "checkin_people"; sheetMode = "half"; reset();
 const half = await post(youth([kid(6), kid(22)], { contactEmail: "half@example.com", paymentMethod: "zelle" }));
 check("with check-in down, a family with one person's sheet row lost is refused, not confirmed",
-  half.status === 503 && rows.length === 1 && emails.length === 0 && dbDeletes.length === 1);
+  half.status === 503 && rows.length === 1 && emails.length === 0 && dbDeletes.length === 2);
+
+// A save that failed sent no email, so it uses none of the address's daily ones.
+for (const p of PATHS.filter((x) => x.emailed)) {
+  const email = `outage-${++n}@example.com`;
+  dbFailTable = "checkin_people"; sheetMode = "refuse";
+  for (let i = 0; i < 4; i++) await post(p.body(email));
+  dbFailTable = null; sheetMode = "ok"; reset();
+  const sent = [];
+  for (let i = 0; i < 4; i++) { const was = emails.length; await post(p.body(email)); await settleEmail(); sent.push(emails.length - was); }
+  check(`${p.name}: after four failed saves the address still gets its three confirmation emails, and no more`, sent.join() === "1,1,1,0");
+}
 dbFailTable = null; sheetMode = "ok";
 
 // Someone already registered with the same email: asked once, nothing recorded.
@@ -713,7 +732,15 @@ dbReadError = "57014";
 reset();
 check("a failed lookup is logged and never stops a registration",
   (await post(adultBody([adultPerson(1)], family))).status === 200 && logs.some((l) => l === "[checkin] repeat check failed: 57014"));
-dbReadError = null; dbPeople = [];
+dbReadError = null; dbReadHangs = true;
+reset();
+const lookupWaits = [];
+AbortSignal.timeout = (ms) => { lookupWaits.push(ms); return realTimeout(Math.min(ms, 30)); };
+const slowLookup = await post(adultBody([adultPerson(1)], family));
+AbortSignal.timeout = realTimeout;
+check("a lookup that never answers is given up on within 3s, and the registration goes ahead",
+  slowLookup.status === 200 && lookupWaits[0] <= 3000 && logs.some((l) => l === "[checkin] repeat check failed: TimeoutError"));
+dbReadHangs = false; dbPeople = [];
 Object.assign(console, realLog);
 
 console.log(failures ? `\n${failures} check(s) FAILED` : "\nAll checks passed");

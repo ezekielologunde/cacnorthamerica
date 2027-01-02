@@ -69,12 +69,13 @@ check("checkinStore wraps its work in try/catch and never rethrows",
 // ---------- Wiring ----------
 const register = tsCode(read("app/api/register/route.ts"));
 const webhook = tsCode(read("app/api/stripe/webhook/route.ts"));
-const imports = (src) => /import \{ recordCheckinPeople(?:, \w+)* \} from "@\/lib\/checkinStore";/.test(src);
+const imports = (src) => /import \{ (?:\w+, )*recordCheckinPeople(?:, \w+)* \} from "@\/lib\/checkinStore";/.test(src);
 check("register route imports recordCheckinPeople and awaits it on both free paths (adult, youth)",
   imports(register) && (register.match(/await recordCheckinPeople\(summary, \{ paymentStatus: "free" \}\);/g) ?? []).length === 2);
-check("webhook imports recordCheckinPeople and awaits it as paid, after the sheet step succeeds",
+check("webhook imports recordCheckinPeople and awaits it as paid, before the sheet and whatever it answers",
   imports(webhook) &&
-  /if \(summary && sheetOk\) \{\s*await recordCheckinPeople\(summary, \{ paymentStatus: "paid", stripeSession: sessionId, contactEmail \}\);/.test(webhook));
+  /if \(summary\) \{\s*await recordCheckinPeople\(summary, \{ paymentStatus: "paid", stripeSession: sessionId, contactEmail \}\);/.test(webhook) &&
+  webhook.indexOf("await recordCheckinPeople(") < webhook.indexOf("logToSheetChecked(youthSheetName("));
 
 // ---------- recordCheckinPeople (behaviour) ----------
 process.env.REGISTRATION_SIGNING_SECRET = "check-script-only-secret";

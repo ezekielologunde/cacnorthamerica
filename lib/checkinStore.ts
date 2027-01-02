@@ -108,6 +108,18 @@ export async function registeredNames(year: number, email: string): Promise<stri
   }
 }
 
+/** Removes what recordCheckinPeople wrote. For a registration that is being
+ *  refused: an insert that timed out here can still have gone through. */
+export async function deleteCheckinPeople(ref: string): Promise<void> {
+  try {
+    if (!process.env.SUPABASE_SERVICE_ROLE_KEY) return;
+    const { error } = await createServiceClient().from("checkin_people").delete().eq("ref", ref).abortSignal(AbortSignal.timeout(3000));
+    if (error) console.error(`[checkin] cleanup failed for ref ${ref}: ${error.code ?? "unknown"}`);
+  } catch (err) {
+    console.error(`[checkin] cleanup failed for ref ${ref}: ${err instanceof Error ? err.name : "error"}`);
+  }
+}
+
 export async function recordCheckinPeople(summary: RegistrationSummary, opts: CheckinOpts): Promise<boolean> {
   const ref = typeof summary?.ref === "string" ? summary.ref.slice(0, 100) : "?";
   try {

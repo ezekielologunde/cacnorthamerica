@@ -279,7 +279,7 @@ export function RegisterForm({
             key={m.key}
             type="button"
             aria-pressed={mode === m.key}
-            onClick={() => setMode(m.key)}
+            onClick={() => { setMode(m.key); sending.forgetRepeats(); }}
             className={mode === m.key ? "reg-seg-btn on" : "reg-seg-btn"}
           >
             {m.label}
@@ -499,10 +499,10 @@ export function RegisterForm({
       )}
 
       {total > 0 && (
-        <GiftChoice key={fillCount} giftCents={giftCents} onChange={setGiftCents} cardSelected={paymentMethod === "card"} legendStyle={labelStyle} />
+        <GiftChoice key={fillCount} giftCents={giftCents} onChange={(cents) => { setGiftCents(cents); sending.forgetRepeats(); }} cardSelected={paymentMethod === "card"} legendStyle={labelStyle} />
       )}
 
-      {sending.repeats.length > 0 && <RepeatQuestion names={sending.repeats} contactHelp={contactHelp} onAnyway={(form) => void submit(form, sending.repeats)} />}
+      {sending.repeats.length > 0 && <RepeatQuestion names={sending.repeats} contactHelp={contactHelp} onAnyway={(form) => { if (form.reportValidity()) void submit(form, sending.repeats); }} />}
       {problem && <ProblemMessage problem={problem} contactHelp={contactHelp} />}
 
       {/* Running total and pay button. It floats only on roomy screens (see
@@ -527,6 +527,10 @@ export function RegisterForm({
           )}
         </div>
         <RobotCheck robot={sending.robot} contactHelp={contactHelp} />
+        {/* Said at the top too, but after Back the browser may show only this end of the form. */}
+        {kept === "back" && mode === "individual" && (
+          <p className="reg-kept-box reg-allergy-note">Any allergies? We didn&apos;t keep the &ldquo;{ty("allergies")}&rdquo; box, so please fill it in again before you send this.</p>
+        )}
         <CardPageWarning show={sending.cardReturned} contactHelp={contactHelp} />
         <button
           type="submit"

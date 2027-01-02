@@ -373,7 +373,7 @@ a.reg-seg-btn { display: flex; align-items: center; justify-content: center; tex
 .reg-robot-note.wait { color: var(--red); }
 .reg-robot-help { margin-bottom: 14px; }
 /* With the help or the card warning open the bar is too tall to float over the form. */
-.reg-sticky:has(.reg-robot-help, .reg-card-warning) { position: static; }
+.reg-sticky:has(.reg-robot-help, .reg-card-warning, .reg-allergy-note) { position: static; }
 .reg-meals { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 8px; }
 
 /* ── Blog index: editorial layout ── */

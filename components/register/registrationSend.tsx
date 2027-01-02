@@ -139,6 +139,10 @@ export function RobotCheck({ robot, contactHelp }: { robot: ReturnType<typeof us
   useEffect(() => {
     if (asked) document.getElementById(ROBOT_ID)?.scrollIntoView({ block: "center", behavior: "smooth" });
   }, [asked]);
+  // The help goes away once the check is done. If the focus was on one of its links, keep it here.
+  useEffect(() => {
+    if (asked && status === "ready" && document.activeElement === document.body) document.getElementById(ROBOT_ID)?.focus({ preventScroll: true });
+  }, [asked, status]);
   if (!TURNSTILE_ENABLED) return null;
   return (
     <div id={ROBOT_ID} tabIndex={-1} role="group" aria-label="Robot check" className="reg-robot">

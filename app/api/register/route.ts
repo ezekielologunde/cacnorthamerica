@@ -2,13 +2,13 @@ import { NextResponse, after } from "next/server";
 import { getStripeClient } from "@/lib/stripe";
 import { checkoutModeParams, checkoutResponseBody } from "@/lib/stripeEmbed";
 import { logToSheetChecked } from "@/lib/sheetsWebhook";
-import { clientIp, rateLimit } from "@/lib/rateLimit";
+import { clientIp, rateLimit, refundRateLimit } from "@/lib/rateLimit";
 import { SITE_URL } from "@/lib/site";
 import { currentOrNextConvention, activePricing, priceForCategory, type RegistrantCategory } from "@/lib/conventions";
 import { encodeSummary, chunkForMetadata, fitsStripeMetadata, type RegistrationSummary } from "@/lib/checkoutSummary";
 import { sealRegistrationToken } from "@/lib/registrationToken";
 import { checkinCodesFor, checkinCodeSheetCell } from "@/lib/checkinCode";
-import { recordCheckinPeople, registeredNames } from "@/lib/checkinStore";
+import { deleteCheckinPeople, recordCheckinPeople, registeredNames } from "@/lib/checkinStore";
 import { repeatedNames } from "@/lib/repeatRegistration";
 import { zelleReferenceFor } from "@/lib/zelleReference";
 import { sendRegistrationConfirmationEmail } from "@/lib/registrationEmail";
@@ -93,11 +93,17 @@ async function writeSheetRows(ref: string, formName: string, rows: Record<string
 
 /** Whether anything holds this registration. When checkin_people does, the
  *  visitor need not wait for the sheet: after() keeps the function alive until
- *  the rows are written. Otherwise the sheet is the only record, so wait. */
-async function isRecorded(inCheckin: boolean, sheetRows: Promise<boolean>): Promise<boolean> {
-  if (!inCheckin) return sheetRows;
-  after(() => sheetRows);
-  return true;
+ *  the rows are written. Otherwise the sheet is the only record, so wait. When
+ *  neither does, a check-in insert that landed late is removed: the visitor is
+ *  told they are not registered, and their next try must not find it. */
+async function isRecorded(ref: string, inCheckin: boolean, sheetRows: Promise<boolean>): Promise<boolean> {
+  if (inCheckin) {
+    after(() => sheetRows);
+    return true;
+  }
+  if (await sheetRows) return true;
+  await deleteCheckinPeople(ref);
+  return false;
 }
 
 const notSaved = () =>
@@ -143,9 +149,8 @@ async function confirmByZelle(
   sealedRegistrants: RegistrationSummary["registrants"],
   logRows: (zelleRef: string) => Promise<boolean>
 ): Promise<Response> {
-  const emailed =
-    !!process.env.RESEND_API_KEY &&
-    rateLimit(confirmCapKey("zelle-confirm", summary.contactEmail), YOUTH_CONFIRM_MAX, DAY_MS);
+  const capKey = confirmCapKey("zelle-confirm", summary.contactEmail);
+  const emailed = !!process.env.RESEND_API_KEY && rateLimit(capKey, YOUTH_CONFIRM_MAX, DAY_MS);
   let zelleRef: string;
   let token: string;
   try {
@@ -162,7 +167,10 @@ async function confirmByZelle(
   }
   const sheetRows = logRows(zelleRef);
   const inCheckin = await recordCheckinPeople(summary, { paymentStatus: "awaiting_zelle", zelleRef });
-  if (!(await isRecorded(inCheckin, sheetRows))) return notSaved();
+  if (!(await isRecorded(summary.ref, inCheckin, sheetRows))) {
+    if (emailed) refundRateLimit(capKey); // no email goes out
+    return notSaved();
+  }
   const checkoutUrl = `${SITE_URL}/events/cacna-${summary.year}/register/confirmation?t=${token}`;
   if (emailed) {
     // Awaited like the free youth path so the function cannot be suspended
@@ -445,7 +453,7 @@ export async function POST(request: Request) {
     // Awaited so the serverless function cannot be suspended mid-write. The
     // registration fails only when the sheet write failed too.
     const inCheckin = await recordCheckinPeople(summary, { paymentStatus: "free" });
-    if (!(await isRecorded(inCheckin, sheetRows))) return notSaved();
+    if (!(await isRecorded(ref, inCheckin, sheetRows))) return notSaved();
     const checkoutUrl = `${SITE_URL}/events/cacna-${cy.year}/register/confirmation?t=${token}`;
     return NextResponse.json({ checkoutUrl });
   }
@@ -680,9 +688,8 @@ async function registerYouth(rawBody: unknown): Promise<Response> {
     // Checked before sealing so the confirmation page can say an email was
     // attempted. Without Resend configured, skip silently (and spend no
     // slot), like every other optional integration here.
-    const emailed =
-      !!process.env.RESEND_API_KEY &&
-      rateLimit(confirmCapKey("youth-confirm", input.contactEmail), YOUTH_CONFIRM_MAX, DAY_MS);
+    const capKey = confirmCapKey("youth-confirm", input.contactEmail);
+    const emailed = !!process.env.RESEND_API_KEY && rateLimit(capKey, YOUTH_CONFIRM_MAX, DAY_MS);
     let token: string;
     try {
       token = sealRegistrationToken({
@@ -701,7 +708,8 @@ async function registerYouth(rawBody: unknown): Promise<Response> {
     );
     // As on the adult free path.
     const inCheckin = await recordCheckinPeople(summary, { paymentStatus: "free" });
-    if (!(await isRecorded(inCheckin, sheetRows))) {
+    if (!(await isRecorded(summary.ref, inCheckin, sheetRows))) {
+      if (emailed) refundRateLimit(capKey); // no email goes out
       await discardCare();
       return notSaved();
     }

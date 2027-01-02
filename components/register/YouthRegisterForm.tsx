@@ -158,6 +158,7 @@ export function YouthRegisterForm({
   }
 
   function updateCare(key: number, patch: Partial<ChildCareState>) {
+    sending.forgetRepeats();
     setPeople((current) => current.map((p) => (p.key === key ? { ...p, care: { ...p.care, ...patch } } : p)));
   }
 
@@ -555,7 +556,7 @@ export function YouthRegisterForm({
       )}
 
       {total > 0 && (
-        <GiftChoice giftCents={giftCents} onChange={setGiftCents} cardSelected={paymentMethod === "card"} legendStyle={labelStyle} />
+        <GiftChoice giftCents={giftCents} onChange={(cents) => { setGiftCents(cents); sending.forgetRepeats(); }} cardSelected={paymentMethod === "card"} legendStyle={labelStyle} />
       )}
 
       {sending.repeats.length > 0 && <RepeatQuestion names={sending.repeats} contactHelp={contactHelp} onAnyway={(form) => void submit(form, sending.repeats)} />}
