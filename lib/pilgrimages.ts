@@ -141,6 +141,15 @@ export function groupDeposit(year: number | string, travelers: number): { total:
   return { total, summary: travelers === 1 ? `${total} for 1 traveler` : `${formatUsd(deposit)} per person, ${total} for ${travelers} travelers` };
 }
 
+/** The team's Payment line (notice email and sheet row): what to expect for
+ *  the whole group, "Awaiting $1,500 Zelle deposit ($500 x 3)". */
+export function awaitingDeposit(year: number | string, travelers: number): string {
+  const group = groupDeposit(year, travelers);
+  if (!group) return "Awaiting Zelle deposit";
+  const each = travelers === 1 ? "" : ` (${formatUsd(getEdition(year)!.deposit!)} x ${travelers})`;
+  return `Awaiting ${group.total} Zelle deposit${each}`;
+}
+
 /** Where the site header's and footer's Register buttons go on a /pilgrimage
  *  page while registration is open; undefined means keep the convention's.
  *  A prerendered page sees its internal path (/en/pilgrimage) and the browser

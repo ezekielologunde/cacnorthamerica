@@ -20,7 +20,7 @@ import {
   type PilgrimageRegistration,
 } from "@/lib/pilgrimageRegistration";
 import { pilgrimageNoticeHtml, sendPilgrimageConfirmation } from "@/lib/pilgrimageEmail";
-import { formatUsd, getEdition } from "@/lib/pilgrimages";
+import { awaitingDeposit } from "@/lib/pilgrimages";
 
 // Holy Land Pilgrimage 2027 registrations from
 // /pilgrimage/register. Same guards, in the same order, as
@@ -148,7 +148,7 @@ export async function POST(req: Request) {
     "Dietary / Mobility / Medical": r.needs,
     "Deposit Understood": "Yes",
     "Contact Consent": "Yes",
-    "Payment": `Awaiting ${formatUsd(getEdition(r.edition)?.deposit ?? 0)} Zelle deposit`,
+    "Payment": awaitingDeposit(r.edition, r.travelers),
   };
 
   const key = process.env.RESEND_API_KEY;

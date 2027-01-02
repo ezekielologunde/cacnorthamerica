@@ -82,7 +82,8 @@ also shows a bank wire/transfer option (hard-coded in the page, not in
    The site takes no payment and never sees the Zelle.
 3. The team matches each Zelle to its registration **by the reference code** in
    the Google Sheet (`Holy Land Pilgrimage Registration` tab; every row starts
-   with `Payment: Awaiting $500 Zelle deposit`) and confirms the place by hand.
+   with the group total as `Payment`, for example
+   `Awaiting $1,500 Zelle deposit ($500 x 3)`) and confirms the place by hand.
    There is no automated reconciliation. For a bank transfer, the registrant
    sends the payment confirmation to the leaders with the PIL- reference.
 
