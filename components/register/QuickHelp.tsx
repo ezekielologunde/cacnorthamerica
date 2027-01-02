@@ -25,8 +25,12 @@ const TIPS: { q: string; a: string }[] = [
     a: "Choose Zelle on the form and submit it. The next page shows the amount, the Zelle email to send it to, and your reference. Put the reference in the Zelle memo exactly as shown. That is how we match your payment to your registration.",
   },
   {
+    q: "How do I pay by bank deposit?",
+    a: "Choose Bank deposit on the form and submit it. The next page shows the amount, the Chase account and your reference. Write the reference on the deposit slip or check, then email us a photo of the receipt. That is how we match your deposit to your registration.",
+  },
+  {
     q: "My card payment didn't go through",
-    a: "Check the card number, expiry date and billing ZIP, then try again, or try a different card. You can also switch to Zelle. If the page stays stuck or you are unsure whether a payment went through, don't pay again: contact us and we will look it up for you.",
+    a: "Check the card number, expiry date and billing ZIP, then try again, or try a different card. You can also switch to Zelle or a bank deposit. If the page stays stuck or you are unsure whether a payment went through, don't pay again: contact us and we will look it up for you.",
   },
   {
     q: "I want to change a detail on my registration",

@@ -89,7 +89,7 @@ export function getSiteForms(): SiteForm[] {
       cta: "Register for the convention",
       foundAt: onSiteReg ? undefined : "Registration for this year's convention is not open on the site yet.",
       staff: {
-        destination: "Check-in codes are created for each attendee; payment and Zelle choices are logged to the Google Sheet.",
+        destination: "Check-in codes are created for each attendee; payment choices (card, Zelle or bank deposit) are logged to the Google Sheet.",
         adminHref: "/admin/check-in",
         adminLabel: "Check-in",
         count: { table: "checkin_people", eq: { column: "year", value: cy.year }, unit: `registered people for ${cy.year}` },

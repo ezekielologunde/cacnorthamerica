@@ -569,6 +569,7 @@ const rejections = [
   ["adult link spam", "spam links", 200, typedAdult({}, { allergies: links })],
   ["a complimentary request", "complimentary", 403, typedAdult({ isComplimentary: true })],
   ["a gift with Zelle", "validation: gift without card", 400, typedAdult({ donationCents: 5000, paymentMethod: "zelle" })],
+  ["a gift with a bank deposit", "validation: gift without card", 400, typedAdult({ donationCents: 5000, paymentMethod: "deposit" })],
   ["an adult group too big for Stripe", "too many details for Stripe", 400, adultBody(maxAdults.map((p) => ({ ...p, allergies: "é".repeat(200) })), { contactName: "N".repeat(120), dccZone: "D".repeat(120), contactPhone: "5".repeat(120) })],
   ["a made-up youth meal (its message repeats it)", "validation: youth details", 400, typedYouth([kid(14, { meals: [TYPED] })])],
   ["a bad youth payment method", "validation: payment method", 400, typedYouth([kid(22)], { paymentMethod: TYPED })],
@@ -619,6 +620,8 @@ const PATHS = [
   { name: "Zelle adult", people: 1, emailed: 1, body: (email) => adultBody([adultPerson(1)], { contactEmail: email, paymentMethod: "zelle" }) },
   { name: "free youth", people: 2, emailed: 1, care: true, body: (email) => youth([kid(6), kid(14)], { contactEmail: email }) },
   { name: "Zelle youth", people: 2, emailed: 1, care: true, body: (email) => youth([kid(6), kid(22)], { contactEmail: email, paymentMethod: "zelle" }) },
+  { name: "deposit adult", people: 1, emailed: 1, body: (email) => adultBody([adultPerson(1)], { contactEmail: email, paymentMethod: "deposit" }) },
+  { name: "deposit youth", people: 2, emailed: 1, care: true, body: (email) => youth([kid(6), kid(22)], { contactEmail: email, paymentMethod: "deposit" }) },
 ];
 const realTimeout = AbortSignal.timeout;
 let n = 0;
@@ -684,16 +687,19 @@ for (const p of PATHS) {
   dbFailTable = null; sheetMode = "ok";
   tiers2027.forEach((t, i) => { t.priceCents = adultPrices[i]; });
 }
-dbFailTable = "checkin_people"; sheetMode = "half"; reset();
-const half = await post(youth([kid(6), kid(22)], { contactEmail: "half@example.com", paymentMethod: "zelle" }));
-check("with check-in down, a family with one person's sheet row lost is refused, not confirmed",
+dbFailTable = "checkin_people"; sheetMode = "half";
+for (const [method, column] of [["zelle", "Zelle Reference"], ["deposit", "Deposit Reference"]]) {
+reset();
+const half = await post(youth([kid(6), kid(22)], { contactEmail: `half-${method}@example.com`, paymentMethod: method }));
+check(`${method}: with check-in down, a family with one person's sheet row lost is refused, not confirmed`,
   half.status === 503 && emails.length === 0 && (await Promise.all(afterWork), dbDeletes.length === 2));
 const [landed, note] = rows;
 const noteHas = Object.entries(note ?? {}).filter(([k, v]) => v && k !== "formName").map(([k]) => k).sort().join();
-check("the row that did land is followed by one saying to ignore it, without care details, meals or amounts",
+check(`${method}: the row that did land is followed by one saying to ignore it, without care details, meals or amounts`,
   rows.length === 2 && landed.Name === "Kid Age6" && note.formName === landed.formName && /^NOT REGISTERED/.test(note.Status) &&
   note["Check-in Code"] === landed["Check-in Code"] && Object.keys(note).join() === Object.keys(landed).join() &&
-  noteHas === "Check-in Code,Contact Email,Contact Name,Name,Ref,Status,Zelle Reference");
+  noteHas === ["Check-in Code", "Contact Email", "Contact Name", "Name", "Ref", "Status", column].sort().join());
+}
 
 // A save that failed sent no email, so it uses none of the address's daily ones.
 for (const p of PATHS.filter((x) => x.emailed)) {
@@ -717,6 +723,7 @@ const family = from("Family@Example.com");
 const REPEATS = [
   ["adult by card", (extra) => adultBody([adultPerson(1)], { ...family, ...extra }), "Adult Person1"],
   ["adult by Zelle", (extra) => adultBody([adultPerson(1)], { ...family, paymentMethod: "zelle", ...extra }), "Adult Person1"],
+  ["adult by bank deposit", (extra) => adultBody([adultPerson(1)], { ...family, paymentMethod: "deposit", ...extra }), "Adult Person1"],
   ["free child, care details included", (extra) => youth([kid(6)], { ...family, ...extra }), "Kid Age6"],
   ["young adult by card", (extra) => youth([kid(22)], { ...family, ...extra }), "Kid Age22"],
 ];

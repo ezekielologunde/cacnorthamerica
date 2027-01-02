@@ -11,7 +11,8 @@ tags: [project/cacnorthamerica]
 Related: [[Backend]] · [[Database]] · [[Security]] · [[Decisions]]
 
 Stripe (`STRIPE_SECRET_KEY`, `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY`,
-`STRIPE_WEBHOOK_SECRET`) plus Zelle. **Stripe live-mode settings, account,
+`STRIPE_WEBHOOK_SECRET`) plus Zelle and, for convention registration, a bank
+deposit. **Stripe live-mode settings, account,
 payout and webhook endpoint configuration are dashboard-only: Unverified.**
 
 ## Fees (`lib/processingFee.ts`)
@@ -20,12 +21,12 @@ payout and webhook endpoint configuration are dashboard-only: Unverified.**
   (1 - 0.029))`, fee shown as its own "Processing fee" line (PR #71).
 - Bank (ACH) gifts (PR #95): 0.8% capped at $5, plus $1.50 instant
   verification, grossed up and capped; ACH gifts limited to $10,000.
-- Free registrations have no fee. Zelle has no fee.
+- Free registrations have no fee. Zelle and bank deposit have no fee.
 - Registration gift (`lib/registrationGift.ts`): an optional $1 to $5,000 gift on a
   card registration is its own Stripe line item ("Gift to the CACNA Convention")
   and is not grossed up. The fee above is sized on the registration only, so the
-  church absorbs Stripe's percentage on the gift. Not offered on Zelle or free
-  registrations. See [[Decisions]].
+  church absorbs Stripe's percentage on the gift. Not offered on Zelle, bank
+  deposit or free registrations. See [[Decisions]].
 
 ## Flows
 
@@ -33,7 +34,8 @@ payout and webhook endpoint configuration are dashboard-only: Unverified.**
 |---|---|---|
 | Convention registration, card | `api/register` -> Stripe Checkout | Implemented |
 | Convention registration gift, card | `api/register` (`donationCents`) | Implemented; webhook logs a separate `Giving` row and sends the giving receipt (the registration row excludes it) |
-| Convention registration, Zelle (default) | `api/register` (`confirmByZelle`) | Implemented; staff mark paid on `/admin/check-in` (PR #84) |
+| Convention registration, Zelle (default) | `api/register` (`confirmByTransfer`) | Implemented; staff mark paid on `/admin/check-in` (PR #84) |
+| Convention registration, bank deposit | `api/register` (`confirmByTransfer`) | Implemented; staff match the emailed receipt, then mark paid on `/admin/check-in` (PR #251) |
 | Store | `api/store/checkout` | Implemented |
 | Giving, one-time card/ACH | `api/giving/checkout` | Implemented |
 | Giving, Zelle pledge | `api/giving/zelle` | Implemented; pledge recorded before email (PR #97) |
@@ -61,6 +63,18 @@ Recipient address lives in `paymentOptions` (`lib/registrationInfo.ts`);
 memo reference `ZEL-` + 8 characters (`lib/zelleReference.ts`). Receipt is
 confirmed manually by staff -- there is no automated Zelle reconciliation.
 Full flow in [[Architecture]] "Paying by Zelle".
+
+## Bank deposit (convention registration)
+
+Account name, number and receipt address live in `bankDeposit`
+(`lib/registrationInfo.ts`); reference `DEP-` + the same 8 characters as the
+Zelle one. Lifecycle: the registration is saved as awaiting a deposit and the
+place is held; the person deposits at a Chase branch and emails a photo of the
+receipt (required: nobody running the site can see the account); staff search
+the reference on `/admin/check-in` and press Mark registration paid. A receipt
+shows a deposit was made, not that it cleared, and nothing reconciles it
+automatically. Needs migration 0030. Full flow in [[Architecture]] "Paying by
+bank deposit".
 
 ## Holy Land Pilgrimage 2027 (manual Zelle, no Stripe)
 

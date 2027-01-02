@@ -24,7 +24,7 @@ export type RegistrationDraft = Record<(typeof TEXT_KEYS)[number], string> & {
   registrants: DraftRegistrant[];
   /** The "Paste a list of names" box, before its names are added. */
   bulkNames: string;
-  paymentMethod: "zelle" | "card";
+  paymentMethod: "zelle" | "card" | "deposit";
   giftCents: number;
 };
 
@@ -55,7 +55,7 @@ export function packDraft(value: unknown): RegistrationDraft {
     mode: v.mode === "group" ? "group" : "individual",
     registrants: rows.length > 0 ? rows : [EMPTY_ROW],
     bulkNames: text(v.bulkNames, MAX_BULK),
-    paymentMethod: v.paymentMethod === "card" ? "card" : "zelle",
+    paymentMethod: v.paymentMethod === "card" || v.paymentMethod === "deposit" ? v.paymentMethod : "zelle",
     giftCents: typeof gift === "number" && Number.isInteger(gift) && gift > 0 && gift <= GIFT_MAX_CENTS ? gift : 0,
   };
   for (const key of TEXT_KEYS) draft[key] = text(v[key]);

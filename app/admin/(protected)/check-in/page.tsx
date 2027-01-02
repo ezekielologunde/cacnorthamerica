@@ -1,5 +1,6 @@
+import { bankDeposit } from "@/lib/registrationInfo";
 import { requireAdmin } from "@/lib/supabase/require-admin";
-import { checkInPerson, markZellePaid, undoCheckIn } from "./actions";
+import { checkInPerson, markPaymentReceived, undoCheckIn } from "./actions";
 import Link from "next/link";
 import ActionButton from "@/components/admin/ActionButton";
 import {
@@ -8,6 +9,7 @@ import {
   checkinCategoryLabel,
   mergeCheckinResults,
   parseCheckinQuery,
+  paymentReferenceQuery,
   resolveCheckinYear,
   sharedCodes,
 } from "@/lib/checkinSearch";
@@ -67,7 +69,8 @@ function HiddenSearch({ q, year }: { q: string; year: string }) {
  *  be loaded, undefined for anyone older. */
 function PersonCard({ person, q, year, codeShared, care }: { person: PersonRow; q: string; year: string; codeShared: boolean; care?: ChildCareRecord | null | "error" }) {
   const paid = person.payment_status === "paid";
-  const awaitingZelle = person.payment_status === "awaiting_zelle";
+  const byDeposit = person.payment_status === "awaiting_deposit";
+  const awaiting = byDeposit || person.payment_status === "awaiting_zelle";
   const church = [person.church_name, person.dcc && `DCC: ${person.dcc}`].filter(Boolean).join(" · ");
 
   return (
@@ -95,19 +98,26 @@ function PersonCard({ person, q, year, codeShared, care }: { person: PersonRow; 
         <span>
           <span style={{
             display: "inline-block", borderRadius: 20, fontSize: 12, fontWeight: 700, padding: "2px 10px",
-            background: paid ? GREEN_BG : awaitingZelle ? AMBER_BG : "rgba(18,20,30,0.07)",
-            color: paid ? GREEN : awaitingZelle ? AMBER : "var(--ink-soft)",
+            background: paid ? GREEN_BG : awaiting ? AMBER_BG : "rgba(18,20,30,0.07)",
+            color: paid ? GREEN : awaiting ? AMBER : "var(--ink-soft)",
           }}>
-            {paid ? "Paid" : awaitingZelle ? "Awaiting Zelle payment" : "Free (email unverified)"}
+            {paid ? "Paid" : awaiting ? byDeposit ? "Awaiting bank deposit" : "Awaiting Zelle payment" : "Free (email unverified)"}
           </span>
         </span>
-        {person.zelle_ref && <span>Zelle reference: <strong>{person.zelle_ref}</strong></span>}
+        {person.zelle_ref && <span>{person.zelle_ref.startsWith("DEP-") ? "Deposit" : "Zelle"} reference: <strong>{person.zelle_ref}</strong></span>}
       </div>
 
-      {awaitingZelle && (
+      {awaiting && (
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap", background: AMBER_BG, borderRadius: 8, padding: "10px 14px", margin: "0 0 14px" }}>
-          <span style={{ fontSize: 15, fontWeight: 700, color: AMBER }}>Payment not received yet</span>
-          <form action={markZellePaid.bind(null, person.id)}>
+          <span style={{ fontSize: 15, fontWeight: 700, color: AMBER }}>
+            Payment not received yet
+            {byDeposit && (
+              <span style={{ display: "block", fontSize: 14, fontWeight: 500, marginTop: 2 }}>
+                Receipts are emailed to {bankDeposit.receiptEmail}. Search the reference on the receipt, then match the name and amount before marking it paid.
+              </span>
+            )}
+          </span>
+          <form action={markPaymentReceived.bind(null, person.id)}>
             <HiddenSearch q={q} year={year} />
             <ActionButton style={{
               background: "white", color: AMBER, border: "1px solid #f0c36d",
@@ -190,6 +200,8 @@ export default async function CheckInPage({
   if (search.q) {
     const lookups = [];
     if (search.code) lookups.push(base().eq("code", search.code).order("full_name").limit(CHECKIN_RESULT_LIMIT + 1));
+    const reference = paymentReferenceQuery(search.q);
+    if (reference) lookups.push(base().eq("zelle_ref", reference).order("full_name").limit(CHECKIN_RESULT_LIMIT + 1));
     if (search.pattern) {
       lookups.push(base().ilike("full_name", search.pattern).order("full_name").limit(CHECKIN_RESULT_LIMIT + 1));
       lookups.push(base().ilike("contact_name", search.pattern).order("full_name").limit(CHECKIN_RESULT_LIMIT + 1));
@@ -265,8 +277,8 @@ export default async function CheckInPage({
           type="search"
           name="q"
           defaultValue={search.q}
-          aria-label="Name or check-in code"
-          placeholder="Name or 4-character code"
+          aria-label="Name, check-in code or payment reference"
+          placeholder="Name, code or payment reference"
           maxLength={MAX_CHECKIN_QUERY_LENGTH}
           autoFocus={!search.q}
           autoCapitalize="off"
@@ -297,7 +309,7 @@ export default async function CheckInPage({
         </div>
       ) : !search.q ? (
         <div style={{ background: "white", borderRadius: 12, padding: "32px", textAlign: "center", color: "var(--ink-soft)", boxShadow: "0 1px 4px rgba(0,0,0,0.07)" }}>
-          <p style={{ fontSize: 16, margin: "0 0 8px" }}>Type a name or a 4-character check-in code.</p>
+          <p style={{ fontSize: 16, margin: "0 0 8px" }}>Type a name, a 4-character check-in code or a payment reference (ZEL- or DEP-).</p>
           {counts && (
             <p style={{ fontSize: 20, fontWeight: 700, color: "var(--ink)", margin: 0 }}>
               {counts.checkedIn} of {counts.total} checked in

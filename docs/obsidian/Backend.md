@@ -19,7 +19,7 @@ actions. Supabase is the data store ([[Database]]).
 |---|---|
 | `contact` | Contact form |
 | `serve` | `/serve` volunteer sign-up (PR #136) |
-| `register` | Convention registration: free, Zelle, card ([[Payments]]); Youth & Child track also saves care details (below) |
+| `register` | Convention registration: free, Zelle, card, bank deposit ([[Payments]]); Youth & Child track also saves care details (below) |
 | `cron/refresh-content` | Scheduled content refresh (GET, bearer `CRON_SECRET`); see below |
 | `store/checkout` | Store Stripe Checkout |
 | `giving/checkout` | Giving Stripe Checkout (one-time; recurring behind flag) |
@@ -55,7 +55,7 @@ error code only.
 
 ## Saving and refusing in `api/register` (2027-01-01)
 
-- Free and Zelle registrations write the sheet rows (`logToSheetChecked`, in
+- Free, Zelle and bank deposit registrations write the sheet rows (`logToSheetChecked`, in
   parallel, 20 s limit) and `checkin_people`. Either one is enough. If
   `checkin_people` has it, the sheet finishes in `after()`; if not, the
   response waits for the sheet. If both fail, or only some of a family's sheet

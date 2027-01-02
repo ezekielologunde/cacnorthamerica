@@ -1,7 +1,7 @@
 import { decodeSummary, unchunkFromMetadata, type RegistrationSummary } from "./checkoutSummary";
 import { openRegistrationToken } from "./registrationToken";
 import { splitCheckoutAmount } from "./processingFee";
-import { isWellFormedZelleReference } from "./zelleReference";
+import { isWellFormedDepositReference, isWellFormedZelleReference } from "./zelleReference";
 
 // Decides what the registration confirmation page may show. The URL is never
 // trusted as proof of anything:
@@ -14,7 +14,8 @@ import { isWellFormedZelleReference } from "./zelleReference";
 //     $0 and contain only children.
 //   - Zelle registrations (total > 0, no Stripe) render from the same kind
 //     of sealed token, marked pay: "zelle" with the registration's Zelle
-//     reference; they show as awaiting payment, never as paid.
+//     reference; they show as awaiting payment, never as paid. Bank deposit
+//     registrations are the same, marked pay: "deposit".
 
 export type SessionLike = {
   metadata?: Record<string, string | null | undefined> | null;
@@ -32,11 +33,13 @@ export type RegistrationConfirmation = {
   confirmationPath: string;
   /** How this registration is (or will be) paid: a Stripe Checkout Session
    *  (see isPaid for whether it has settled), nothing owed, or a Zelle
-   *  transfer staff have not confirmed yet. */
-  payment: "card" | "free" | "awaiting_zelle";
+   *  transfer or bank deposit staff have not confirmed yet. */
+  payment: "card" | "free" | "awaiting_zelle" | "awaiting_deposit";
   /** The memo reference to send with the Zelle payment ("ZEL-XXXXXXXX");
    *  set only when payment is "awaiting_zelle". */
   zelleRef?: string;
+  /** The same for a bank deposit ("DEP-XXXXXXXX"), when "awaiting_deposit". */
+  depositRef?: string;
 };
 
 const SESSION_ID_RE = /^cs_(live|test)_[A-Za-z0-9]{1,255}$/;
@@ -104,17 +107,14 @@ export async function resolveRegistrationConfirmation(input: {
     const summary = openRegistrationToken(input.token);
     if (!isRegistrationSummary(summary)) return null;
     const confirmationPath = `${basePath}?t=${input.token}`;
-    const sealed = summary as RegistrationSummary & { pay?: unknown; zelleRef?: unknown };
-    if (sealed.pay === "zelle") {
-      if (
-        summary.year !== input.year ||
-        summary.isComplimentary ||
-        !(summary.totalAmountCents > 0) ||
-        !isWellFormedZelleReference(sealed.zelleRef)
-      ) {
-        return null;
+    const sealed = summary as RegistrationSummary & { pay?: unknown; zelleRef?: unknown; depositRef?: unknown };
+    if (sealed.pay === "zelle" || sealed.pay === "deposit") {
+      if (summary.year !== input.year || summary.isComplimentary || !(summary.totalAmountCents > 0)) return null;
+      const awaiting = { summary, isPaid: false, isFree: false, processingFeeCents: 0, confirmationPath };
+      if (sealed.pay === "zelle") {
+        return isWellFormedZelleReference(sealed.zelleRef) ? { ...awaiting, payment: "awaiting_zelle", zelleRef: sealed.zelleRef } : null;
       }
-      return { summary, isPaid: false, isFree: false, processingFeeCents: 0, confirmationPath, payment: "awaiting_zelle", zelleRef: sealed.zelleRef };
+      return isWellFormedDepositReference(sealed.depositRef) ? { ...awaiting, payment: "awaiting_deposit", depositRef: sealed.depositRef } : null;
     }
     if (!isFreeChildOnlySummary(summary, input.year)) return null;
     return { summary, isPaid: true, isFree: true, processingFeeCents: 0, confirmationPath, payment: "free" };

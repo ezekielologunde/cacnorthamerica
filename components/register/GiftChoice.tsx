@@ -29,7 +29,7 @@ export function GiftChoice({
 }: {
   giftCents: number;
   onChange: (cents: number) => void;
-  /** False when another method (Zelle) is chosen: the gift is not offered. */
+  /** False when Zelle or a bank deposit is chosen: the gift is not offered. */
   cardSelected: boolean;
   legendStyle: CSSProperties;
 }) {

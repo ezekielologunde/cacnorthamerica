@@ -1,7 +1,8 @@
 // Checks for paying a convention registration by Zelle (paymentMethod
 // "zelle" on POST /api/register): no Stripe, no processing fee, a sealed
 // confirmation token marked pay "zelle", sheet rows and check-in rows marked
-// awaiting Zelle, and the admin "Mark paid" action. Plain Node script:
+// awaiting Zelle, and the admin "Mark paid" action. Bank deposit
+// (paymentMethod "deposit") takes the same path and is checked here too. Plain Node script:
 //
 //   node scripts/check-zelle-registration.mjs
 //
@@ -75,8 +76,10 @@ const { FORM_HEADER } = await import("../lib/spam.ts");
 const { SITE_URL } = await import("../lib/site.ts");
 const { openRegistrationToken } = await import("../lib/registrationToken.ts");
 const { resolveRegistrationConfirmation } = await import("../lib/registrationConfirmation.ts");
-const { zelleReferenceFor, isWellFormedZelleReference } = await import("../lib/zelleReference.ts");
+const { depositReferenceFor, zelleReferenceFor, isWellFormedDepositReference, isWellFormedZelleReference } = await import("../lib/zelleReference.ts");
 const { checkinCodesFor } = await import("../lib/checkinCode.ts");
+const { bankDeposit, depositReceiptMailto } = await import("../lib/registrationInfo.ts");
+const { sealRegistrationToken } = await import("../lib/registrationToken.ts");
 
 let failures = 0;
 function check(name, ok) {
@@ -186,6 +189,49 @@ check("youth Zelle check-in rows are awaiting_zelle",
 check("youth Zelle token opens as awaiting_zelle",
   (await resolveRegistrationConfirmation({ year: 2027, token: tokenOf(yz), retrieveSession: noSession }))?.payment === "awaiting_zelle");
 
+// ---------- Bank deposit, both tracks ----------
+const dr = depositReferenceFor("some-ref");
+check("a deposit reference is the same code as the Zelle one with DEP- first, and neither passes for the other",
+  dr === zr.replace("ZEL-", "DEP-") && isWellFormedDepositReference(dr) && !isWellFormedDepositReference(zr) && !isWellFormedZelleReference(dr) &&
+  !isWellFormedDepositReference("DEP-ILOU0000") && !isWellFormedDepositReference(undefined));
+for (const [label, people, send] of [
+  ["adult", 2, () => post(adultBody({ paymentMethod: "deposit", contactEmail: "deposit-adult@example.com" }))],
+  ["youth", 2, () => post(youth([kid(22, { allergies: "Shellfish" }), kid(8)], { paymentMethod: "deposit", contactEmail: "deposit-youth@example.com" }))],
+]) {
+  reset();
+  const res = await send();
+  await settle();
+  const opened = openRegistrationToken(tokenOf(res));
+  const reference = depositReferenceFor(opened?.ref ?? "");
+  check(`${label} deposit: a confirmation page on this site, never Stripe`, res.status === 200 && res.body.checkoutUrl?.startsWith(confirmationPrefix) && created.length === 0);
+  check(`${label} deposit: sheet rows say awaiting bank deposit, no fee, with the Deposit Reference just before Check-in Code`,
+    rows.length === (label === "adult" ? 1 : people) && rows[0]["Processing Fee"] === "$0.00" &&
+    rows.every((r) => r.Status === "awaiting bank deposit (unverified email)" && r["Amount Charged"] === "" && r["Deposit Reference"] === reference &&
+      !("Zelle Reference" in r) && columns(r).at(-2) === "Deposit Reference" && lastColumn(r) === "Check-in Code"));
+  check(`${label} deposit: check-in rows are awaiting_deposit with the reference`,
+    checkinStored()?.rows.length === people && checkinStored().rows.every((r) => r.payment_status === "awaiting_deposit" && r.zelle_ref === reference && r.stripe_session === null));
+  const html = emails[0]?.html ?? "";
+  check(`${label} deposit: one email with the account, the amount, the reference and the receipt step, and nothing about Zelle`,
+    emails.length === 1 && /make your bank deposit/.test(emails[0].subject) && html.includes(bankDeposit.accountNumber) && html.includes(bankDeposit.accountName) &&
+    html.includes(reference) && html.includes(`$${(opened.totalAmountCents / 100).toFixed(2)}`) && /photo of the receipt/.test(html) && html.includes("Awaiting payment") && !/zelle/i.test(html));
+  const conf = await resolveRegistrationConfirmation({ year: 2027, token: tokenOf(res), retrieveSession: noSession });
+  check(`${label} deposit: the link opens as awaiting a deposit, never as paid or free, without allergies`,
+    conf?.payment === "awaiting_deposit" && conf.depositRef === reference && conf.zelleRef === undefined && !conf.isPaid && !conf.isFree &&
+    conf.summary.registrants.every((r) => !("l" in r)));
+  check(`${label} deposit: the link is refused for another year`, (await resolveRegistrationConfirmation({ year: 2026, token: tokenOf(res), retrieveSession: noSession })) === null);
+  for (const [what, change] of [["a Zelle reference", { depositRef: zr }], ["no reference", { depositRef: undefined }], ["nothing owed", { totalAmountCents: 0 }]]) {
+    check(`${label} deposit: a link with ${what} is refused`,
+      (await resolveRegistrationConfirmation({ year: 2027, token: sealRegistrationToken({ ...opened, ...change }), retrieveSession: noSession })) === null);
+  }
+}
+reset();
+for (let i = 0; i < 4; i++) await post(youth([kid(22)], { paymentMethod: i % 2 ? "zelle" : "deposit", contactEmail: "mixed-cap@example.com" }));
+await settle();
+check("Zelle and deposit share one daily email allowance per address", emails.length === 3);
+const mail = new URL(depositReceiptMailto("DEP-7K3Q9XPD", 12500));
+check("the receipt email opens to the receipts address with the reference and the amount",
+  mail.pathname === bankDeposit.receiptEmail && mail.searchParams.get("subject") === "Deposit receipt DEP-7K3Q9XPD" && /DEP-7K3Q9XPD[\s\S]*Name registered[\s\S]*\$125\.00/.test(mail.searchParams.get("body")));
+
 // ---------- $0 with paymentMethod zelle behaves exactly as before ----------
 reset();
 const free = await post(youth([kid(5)], { paymentMethod: "zelle", contactEmail: "zelle-free@example.com" }));
@@ -272,27 +318,33 @@ check("sheets-webhook.gs: on any other tab new headers are appended at the end, 
 const tsCode = (s) => s.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
 const read = (rel) => tsCode(readFileSync(path.join(root, rel), "utf8"));
 const actions = read("app/admin/(protected)/check-in/actions.ts");
-const mark = actions.split("export async function markZellePaid")[1]?.split("export async function")[0] ?? "";
-check("markZellePaid calls await requireAdmin() first, then validates the id",
+const mark = actions.split("export async function markPaymentReceived")[1]?.split("export async function")[0] ?? "";
+check("markPaymentReceived calls await requireAdmin() first, then validates the id",
   /^\(id: string, formData\?: FormData\) \{\s*const \{ supabase \} = await requireAdmin\(\);\s*if \(!isCheckinId\(id\)\) throw new Error\(/.test(mark));
-check("markZellePaid looks up the clicked awaiting_zelle row's ref (maybeSingle), failing closed on error",
-  /\.select\("ref"\)\s*\.eq\("id", id\)\s*\.eq\("payment_status", "awaiting_zelle"\)\s*\.maybeSingle\(\);\s*if \(lookupError\) \{\s*console\.error\(`\[check-in\] markZellePaid failed for id \$\{id\}`\);\s*throw new Error\(/.test(mark));
-check("markZellePaid marks the whole registration paid: update keyed on ref, still only where awaiting_zelle, never on id",
-  /if \(row\) \{\s*const \{ error \} = await supabase\s*\.from\("checkin_people"\)\s*\.update\(\{ payment_status: "paid" \}\)\s*\.eq\("ref", row\.ref\)\s*\.eq\("payment_status", "awaiting_zelle"\);/.test(mark) &&
+check("markPaymentReceived looks up the clicked awaiting row's ref (maybeSingle), failing closed on error",
+  /\.select\("ref"\)\s*\.eq\("id", id\)\s*\.in\("payment_status", AWAITING\)\s*\.maybeSingle\(\);\s*if \(lookupError\) \{\s*console\.error\(`\[check-in\] markPaymentReceived failed for id \$\{id\}`\);\s*throw new Error\(/.test(mark));
+check("markPaymentReceived marks the whole registration paid: update keyed on ref, still only where awaiting Zelle or a deposit, never on id",
+  /const AWAITING = \["awaiting_zelle", "awaiting_deposit"\];/.test(actions) &&
+  /if \(row\) \{\s*const \{ error \} = await supabase\s*\.from\("checkin_people"\)\s*\.update\(\{ payment_status: "paid" \}\)\s*\.eq\("ref", row\.ref\)\s*\.in\("payment_status", AWAITING\);/.test(mark) &&
   !/\.update\([^)]*\)\s*\.eq\("id"/.test(mark));
-check("markZellePaid logs the id only, revalidates and redirects back like checkInPerson",
-  /console\.error\(`\[check-in\] markZellePaid failed for id \$\{id\}`\);/.test(mark) && /revalidatePath\("\/admin\/check-in"\);/.test(mark) &&
+check("markPaymentReceived logs the id only, revalidates and redirects back like checkInPerson",
+  /console\.error\(`\[check-in\] markPaymentReceived failed for id \$\{id\}`\);/.test(mark) && /revalidatePath\("\/admin\/check-in"\);/.test(mark) &&
   /redirect\(checkinPageHref\(formData\?\.get\("q"\), formData\?\.get\("year"\)\), RedirectType\.replace\);/.test(mark));
 const page = read("app/admin/(protected)/check-in/page.tsx");
 check("check-in page still calls await requireAdmin()", /await requireAdmin\(\)/.test(page));
-check("page shows the Mark registration paid button, the warning and the badge only for awaiting_zelle",
-  /const awaitingZelle = person\.payment_status === "awaiting_zelle";/.test(page) &&
-  /\{awaitingZelle && \([\s\S]*Payment not received yet[\s\S]*markZellePaid\.bind\(null, person\.id\)[\s\S]*Mark registration paid[\s\S]*\)\}/.test(page) &&
-  /awaitingZelle \? "Awaiting Zelle payment"/.test(page) && /person\.zelle_ref/.test(page) && /zelle_ref/.test(page.match(/const COLUMNS =[^;]*;/)?.[0] ?? ""));
+check("page shows the Mark registration paid button, the warning and the badge only for awaiting_zelle or awaiting_deposit",
+  /const byDeposit = person\.payment_status === "awaiting_deposit";\s*const awaiting = byDeposit \|\| person\.payment_status === "awaiting_zelle";/.test(page) &&
+  /\{awaiting && \([\s\S]*Payment not received yet[\s\S]*markPaymentReceived\.bind\(null, person\.id\)[\s\S]*Mark registration paid[\s\S]*\)\}/.test(page) &&
+  /awaiting \? byDeposit \? "Awaiting bank deposit" : "Awaiting Zelle payment"/.test(page) && /person\.zelle_ref/.test(page) && /zelle_ref/.test(page.match(/const COLUMNS =[^;]*;/)?.[0] ?? ""));
 const migration = readFileSync(path.join(root, "supabase/migrations/0016_checkin_awaiting_zelle.sql"), "utf8").replace(/--.*$/gm, "");
 check("migration 0016 replaces the payment_status check to allow awaiting_zelle and adds zelle_ref",
   /drop constraint checkin_people_payment_status_check;/.test(migration) &&
   /check \(payment_status in \('free', 'paid', 'awaiting_zelle'\)\)/.test(migration) && /add column zelle_ref text/.test(migration));
+const depositMigration = readFileSync(path.join(root, "supabase/migrations/0030_checkin_awaiting_deposit.sql"), "utf8").replace(/--.*$/gm, "");
+check("migration 0030 only widens the two checks: every older status and ZEL- references stay allowed",
+  /check \(payment_status in \('free', 'paid', 'awaiting_zelle', 'awaiting_deposit'\)\)/.test(depositMigration) &&
+  new RegExp(/~ '([^']+)'/.exec(depositMigration)[1]).test(dr) && new RegExp(/~ '([^']+)'/.exec(depositMigration)[1]).test(zr) &&
+  (depositMigration.match(/drop constraint \w+/g) ?? []).join() === "drop constraint checkin_people_payment_status_allowed,drop constraint checkin_people_zelle_ref_check" && !/drop column|delete|update |truncate/i.test(depositMigration));
 
 console.log(failures ? `\n${failures} check(s) FAILED` : "\nAll checks passed");
 process.exit(failures ? 1 : 0);

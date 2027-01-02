@@ -11,7 +11,7 @@ import { FeeBreakdown } from "@/components/checkout/FeeBreakdown";
 import { WhoSwitch } from "@/components/register/WhoSwitch";
 import { GiftChoice } from "@/components/register/GiftChoice";
 import { GIFT_LINE_LABEL } from "@/lib/registrationGift";
-import { DEFAULT_PAYMENT_METHOD, PaymentMethodChoice, ZelleTotal, paidSubmitLabel, type PaymentMethod } from "@/components/register/PaymentMethodChoice";
+import { DEFAULT_PAYMENT_METHOD, NoFeeTotal, PaymentMethodChoice, paidSubmitLabel, type PaymentMethod } from "@/components/register/PaymentMethodChoice";
 import {
   ChildCarePanel,
   FamilyCareFields,
@@ -577,7 +577,7 @@ export function YouthRegisterForm({
         </div>
         {total > 0 && (
           <div style={{ marginBottom: 10 }}>
-            {paymentMethod === "zelle" ? <ZelleTotal subtotalCents={total} /> : <FeeBreakdown subtotalCents={total} extraLabel={GIFT_LINE_LABEL} extraCents={gift} />}
+            {paymentMethod === "card" ? <FeeBreakdown subtotalCents={total} extraLabel={GIFT_LINE_LABEL} extraCents={gift} /> : <NoFeeTotal subtotalCents={total} method={paymentMethod} />}
           </div>
         )}
         <RobotCheck robot={sending.robot} contactHelp={contactHelp} />

@@ -203,23 +203,23 @@ End to end:
 1. **Form.** `RegisterForm` and `YouthRegisterForm` start from
    `DEFAULT_PAYMENT_METHOD` (`"zelle"`, `components/register/PaymentMethodChoice.tsx`)
    and show the "How would you like to pay?" radios only when `total > 0`.
-   They send `paymentMethod` (`"zelle"` | `"card"`) to `POST /api/register`.
+   They send `paymentMethod` (`"zelle"` | `"card"` | `"deposit"`) to `POST /api/register`.
 2. **Route.** With `paymentMethod: "zelle"` and a total over $0, both tracks
-   go through `confirmByZelle` in `app/api/register/route.ts`: no Stripe and
+   go through `confirmByTransfer` in `app/api/register/route.ts`: no Stripe and
    no processing fee. Absent means card; any other value is a 400; a $0
    registration takes the free path whatever the method.
 3. **Token.** The visitor gets a sealed confirmation token carrying
    `pay: "zelle"` and `zelleRef` (`ZEL-` plus 8 Crockford characters,
    deterministic per ref, `lib/zelleReference.ts`), plus `emailed` when a
    confirmation email was attempted (per-address cap of 3 a day, key
-   `zelle-confirm:<email>` with the address trimmed and lower-cased; an
+   `transfer-confirm:<email>` with the address trimmed and lower-cased; an
    address containing whitespace, `<`, `>`, `,` or `;` is a 400).
 4. **Confirmation page and email.** `lib/registrationConfirmation.ts` opens
    the token as `payment: "awaiting_zelle"`; the page shows
    `ZellePaymentPanel` (amount due = subtotal, the recipient from
    `paymentOptions`' Zelle entry, the memo reference, one-tap copy) and an
    "Awaiting Zelle payment" chip. `sendRegistrationConfirmationEmail(...,
-   { zelleRef })` sends the matching "Awaiting payment" email, with every
+   { method, reference })` sends the matching "Awaiting payment" email, with every
    visitor-typed value escaped. `paymentOptions` (`lib/registrationInfo.ts`)
    is the single source of the Zelle address and lists Zelle first.
 5. **Sheet.** Rows have Status `awaiting Zelle (unverified email)`, Total =
@@ -230,8 +230,8 @@ End to end:
    `paid` or `awaiting_zelle`; Zelle rows carry `zelle_ref`.
 7. **Staff.** On `/admin/check-in` an `awaiting_zelle` person shows a
    "Payment not received yet" warning and a **Mark paid** button
-   (`markZellePaid`: `requireAdmin()`, then sets `paid` only where the status
-   is still `awaiting_zelle`). Staff match the Zelle memo to the reference.
+   (`markPaymentReceived`: `requireAdmin()`, then sets `paid` only where the
+   status is still `awaiting_zelle` or `awaiting_deposit`). Staff match the Zelle memo to the reference.
 
 **Deploy order:** apply migration `0016_checkin_awaiting_zelle.sql` (widens
 the `payment_status` check, adds `zelle_ref`) **before** deploying this code:
@@ -247,7 +247,30 @@ column (anywhere else it is added at the far right), so the first Zelle row on
 an existing tab puts `Zelle Reference` before `Check-in Code`. The live script
 does not do this yet. Re-paste this into the live Apps Script project
 (Extensions > Apps Script) and redeploy a new version for it to take effect;
-until then, add the 'Zelle Reference' header by hand before 'Check-in Code'.
+until then, add the 'Zelle Reference' and 'Deposit Reference' headers by hand
+before 'Check-in Code' (otherwise they land at the far right, which loses nothing).
+
+## Paying by bank deposit (registration)
+
+`paymentMethod: "deposit"` takes the Zelle path above with these differences:
+
+- **Reference:** `DEP-` plus the same 8 characters, sealed as `depositRef`
+  (`pay: "deposit"`), in a `Deposit Reference` sheet column and in
+  `checkin_people.zelle_ref`. Sheet status `awaiting bank deposit (unverified
+  email)`, check-in status `awaiting_deposit`.
+- **Receipt:** nobody running the site can see the bank account, so
+  `DepositPaymentPanel` and the email ask for a photo of the receipt at
+  `bankDeposit.receiptEmail` (`lib/registrationInfo.ts`, also the single source
+  of the account details). Staff find the registration by searching the
+  reference on `/admin/check-in`, then press **Mark registration paid**.
+- **Deploy order:** apply migration `0030_checkin_awaiting_deposit.sql` first.
+  Without it a deposit registration is saved in the sheet only and is missing
+  from the check-in page.
+- **To undo:** remove the choice from `PaymentMethodChoice.tsx` and keep the
+  rest, so people who already chose it keep a working link and a Mark paid button.
+
+Pinned by `check-zelle-registration.mjs`, `check-zelle-ui.mjs`,
+`check-checkin-admin.mjs` and `check-register-route.mjs` in `scripts/`.
 
 ## Serve at the Convention (`/serve`)
 

@@ -11,6 +11,7 @@ import { GIFT_LINE_LABEL, giftOf } from "@/lib/registrationGift";
 import { PaymentOptions } from "@/components/register/PaymentOptions";
 import { ClearPaidDraft } from "@/components/register/ClearPaidDraft";
 import { RegistrantCheckinList } from "@/components/register/RegistrantCheckinList";
+import { DepositPaymentPanel } from "@/components/register/DepositPaymentPanel";
 import { ZellePaymentPanel } from "@/components/register/ZellePaymentPanel";
 import { conventionYears, type ConventionYear } from "@/lib/conventions";
 import { setRequestLocale } from "next-intl/server";
@@ -81,19 +82,20 @@ export default async function RegisterConfirmationPage({
     );
   }
 
-  const { summary, isPaid, isFree, processingFeeCents, payment, zelleRef } = confirmation;
+  const { summary, isPaid, isFree, processingFeeCents, payment, zelleRef, depositRef } = confirmation;
   const dollars = (cents: number) => `$${(cents / 100).toFixed(2)}`;
-  // Registered by Zelle, payment not confirmed by staff yet: show what to
-  // send and the memo reference instead of the generic payment options.
-  const awaitingZelle = payment === "awaiting_zelle" && !!zelleRef;
+  // Registered by Zelle or bank deposit, payment not confirmed by staff yet: show
+  // what to send and the reference instead of the generic payment options.
+  const awaiting = payment === "awaiting_zelle" || payment === "awaiting_deposit";
+  const byDeposit = payment === "awaiting_deposit";
   const gift = giftOf(summary);
   const hasBreakdown = processingFeeCents > 0 || gift > 0;
-  // Only a free or Zelle token the server sealed with `emailed` says a
+  // Only a free, Zelle or deposit token the server sealed with `emailed` says a
   // confirmation email was attempted; the page never claims delivery.
-  const emailAttempted = (isFree || awaitingZelle) && summary.emailed === true;
-  // Free and Zelle registrations past the daily cap for one address (or with
+  const emailAttempted = (isFree || awaiting) && summary.emailed === true;
+  // Free, Zelle and deposit registrations past the daily cap for one address (or with
   // email switched off) get no email, so this page is their only record.
-  const noEmail = (isFree || awaitingZelle) && !emailAttempted;
+  const noEmail = (isFree || awaiting) && !emailAttempted;
 
   return (
     <main id="main-content">
@@ -101,17 +103,17 @@ export default async function RegisterConfirmationPage({
       {isPaid && payment === "card" && sessionId && !summary.youth && <ClearPaidDraft year={cy.year} session={sessionId} />}
       <Nav heroDark />
       <section style={{ background: "var(--ink)", padding: "150px clamp(20px,5vw,64px) 100px", textAlign: "center" }}>
-        {awaitingZelle ? (
+        {awaiting ? (
           <Clock size={48} strokeWidth={1.8} color="var(--gold)" aria-hidden style={{ marginBottom: 20 }} />
         ) : (
           <CheckCircle2 size={48} strokeWidth={1.8} color="var(--gold)" aria-hidden style={{ marginBottom: 20 }} />
         )}
         <h1 style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: "clamp(28px,4vw,44px)", color: "#fff", margin: "0 0 14px" }}>
-          {awaitingZelle ? "Registration received. Now send your payment" : `You're registered for CACNA ${cy.year}!`}
+          {awaiting ? `Registration received. Now ${byDeposit ? "make your deposit" : "send your payment"}` : `You're registered for CACNA ${cy.year}!`}
         </h1>
         <p style={{ fontSize: 15.5, color: "rgba(245,246,250,.65)", maxWidth: 480, margin: `0 auto ${emailAttempted || noEmail ? 12 : 32}px`, lineHeight: 1.7 }}>
-          {awaitingZelle
-            ? "Your spot is held and your check-in codes below work now. Staff confirm your payment when the Zelle arrives; we match payments to the reference."
+          {awaiting
+            ? `Your spot is held and your check-in codes below work now. Staff confirm your payment ${byDeposit ? "once your deposit is matched to your receipt, so please send it." : "when the Zelle arrives; we match payments to the reference."}`
             : isFree
               ? "Save this page and show your check-in code at check-in."
               : "A confirmation email is on its way."}
@@ -128,9 +130,10 @@ export default async function RegisterConfirmationPage({
           </p>
         )}
 
-        {awaitingZelle && (
+        {awaiting && (
           <div style={{ maxWidth: 460, margin: "0 auto 24px", textAlign: "left" }}>
-            <ZellePaymentPanel amountDueCents={summary.totalAmountCents} zelleRef={zelleRef} />
+            {zelleRef && <ZellePaymentPanel amountDueCents={summary.totalAmountCents} zelleRef={zelleRef} />}
+            {depositRef && <DepositPaymentPanel amountDueCents={summary.totalAmountCents} depositRef={depositRef} />}
           </div>
         )}
 
@@ -164,9 +167,9 @@ export default async function RegisterConfirmationPage({
             </div>
           )}
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, borderTop: hasBreakdown ? "none" : "1px solid rgba(245,246,250,.14)", marginTop: hasBreakdown ? 8 : 16, paddingTop: hasBreakdown ? 0 : 14 }}>
-            {awaitingZelle ? (
+            {awaiting ? (
               <span style={{ fontSize: 11.5, fontWeight: 800, letterSpacing: "1px", textTransform: "uppercase", color: "#7a4b00", background: "#fff4dc", borderRadius: 999, padding: "5px 10px" }}>
-                Awaiting Zelle payment
+                {byDeposit ? "Awaiting bank deposit" : "Awaiting Zelle payment"}
               </span>
             ) : (
               <span style={{ fontSize: 12, fontWeight: 700, letterSpacing: "1.5px", textTransform: "uppercase", color: "var(--gold)" }}>
@@ -186,8 +189,8 @@ export default async function RegisterConfirmationPage({
         )}
 
         {/* Nothing to pay once paid or on a $0 registration, so no payment options; a Zelle
-            registration has its own panel above. */}
-        {summary.totalAmountCents > 0 && !awaitingZelle && !isPaid && (
+            or bank deposit registration has its own panel above. */}
+        {summary.totalAmountCents > 0 && !awaiting && !isPaid && (
           <div style={{ maxWidth: 460, margin: "24px auto 0", textAlign: "left" }}>
             <h2 style={{ fontSize: 12, fontWeight: 700, letterSpacing: "1.5px", textTransform: "uppercase", color: "var(--gold)", margin: "0 0 14px" }}>
               Payment Options
@@ -203,7 +206,7 @@ export default async function RegisterConfirmationPage({
           </h2>
           <p style={{ fontSize: 14.5, color: "rgba(245,246,250,.75)", margin: "0 0 16px", lineHeight: 1.7 }}>
             Add only the new person. Everyone listed above is already registered.
-            {awaitingZelle && " The new registration gets its own amount and its own Zelle reference."}
+            {awaiting && ` The new registration gets its own amount and its own ${byDeposit ? "deposit" : "Zelle"} reference.`}
           </p>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 12, justifyContent: "center" }}>
             <Link href={`${cy.href}/register`} className="press" style={AGAIN_LINK}>Register an adult (30+)</Link>

@@ -32,6 +32,7 @@ CLI (no local CLI link). See [[Decisions]].
 | 0018 | `giving_invoices` |
 | 0019 | `serve_signups` |
 | 0020 | `leaders` data update from the Golden Jubilee brochure (data only, no schema change); **applied to the live project 2026-11-05** at the owner's instruction ("follow brochure") as `leaders_golden_jubilee_2026` |
+| 0030 | `checkin_people`: `awaiting_deposit` status, `DEP-` references in `zelle_ref` |
 
 Whether 0015, 0016, 0018, 0019 are applied in production is **Unverified**:
 each header says apply only with the site owner's say-so. See [[Tasks]].

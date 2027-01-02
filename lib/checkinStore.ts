@@ -37,11 +37,12 @@ type CheckinPersonRow = {
   allergies: string | null;
   payment_status: CheckinPaymentStatus;
   stripe_session: string | null;
-  /** Only sent for Zelle registrations (migration 0016 adds the column). */
+  /** The ZEL- or DEP- reference. Only sent for Zelle (migration 0016 adds the
+   *  column) and bank deposit registrations (0030 allows DEP-). */
   zelle_ref?: string | null;
 };
 
-export type CheckinPaymentStatus = "free" | "paid" | "awaiting_zelle";
+export type CheckinPaymentStatus = "free" | "paid" | "awaiting_zelle" | "awaiting_deposit";
 type CheckinOpts = { paymentStatus: CheckinPaymentStatus; stripeSession?: string; contactEmail?: string; zelleRef?: string };
 
 /** Trimmed and length-capped; "" stays "" (for not-null columns). */

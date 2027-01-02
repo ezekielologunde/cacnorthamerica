@@ -44,6 +44,16 @@ export function parseCheckinQuery(raw: unknown): CheckinQuery {
   return { q, code, pattern: escaped ? `%${escaped}%` : null };
 }
 
+/** The ZEL- or DEP- reference a query is, so staff holding a payment or a
+ *  deposit receipt can find the registration, or null. Read as forgivingly as
+ *  a check-in code: any case, spaces or no dash, O as 0, I and L as 1. */
+export function paymentReferenceQuery(q: string): string | null {
+  const match = /^(ZEL|DEP)([0-9A-Z]{8})$/.exec(q.toUpperCase().replace(/[\s-]/g, ""));
+  if (!match) return null;
+  const code = match[2].replace(/O/g, "0").replace(/[IL]/g, "1");
+  return code.includes("U") ? null : `${match[1]}-${code}`;
+}
+
 /** The ?year= param when it names a listed convention year, else the
  *  convention registrations are currently for (as app/api/register uses). */
 export function resolveCheckinYear(raw: unknown): number {
