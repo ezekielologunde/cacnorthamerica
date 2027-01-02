@@ -30,6 +30,10 @@ const MAYBE_ARRIVED =
 export const EARLIER_MAYBE_ARRIVED =
   "You pressed the button before, but this page never got the answer, so your registration may already have arrived. Before you send it again, check your email for a confirmation from us, or contact us:";
 
+/** Shown above the button to someone back from the card payment page. */
+export const EARLIER_CARD_PAGE =
+  "You opened the card payment page before. If you already paid, don't pay again: check your email for our confirmation, or contact us:";
+
 const CAUSE = {
   timeout: "Our website took too long to answer",
   network: "The connection was lost before our website could answer",

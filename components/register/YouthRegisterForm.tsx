@@ -6,7 +6,7 @@ import { Check } from "lucide-react";
 import { EmbeddedCheckoutScreen } from "@/components/checkout/EmbeddedStripeCheckout";
 import { useTranslations } from "next-intl";
 import { FORM_HEADER, HONEYPOT_FIELD } from "@/lib/spam";
-import { ProblemMessage, RobotCheck, useRegistrationSend } from "@/components/register/registrationSend";
+import { CardPageWarning, ProblemMessage, RobotCheck, useRegistrationSend } from "@/components/register/registrationSend";
 import { FeeBreakdown } from "@/components/checkout/FeeBreakdown";
 import { WhoSwitch } from "@/components/register/WhoSwitch";
 import { GiftChoice } from "@/components/register/GiftChoice";
@@ -576,6 +576,7 @@ export function YouthRegisterForm({
           </div>
         )}
         <RobotCheck robot={sending.robot} contactHelp={contactHelp} />
+        <CardPageWarning show={sending.cardReturned} contactHelp={contactHelp} />
         <button
           type="submit"
           disabled={loading}

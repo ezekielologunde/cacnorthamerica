@@ -13,6 +13,7 @@ Related: [[Project]] · [[Decisions]] · [[Features]] · [[Payments]] · [[Secur
 ## 2027-01-01: Convention registration forms recover from failures
 - The adult form keeps typed answers in the browser tab (sessionStorage) across a reload, the Back button and a cancelled card payment. Allergy notes, the robot-check token and the honeypot are never stored. A Zelle or free registration clears them when it succeeds; a card payment clears them on its paid confirmation page. "Not you? Clear these answers" removes them at once.
 - The Youth & Child form still stores nothing (owner decision, [[Decisions]]).
+- Someone back from the card payment page sees a warning right above the button: if they already paid, don't pay again, with our email and phone. After a reload only the adult form can know this, because the Youth & Child form stores nothing.
 - Both forms explain a robot check that fails or stalls, a timeout (30 seconds), a lost connection, too many tries and a server problem, with our email and phone. They say when a Zelle or free registration may already have arrived, and that a failed card try charged nothing. Back no longer leaves the button on "Submitting".
 - The register page says the form takes Zelle or card, and to contact us first to pay by bank deposit or check. Quick help's Zelle answer now fits both pages.
 - Code: `lib/registrationDraft.ts`, `lib/registrationSubmit.ts`, `components/register/registrationSend.tsx`.

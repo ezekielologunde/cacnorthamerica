@@ -6,7 +6,7 @@ import { RotateCw } from "lucide-react";
 import { TURNSTILE_ENABLED, TurnstileField, type TurnstileStatus } from "@/components/TurnstileField";
 import { TURNSTILE_FIELD } from "@/lib/spam";
 import { cardPageShown, clearDraft, markCardPage, markSending, mayHaveArrived } from "@/lib/registrationDraft";
-import { RegisterSubmitError, robotMessage, sendRegistration } from "@/lib/registrationSubmit";
+import { EARLIER_CARD_PAGE, RegisterSubmitError, robotMessage, sendRegistration } from "@/lib/registrationSubmit";
 
 // Sending a registration, shared by RegisterForm and YouthRegisterForm: the
 // robot check, the "Submitting" state, the next page and what to say when it
@@ -26,6 +26,8 @@ export function useRegistrationSend(draftYear?: number) {
   const [registered, setRegistered] = useState(false);
   const [clientSecret, setClientSecret] = useState<string | null>(null);
   const [cardOpened, setCardOpened] = useState(false);
+  /** Back from the card payment page, which may have been paid. */
+  const [cardReturned, setCardReturned] = useState(false);
   const [problem, setProblem] = useState<FormProblem | null>(null);
   const [robot, setRobot] = useState<TurnstileStatus>("loading");
   const [robotTry, setRobotTry] = useState(0);
@@ -46,10 +48,11 @@ export function useRegistrationSend(draftYear?: number) {
       if (registered) return window.location.reload();
       setLoading(false);
       freshRobot();
+      if (cardOpened) setCardReturned(true);
     };
     window.addEventListener("pageshow", onShow);
     return () => window.removeEventListener("pageshow", onShow);
-  }, [registered, freshRobot]);
+  }, [registered, cardOpened, freshRobot]);
 
   async function send(form: HTMLFormElement, card: boolean, request: (turnstileToken: string, signal: AbortSignal) => Promise<Response>) {
     setProblem(null);
@@ -107,7 +110,16 @@ export function useRegistrationSend(draftYear?: number) {
 
   return {
     loading, registered, clientSecret, problem, setProblem, send,
-    closeCheckout: () => setClientSecret(null),
+    closeCheckout: () => {
+      setClientSecret(null);
+      setCardReturned(true);
+    },
+    cardReturned, setCardReturned,
+    /** The answers were cleared: the next person has not been to the card payment page. */
+    forgetCard: () => {
+      setCardOpened(false);
+      setCardReturned(false);
+    },
     robot: { status: robot, asked: robotAsked, attempt: robotTry, setStatus: setRobot, retry: retryRobot },
   };
 }
@@ -131,6 +143,21 @@ export function RobotCheck({ robot, contactHelp }: { robot: ReturnType<typeof us
           <button type="button" className="reg-btn press" onClick={robot.retry}>
             <RotateCw size={17} strokeWidth={2.2} aria-hidden /> Try the robot check again
           </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Goes right above the button: after Back the browser may show only the end of
+ *  the form, and one more tap could pay twice. */
+export function CardPageWarning({ show, contactHelp }: { show: boolean; contactHelp: ReactNode }) {
+  return (
+    <div role="status">
+      {show && (
+        <div className="reg-kept-box reg-card-warning">
+          <strong>{EARLIER_CARD_PAGE}</strong>
+          {contactHelp}
         </div>
       )}
     </div>

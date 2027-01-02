@@ -4,14 +4,14 @@ import { useEffect, useRef, useState, type CSSProperties, type FormEvent, type R
 import { EmbeddedCheckoutScreen } from "@/components/checkout/EmbeddedStripeCheckout";
 import { useTranslations } from "next-intl";
 import { FORM_HEADER, HONEYPOT_FIELD } from "@/lib/spam";
-import { ProblemMessage, RobotCheck, useRegistrationSend } from "@/components/register/registrationSend";
+import { CardPageWarning, ProblemMessage, RobotCheck, useRegistrationSend } from "@/components/register/registrationSend";
 import { FeeBreakdown } from "@/components/checkout/FeeBreakdown";
 import { WhoSwitch } from "@/components/register/WhoSwitch";
 import { GiftChoice } from "@/components/register/GiftChoice";
 import { GIFT_LINE_LABEL } from "@/lib/registrationGift";
 import { DEFAULT_PAYMENT_METHOD, PaymentMethodChoice, ZelleTotal, paidSubmitLabel, type PaymentMethod } from "@/components/register/PaymentMethodChoice";
 import { MAX_ALLERGIES_LENGTH, MEAL_SLOTS, mealSlotLabel, type MealSlot } from "@/lib/youthRegistration";
-import { EMPTY_DRAFT, clearDraft, loadDraft, mayHaveArrived, saveDraft, type RegistrationDraft } from "@/lib/registrationDraft";
+import { EMPTY_DRAFT, cardPageShown, clearDraft, loadDraft, mayHaveArrived, saveDraft, type RegistrationDraft } from "@/lib/registrationDraft";
 import { EARLIER_MAYBE_ARRIVED } from "@/lib/registrationSubmit";
 
 export type RegistrantCategory = "adult" | "young_adult" | "child";
@@ -67,7 +67,7 @@ export function RegisterForm({
   // Meal, allergy and DCC / Zone copy is shared with the youth form.
   const ty = useTranslations("YouthRegister");
   const sending = useRegistrationSend(year);
-  const { loading, registered, problem, setProblem } = sending;
+  const { loading, registered, problem, setProblem, setCardReturned } = sending;
   const [mode, setMode] = useState<Mode>("individual");
   const [churchName, setChurchName] = useState("");
   const [registrants, setRegistrants] = useState<RegistrantRow[]>([emptyRow()]);
@@ -126,10 +126,11 @@ export function RegisterForm({
         setMaybeSent(mayHaveArrived(year));
         if (draft.bulkNames && bulkRef.current) bulkRef.current.open = true;
       }
+      setCardReturned(cardPageShown(year));
       setRestored(true);
     }, 0);
     return () => clearTimeout(timer);
-  }, [year]);
+  }, [year, setCardReturned]);
 
   useEffect(() => {
     if (!restored || registered) return;
@@ -141,6 +142,7 @@ export function RegisterForm({
     fill(EMPTY_DRAFT);
     setProblem(null);
     setMaybeSent(false);
+    sending.forgetCard();
     setKept("cleared");
     keptRef.current?.focus(); // the button that was pressed goes away
   }
@@ -519,6 +521,7 @@ export function RegisterForm({
           )}
         </div>
         <RobotCheck robot={sending.robot} contactHelp={contactHelp} />
+        <CardPageWarning show={sending.cardReturned} contactHelp={contactHelp} />
         <button
           type="submit"
           disabled={loading}
