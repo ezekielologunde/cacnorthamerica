@@ -3,15 +3,18 @@ import { Resend } from "resend";
 import { createServiceClient } from "@/lib/supabase/server";
 import { clientIp, rateLimit } from "@/lib/rateLimit";
 import { FORM_HEADER } from "@/lib/spam";
-import { TURNSTILE_ERROR, verifyTurnstile } from "@/lib/turnstile";
+import { TURNSTILE_ERROR, checkTurnstile } from "@/lib/turnstile";
 import { logToSheetChecked } from "@/lib/sheetsWebhook";
 import { sender } from "@/lib/email";
 import {
+  CONFIRMATIONS_PER_DAY,
   PILGRIMAGE_FORM_NAME,
   PILGRIMAGE_INBOX,
   honeypotFilled,
+  mayConfirmAgain,
   newPilgrimageReference,
   passportLabel,
+  rejectionReason,
   roomLabel,
   validatePilgrimageRegistration,
   type PilgrimageRegistration,
@@ -26,6 +29,11 @@ import { formatUsd, getEdition } from "@/lib/pilgrimages";
 // sheet row and registrant confirmation run in after(), once the response is
 // sent. No payment is taken here: the registrant sends the deposit by Zelle
 // with the reference in the memo, and the team matches it by hand.
+//
+// Every turned-away submission logs one line saying why, with nothing the
+// visitor typed and no IP address.
+
+const logRejected = (reason: string) => console.warn(`[pilgrimage] rejected: ${reason}`);
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -58,12 +66,12 @@ async function saveRegistration(reference: string, r: PilgrimageRegistration): P
   if (error) console.error("[pilgrimage] Supabase insert error:", error.message);
 }
 
-/** One confirmation per address per day, like the serve sign-up: a
+/** Up to CONFIRMATIONS_PER_DAY confirmations per address per day: a
  *  per-instance guard, then a check of the shared table. Must run before this
  *  registration is saved. If the lookup fails (or 0029 isn't applied), no
  *  reply; the registrant still saw the reference on screen. */
 async function mayConfirm(email: string): Promise<boolean> {
-  if (!rateLimit(`pilgrimage-reply:${email.toLowerCase()}`, 1, DAY_MS)) return false;
+  if (!rateLimit(`pilgrimage-reply:${email.toLowerCase()}`, CONFIRMATIONS_PER_DAY, DAY_MS)) return false;
   try {
     const supabase = createServiceClient();
     const { count, error } = await supabase
@@ -71,19 +79,21 @@ async function mayConfirm(email: string): Promise<boolean> {
       .select("id", { count: "exact", head: true })
       .ilike("email", email.replace(/[\\%_]/g, "\\$&"))
       .gte("created_at", new Date(Date.now() - DAY_MS).toISOString());
-    return !error && count === 0;
+    return !error && mayConfirmAgain(count);
   } catch {
     return false;
   }
 }
 
 export async function POST(req: Request) {
-  if (!rateLimit(`pilgrimage:${clientIp(req.headers)}`, 5, 60_000)) {
+  if (!rateLimit(`pilgrimage:${clientIp(req.headers)}`, 10, 60_000)) {
+    logRejected("rate limit");
     return NextResponse.json({ error: "Too many requests" }, { status: 429 });
   }
 
   // Direct API posts that skip our own form code are bots: fake success, drop.
   if (!req.headers.get(FORM_HEADER)) {
+    logRejected("no form header");
     return NextResponse.json({ success: true });
   }
 
@@ -91,22 +101,28 @@ export async function POST(req: Request) {
   try {
     body = await req.json();
   } catch {
+    logRejected("not JSON");
     return NextResponse.json({ error: "Invalid request" }, { status: 400 });
   }
   if (!body || typeof body !== "object" || Array.isArray(body)) {
+    logRejected("not an object");
     return NextResponse.json({ error: "Invalid request" }, { status: 400 });
   }
 
   if (honeypotFilled(body)) {
+    logRejected("honeypot");
     return NextResponse.json({ success: true });
   }
 
-  if (!(await verifyTurnstile(body.turnstileToken, clientIp(req.headers)))) {
-    return NextResponse.json({ error: TURNSTILE_ERROR }, { status: 400 });
+  const robot = await checkTurnstile(body.turnstileToken, clientIp(req.headers));
+  if (!robot.ok) {
+    logRejected(robot.reason === "missing" ? "turnstile missing" : `turnstile rejected (${robot.codes})`);
+    return NextResponse.json({ error: TURNSTILE_ERROR, reason: "turnstile" }, { status: 400 });
   }
 
   const result = validatePilgrimageRegistration(body);
   if (!result.ok) {
+    logRejected(rejectionReason(result));
     if (result.spam) return NextResponse.json({ success: true });
     return NextResponse.json({ error: result.error, field: result.field }, { status: 400 });
   }

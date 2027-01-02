@@ -121,6 +121,19 @@ export type PilgrimageResult =
   | { ok: false; spam: true }
   | { ok: false; spam: false; error: string; field?: PilgrimageField };
 
+/** Why the validator turned a submission away, for the server log: the field's
+ *  name, never what was typed in it. */
+export function rejectionReason(result: Extract<PilgrimageResult, { ok: false }>): string {
+  return result.spam ? "spam links" : `validation: ${result.field ?? "body"}`;
+}
+
+/** Confirmation emails one address can get in a day: enough for someone who
+ *  registers a few people separately, too few to flood a stranger's inbox. */
+export const CONFIRMATIONS_PER_DAY = 3;
+
+/** sentToday: registrations already saved for the address, null if unknown. */
+export const mayConfirmAgain = (sentToday: number | null): boolean => sentToday !== null && sentToday < CONFIRMATIONS_PER_DAY;
+
 const fail = (error: string, field?: PilgrimageField): PilgrimageResult => ({ ok: false, spam: false, error, field });
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
