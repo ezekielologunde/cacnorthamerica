@@ -166,7 +166,7 @@ verify the name.
 Written only server-side by `recordCheckinPeople()` in
 `lib/checkinStore.ts` (service-role client): from `api/register` on the free
 adult and free Youth & Child paths, and from `api/stripe/webhook` for paid
-registrations once the sheet row is written. It upserts on `(ref, idx)` with
+registrations before the sheet row, whatever the sheet answers. It upserts on `(ref, idx)` with
 do-nothing on conflict, so Stripe retries never duplicate a row or reset a
 check-in. It never throws: a missing `SUPABASE_SERVICE_ROLE_KEY`, a
 database error or anything thrown is logged with the ref only and resolves
