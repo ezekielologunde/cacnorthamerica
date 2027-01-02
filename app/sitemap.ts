@@ -2,6 +2,10 @@ import type { MetadataRoute } from "next";
 import { SITE_URL, ROUTES } from "@/lib/site";
 import { POSTS, isThinPost, THIN_POST_WORDS } from "@/lib/blog";
 import { createServiceClient } from "@/lib/supabase/server";
+import { getLeaders, slugifyLeaderName } from "@/lib/leaders";
+
+// Leader stories and blog posts are added in the database, without a deploy.
+export const revalidate = 3600;
 
 /** Pages whose content turns over often enough to hint "weekly"; the rest are "monthly". */
 const WEEKLY = new Set([
@@ -60,5 +64,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // Non-fatal: Supabase unavailable at build time is acceptable
   }
 
-  return [...staticRoutes, ...staticBlogRoutes, ...dynamicBlogRoutes];
+  // Leader profiles with a story; the rest are noindex. One entry per person.
+  const leaderSlugs = new Set((await getLeaders()).filter((l) => l.bio).map((l) => slugifyLeaderName(l.full_name)));
+  const leaderRoutes: MetadataRoute.Sitemap = [...leaderSlugs].map((slug) =>
+    entry(`/leadership/${slug}`, { changeFrequency: "yearly", priority: 0.5 })
+  );
+
+  return [...staticRoutes, ...leaderRoutes, ...staticBlogRoutes, ...dynamicBlogRoutes];
 }

@@ -148,18 +148,10 @@ const nextConfig: NextConfig = {
       { source: "/yo", destination: "/", permanent: true },
       { source: "/yo/:path*", destination: "/:path*", permanent: true },
 
-      // These individual leader-bio pages predate "Past Leaders" becoming a
-      // photo gallery (see app/(site)/[locale]/leadership/past/page.tsx) --
-      // nothing on the live site links to them anymore, but Search Console
-      // still has them indexed as 404s from the old site structure.
-      { source: "/leadership/samuel-kayode-abiara", destination: "/leadership/past", permanent: true },
-      { source: "/leadership/jacob-o-alokan", destination: "/leadership/past", permanent: true },
-      { source: "/leadership/m-o-agbaje", destination: "/leadership/past", permanent: true },
-      { source: "/leadership/timothy-adelani", destination: "/leadership/past", permanent: true },
-      { source: "/leadership/s-batholomew-odusona", destination: "/leadership/past", permanent: true },
-      { source: "/leadership/j-a-sanya", destination: "/leadership/past", permanent: true },
-      { source: "/leadership/j-a-medaiyese", destination: "/leadership/past", permanent: true },
-      { source: "/leadership/gabriel-o-olaoye", destination: "/leadership/past", permanent: true },
+      // Misspelled address from the old site, still indexed. Do not redirect a
+      // real profile here: these rules run before the page, so it could never
+      // open (lib/leaderStory.test.mjs fails if one does).
+      { source: "/leadership/s-batholomew-odusona", destination: "/leadership/s-bartholomew-odusona", permanent: true },
 
       // The old WordPress site (cacnorthamerica.com, retired 2026-11) is still
       // indexed by Google. Send its URLs to the closest page here so search

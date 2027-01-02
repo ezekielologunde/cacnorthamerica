@@ -1,7 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 
 // Canonical category list — kept in sync by hand with the `leaders_category_check`
-// constraint (see migration leaders_person_linking_and_tenure_year). Any future
+// constraint (last changed in migration 0031). Any future
 // category must be added to BOTH the DB constraint and this union together.
 export type LeaderCategory =
   | "cacna_regional"
@@ -12,6 +12,7 @@ export type LeaderCategory =
   | "past_evangelist"
   | "past_secretary"
   | "past_treasurer"
+  | "past_pioneer"
   | "bible_institute"
   | "dcc_superintendent";
 

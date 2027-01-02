@@ -2,13 +2,19 @@
 project: cacnorthamerica
 type: changelog
 status: active
-last_updated: 2026-12-26
+last_updated: 2027-01-02
 tags: [project/cacnorthamerica]
 ---
 
 # Changelog
 
 Related: [[Project]] · [[Decisions]] · [[Features]] · [[Payments]] · [[Security]]
+
+## 2027-01-02: Past leaders' stories and a North America Pioneers group
+- 18 past leaders and three North America pioneers have a story with its sources. `/leadership/past` shows the opening on each card; `/leadership/[slug]` shows the full text, offices in the order held, and stacks the photo above the story on phones ([[Features]]).
+- Removed redirects in `next.config.ts` that ran before the page and hid real profiles; `lib/leaderStory.test.mjs` fails if one comes back. The old addresses of two corrected names forward to the new ones.
+- Profiles with a story are in the sitemap, which now refreshes hourly. Profiles without one stay out of search results.
+- Deploy the code first, then apply migration 0031 ([[Database]]). Pages can take up to an hour to show a change to a story.
 
 ## 2027-01-02: Pay a convention registration by bank deposit
 - Both convention forms offer "Bank deposit" next to Zelle and card, with no fee. The next page and the email show the amount, the Chase account, a `DEP-` reference and a request to email a photo of the receipt ([[Architecture]]).

@@ -1,3 +1,4 @@
+import "@/components/leader-profile.css";
 import { Nav } from "@/components/navigation/Nav";
 import { FooterExperience } from "@/components/sections/FooterExperience";
 import { Reveal } from "@/components/ui/Reveal";
@@ -6,13 +7,15 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { ArrowLeft, Mail, Phone, MapPin } from "lucide-react";
 import { getLeaderBySlug } from "@/lib/leaders";
+import { parseLeaderStory, storyDescription } from "@/lib/leaderStory";
 import { setRequestLocale } from "next-intl/server";
 import { SITE_URL } from "@/lib/site";
 import { initials } from "@/lib/initials";
 
 export const revalidate = 3600;
 
-// Old addresses Search Console reports as not found (2026-12-27). Checked only
+// Old addresses: reported as not found by Search Console (2026-12-27), or left
+// behind by a name corrected in migration 0031. Checked only
 // after the lookup, so a profile published under one of these names wins.
 const RETIRED_SLUGS = new Map([
   ["emmanuel-o-olagunju", "/leadership"],
@@ -20,6 +23,9 @@ const RETIRED_SLUGS = new Map([
   ["paul-o-bandele", "/leadership/paul-olorunfemi-bandele"],
   ["joseph-olawale", "/leadership"],
   ["samuel-o-oladele", "/leadership"],
+  ["josiah-s-b-odusona", "/leadership/j-s-b-odusona"],
+  ["s-bartholomew-odusona", "/leadership/j-s-b-odusona"],
+  ["david-osmond-odubanjo", "/leadership/david-o-odubanjo"],
 ]);
 
 const CATEGORY_LABEL: Record<string, string> = {
@@ -32,6 +38,7 @@ const CATEGORY_LABEL: Record<string, string> = {
   past_evangelist: "Past General Evangelist",
   past_secretary: "Past General Secretary",
   past_treasurer: "Past General Treasurer",
+  past_pioneer: "North America Pioneer",
   bible_institute: "CACNA Bible Institute",
 };
 
@@ -41,7 +48,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   if (!result) return { title: "Leader — Christ Apostolic Church North America (CACNA)" };
   return {
     title: `${result.leader.full_name} — Christ Apostolic Church North America (CACNA)`,
-    description: result.leader.bio ?? `${result.leader.title} — Christ Apostolic Church North America.`,
+    description: storyDescription(result.leader.bio) ?? `${result.leader.title} — Christ Apostolic Church North America.`,
     alternates: { canonical: `${SITE_URL}/leadership/${slug}` },
     // A profile with no bio only says "a fuller story is coming soon"; keep it
     // out of search results until there is a real one.
@@ -60,7 +67,11 @@ export default async function LeaderProfilePage({ params }: { params: Promise<{ 
     notFound();
   }
 
-  const { leader, roles } = result;
+  const { leader } = result;
+  const story = parseLeaderStory(leader.bio);
+  const isPast = leader.category.startsWith("past_");
+  // Past offices read in the order they were held.
+  const roles = isPast ? [...result.roles].sort((a, b) => (a.tenure_start ?? 0) - (b.tenure_start ?? 0) || (a.tenure_end ?? 9999) - (b.tenure_end ?? 9999)) : result.roles;
 
   return (
     <main id="main-content">
@@ -70,8 +81,8 @@ export default async function LeaderProfilePage({ params }: { params: Promise<{ 
         <div aria-hidden style={{ position: "absolute", top: -120, right: -100, width: 640, height: 500, background: "radial-gradient(circle,rgba(253,200,65,.2),transparent 65%)", pointerEvents: "none" }} />
         <div style={{ maxWidth: 820, margin: "0 auto", position: "relative", zIndex: 2 }}>
           <Reveal>
-            <Link href="/leadership" style={{ display: "inline-flex", alignItems: "center", gap: 7, fontSize: 13, fontWeight: 700, color: "rgba(245,246,250,.6)", textDecoration: "none", marginBottom: 28 }}>
-              <ArrowLeft size={14} strokeWidth={2.5} aria-hidden /> Leadership
+            <Link href={isPast ? "/leadership/past" : "/leadership"} style={{ display: "inline-flex", alignItems: "center", gap: 7, fontSize: 13, fontWeight: 700, color: "rgba(245,246,250,.6)", textDecoration: "none", marginBottom: 28 }}>
+              <ArrowLeft size={14} strokeWidth={2.5} aria-hidden /> {isPast ? "Past Leaders" : "Leadership"}
             </Link>
           </Reveal>
           <Reveal delay={60}>
@@ -93,11 +104,11 @@ export default async function LeaderProfilePage({ params }: { params: Promise<{ 
       </section>
 
       <section style={{ background: "var(--cream)", padding: "clamp(50px,6vw,80px) clamp(20px,5vw,64px)" }}>
-        <div style={{ maxWidth: 820, margin: "0 auto", display: "grid", gridTemplateColumns: leader.photo_url ? "auto 1fr" : "1fr", gap: 40, alignItems: "start" }}>
+        <div className={leader.photo_url ? "ldr-profile ldr-profile-photo" : "ldr-profile"}>
           {leader.photo_url ? (
             <Reveal>
               <div style={{ position: "relative", width: 180, height: 180, borderRadius: 24, overflow: "hidden", boxShadow: "0 20px 44px rgba(18,20,30,.18)", flexShrink: 0 }}>
-                <ImageLightbox src={leader.photo_url} alt={leader.full_name} />
+                <ImageLightbox src={leader.photo_url} alt={leader.full_name} objectPosition="center 8%" />
               </div>
             </Reveal>
           ) : null}
@@ -117,11 +128,14 @@ export default async function LeaderProfilePage({ params }: { params: Promise<{ 
             )}
 
             <Reveal delay={60}>
-              {leader.bio ? (
+              {story.paragraphs.length > 0 ? (
                 <div style={{ margin: "0 0 24px", display: "flex", flexDirection: "column", gap: 16 }}>
-                  {leader.bio.split(/\n\n+/).map((para, i) => (
+                  {story.paragraphs.map((para, i) => (
                     <p key={i} style={{ fontSize: 16.5, color: "var(--ink)", lineHeight: 1.8, margin: 0 }}>{para}</p>
                   ))}
+                  {story.sources ? (
+                    <p style={{ fontSize: 13.5, color: "var(--ink-soft)", lineHeight: 1.6, margin: 0 }}>{story.sources}</p>
+                  ) : null}
                 </div>
               ) : (
                 <p style={{ fontSize: 15, color: "var(--ink-soft)", fontStyle: "italic", lineHeight: 1.7, margin: "0 0 24px" }}>
@@ -130,10 +144,10 @@ export default async function LeaderProfilePage({ params }: { params: Promise<{ 
               )}
             </Reveal>
 
-            {(leader.tenure_start || leader.zone_name || leader.phone || leader.email) && (
+            {((leader.tenure_start && roles.length === 1) || leader.zone_name || leader.phone || leader.email) && (
               <Reveal delay={120}>
                 <div style={{ display: "flex", flexDirection: "column", gap: 10, background: "var(--paper)", border: "1px solid var(--line)", borderRadius: 16, padding: "20px 22px" }}>
-                  {leader.tenure_start ? (
+                  {leader.tenure_start && roles.length === 1 ? (
                     <div style={{ fontSize: 14, color: "var(--ink-soft)" }}>
                       <strong style={{ color: "var(--ink)" }}>Tenure:</strong> {leader.tenure_start}–{leader.tenure_end ?? "present"}
                     </div>
@@ -165,7 +179,7 @@ export default async function LeaderProfilePage({ params }: { params: Promise<{ 
                   </h2>
                   <ul style={{ margin: 0, padding: 0, listStyle: "none", display: "flex", flexDirection: "column", gap: 6 }}>
                     {roles.map((r) => (
-                      <li key={r.id} style={{ fontSize: 14.5, color: "var(--ink-soft)" }}>• {r.title}</li>
+                      <li key={r.id} style={{ fontSize: 14.5, color: "var(--ink-soft)" }}>• {r.title}{r.tenure_start ? `, ${r.tenure_start}–${r.tenure_end ?? "present"}` : ""}</li>
                     ))}
                   </ul>
                 </div>
