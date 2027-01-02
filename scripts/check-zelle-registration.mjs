@@ -230,7 +230,7 @@ await settle();
 check("Zelle and deposit share one daily email allowance per address", emails.length === 3);
 const mail = new URL(depositReceiptMailto("DEP-7K3Q9XPD", 12500));
 check("the receipt email opens to the receipts address with the reference and the amount",
-  mail.pathname === bankDeposit.receiptEmail && mail.searchParams.get("subject") === "Deposit receipt DEP-7K3Q9XPD" && /DEP-7K3Q9XPD[\s\S]*\$125\.00/.test(mail.searchParams.get("body")));
+  mail.pathname === bankDeposit.receiptEmail && mail.searchParams.get("subject") === "Deposit receipt DEP-7K3Q9XPD" && /DEP-7K3Q9XPD[\s\S]*Name registered[\s\S]*\$125\.00/.test(mail.searchParams.get("body")));
 
 // ---------- $0 with paymentMethod zelle behaves exactly as before ----------
 reset();
@@ -344,7 +344,7 @@ const depositMigration = readFileSync(path.join(root, "supabase/migrations/0030_
 check("migration 0030 only widens the two checks: every older status and ZEL- references stay allowed",
   /check \(payment_status in \('free', 'paid', 'awaiting_zelle', 'awaiting_deposit'\)\)/.test(depositMigration) &&
   new RegExp(/~ '([^']+)'/.exec(depositMigration)[1]).test(dr) && new RegExp(/~ '([^']+)'/.exec(depositMigration)[1]).test(zr) &&
-  (depositMigration.match(/drop constraint/g) ?? []).length === 2 && !/drop column|delete|update |truncate/i.test(depositMigration));
+  (depositMigration.match(/drop constraint \w+/g) ?? []).join() === "drop constraint checkin_people_payment_status_allowed,drop constraint checkin_people_zelle_ref_check" && !/drop column|delete|update |truncate/i.test(depositMigration));
 
 console.log(failures ? `\n${failures} check(s) FAILED` : "\nAll checks passed");
 process.exit(failures ? 1 : 0);

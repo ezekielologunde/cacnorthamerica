@@ -28,7 +28,7 @@ export const bankDeposit = {
 
 /** Opens the payer's email with the receipt message started. */
 export function depositReceiptMailto(reference: string, amountCents: number): string {
-  const body = `Deposit reference: ${reference}\nAmount: $${(amountCents / 100).toFixed(2)}\nDate of deposit: \nBranch: \n\nPlease attach a photo of your receipt.`;
+  const body = `Deposit reference: ${reference}\nName registered: \nAmount: $${(amountCents / 100).toFixed(2)}\nDate of deposit: \nBranch: \n\nPlease attach a photo of your receipt.`;
   return `mailto:${bankDeposit.receiptEmail}?subject=${encodeURIComponent(`Deposit receipt ${reference}`)}&body=${encodeURIComponent(body)}`;
 }
 

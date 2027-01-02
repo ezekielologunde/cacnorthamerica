@@ -25,7 +25,7 @@ export function DepositPaymentPanel({ amountDueCents, depositRef }: { amountDueC
       </PanelStep>
       <PanelStep title="3. Email us a photo of the receipt">
         <p style={{ ...PANEL_NOTE, margin: "0 0 12px" }}>
-          Send it to <strong style={{ color: "#fff" }}>{bankDeposit.receiptEmail}</strong> with your reference and the date, amount and branch of the deposit. We can&apos;t confirm your payment without it.
+          Send it to <strong style={{ color: "#fff" }}>{bankDeposit.receiptEmail}</strong> with your reference, the name you registered, and the date, amount and branch of the deposit. We can&apos;t confirm your payment without it.
         </p>
         <a
           href={depositReceiptMailto(depositRef, amountDueCents)}

@@ -3,7 +3,8 @@
 // Zelle is the forms' default and is sent as paymentMethod, the radios show
 // only when something is owed, the confirmation page shows the Zelle panel
 // and chip, the panel reads the recipient from paymentOptions (Zelle first),
-// confirmByZelle emails, and the Zelle email escapes what the visitor typed.
+// confirmByTransfer emails, and the Zelle email escapes what the visitor typed.
+// Bank deposit, which shares all of it, is checked alongside.
 // Plain Node script:
 //
 //   node scripts/check-zelle-ui.mjs
@@ -40,9 +41,9 @@ globalThis.fetch = async (url, init = {}) => {
   throw new Error(`unexpected fetch ${url}`);
 };
 
-const { paymentOptions } = await import("../lib/registrationInfo.ts");
+const { bankDeposit, paymentOptions } = await import("../lib/registrationInfo.ts");
 const { sendRegistrationConfirmationEmail } = await import("../lib/registrationEmail.ts");
-const { zelleReferenceFor } = await import("../lib/zelleReference.ts");
+const { depositReferenceFor, zelleReferenceFor } = await import("../lib/zelleReference.ts");
 
 let failures = 0;
 function check(name, ok) {
@@ -68,13 +69,13 @@ for (const form of ["components/register/RegisterForm.tsx", "components/register
 
 // ---------- Confirmation page ----------
 const page = read("app/(site)/[locale]/events/[slug]/register/confirmation/page.tsx");
-check("confirmation page treats only payment awaiting_zelle with a reference as awaiting Zelle",
-  /const awaitingZelle = payment === "awaiting_zelle" && !!zelleRef;/.test(page));
-check("confirmation page renders ZellePaymentPanel with the subtotal and reference when awaiting Zelle",
+check("confirmation page treats only awaiting_zelle and awaiting_deposit as awaiting a payment",
+  /const awaiting = payment === "awaiting_zelle" \|\| payment === "awaiting_deposit";\s*const byDeposit = payment === "awaiting_deposit";/.test(page));
+check("confirmation page renders each panel with the subtotal and its own reference",
   /import \{ ZellePaymentPanel \} from "@\/components\/register\/ZellePaymentPanel";/.test(page) &&
-  /\{awaitingZelle && \([\s\S]*?<ZellePaymentPanel amountDueCents=\{summary\.totalAmountCents\} zelleRef=\{zelleRef\} \/>/.test(page));
-check("confirmation page shows the \"Awaiting Zelle payment\" chip on the awaiting Zelle branch",
-  /\{awaitingZelle \? \(\s*<span[^>]*>\s*Awaiting Zelle payment\s*<\/span>/.test(page));
+  /\{awaiting && \([\s\S]*?\{zelleRef && <ZellePaymentPanel amountDueCents=\{summary\.totalAmountCents\} zelleRef=\{zelleRef\} \/>\}\s*\{depositRef && <DepositPaymentPanel amountDueCents=\{summary\.totalAmountCents\} depositRef=\{depositRef\} \/>\}/.test(page));
+check("confirmation page's awaiting chip names the way to pay",
+  /\{awaiting \? \(\s*<span[^>]*>\s*\{byDeposit \? "Awaiting bank deposit" : "Awaiting Zelle payment"\}\s*<\/span>/.test(page));
 
 // ---------- Zelle panel and the single source of the address ----------
 const panelRaw = readFileSync(path.join(root, "components/register/ZellePaymentPanel.tsx"), "utf8");
@@ -84,15 +85,18 @@ const panel = tsCode(panelRaw);
 check("ZellePaymentPanel reads the recipient from paymentOptions' Zelle entry",
   /import \{ paymentOptions \} from "@\/lib\/registrationInfo";/.test(panel) &&
   /const zelle = paymentOptions\.find\(\(o\) => o\.kind === "zelle"\);/.test(panel) &&
-  /\{zelle\.copyValue \?\? zelle\.detail\}/.test(panel) && /copy\("zelle", zelle\.copyValue!\)/.test(panel));
+  /const sendTo = recipient \?\? zelle\?\.copyValue \?\? zelle\?\.detail;/.test(panel) && /\{sendTo\}<\/p>/.test(panel) && /copy\("zelle", recipient \?\? zelle\?\.copyValue \?\? sendTo\)/.test(panel));
+const depositPanel = readFileSync(path.join(root, "components/register/DepositPaymentPanel.tsx"), "utf8");
+check("DepositPaymentPanel takes the account and receipt address from bankDeposit, with no copy of its own",
+  ["bank", "accountName", "accountNumber", "receiptEmail"].every((k) => depositPanel.includes(`bankDeposit.${k}`)) && !/\d{6,}|@[a-z]+\.(org|com)/.test(depositPanel));
 check("paymentOptions lists Zelle first, with a copyable address",
   paymentOptions[0]?.kind === "zelle" && /@/.test(paymentOptions[0].copyValue ?? "") && paymentOptions[0].detail.includes(paymentOptions[0].copyValue));
 
-// ---------- confirmByZelle sends the Zelle email ----------
+// ---------- confirmByTransfer sends the email ----------
 const route = read("app/api/register/route.ts");
-const confirmByZelle = route.split("async function confirmByZelle(")[1]?.split("\nfunction ")[0] ?? "";
-check("confirmByZelle awaits sendRegistrationConfirmationEmail with { zelleRef } inside if (emailed)",
-  /if \(emailed\) \{[^}]*?await sendRegistrationConfirmationEmail\(summary, checkoutUrl, false, undefined, 0, \{ zelleRef \}\);/.test(confirmByZelle));
+const confirmByTransfer = route.split("async function confirmByTransfer(")[1]?.split("\nfunction ")[0] ?? "";
+check("confirmByTransfer awaits sendRegistrationConfirmationEmail with the method and reference inside if (emailed)",
+  /if \(emailed\) \{[^}]*?await sendRegistrationConfirmationEmail\(summary, checkoutUrl, false, undefined, 0, \{ method, reference \}\);/.test(confirmByTransfer));
 
 // ---------- Behaviour: the Zelle email escapes the contact name ----------
 const zelleRef = zelleReferenceFor("ui-check-ref");
@@ -101,13 +105,20 @@ const summary = {
   contactEmail: "zelle-ui@example.com", contactPhone: "", registrants: [{ n: "Adult Person", c: "adult" }],
   totalAmountCents: 12500, isComplimentary: false, dcc: "Zone 3",
 };
-const sent = await sendRegistrationConfirmationEmail(summary, "https://example.invalid/confirmation?t=x", false, undefined, 0, { zelleRef });
+const sent = await sendRegistrationConfirmationEmail(summary, "https://example.invalid/confirmation?t=x", false, undefined, 0, { method: "zelle", reference: zelleRef });
 const html = emails[0]?.html ?? "";
 check("the Zelle email is sent once through Resend", sent === true && emails.length === 1 && emails[0].to === "zelle-ui@example.com");
 check("the Zelle email escapes the contact name (&lt;b&gt;x&lt;/b&gt;, never raw <b>x</b>)",
   html.includes("&lt;b&gt;x&lt;/b&gt;") && !html.includes("<b>x</b>"));
 check("the Zelle email carries the reference, Awaiting payment, the amount due and the paymentOptions recipient",
   html.includes(zelleRef) && html.includes("Awaiting payment") && html.includes("$125.00") && html.includes(paymentOptions[0].copyValue));
+
+const depositRef = depositReferenceFor("ui-check-ref");
+await sendRegistrationConfirmationEmail({ ...summary, registrants: [{ n: "<i>y</i>", c: "adult" }] }, "https://example.invalid/confirmation?t=x", false, undefined, 0, { method: "deposit", reference: depositRef });
+const depositHtml = emails[1]?.html ?? "";
+check("the deposit email escapes what was typed and carries the account, amount, reference and receipt step",
+  !/<b>x<\/b>|<i>y<\/i>/.test(depositHtml) && depositHtml.includes("&lt;i&gt;y&lt;/i&gt;") &&
+  [bankDeposit.accountName, bankDeposit.accountNumber, "$125.00", depositRef, "photo of the receipt"].every((x) => depositHtml.includes(x)));
 
 console.log(failures ? `\n${failures} check(s) FAILED` : "\nAll checks passed");
 process.exit(failures ? 1 : 0);

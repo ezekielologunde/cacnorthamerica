@@ -247,7 +247,8 @@ column (anywhere else it is added at the far right), so the first Zelle row on
 an existing tab puts `Zelle Reference` before `Check-in Code`. The live script
 does not do this yet. Re-paste this into the live Apps Script project
 (Extensions > Apps Script) and redeploy a new version for it to take effect;
-until then, add the 'Zelle Reference' header by hand before 'Check-in Code'.
+until then, add the 'Zelle Reference' and 'Deposit Reference' headers by hand
+before 'Check-in Code' (otherwise they land at the far right, which loses nothing).
 
 ## Paying by bank deposit (registration)
 
@@ -260,15 +261,16 @@ until then, add the 'Zelle Reference' header by hand before 'Check-in Code'.
 - **Receipt:** nobody running the site can see the bank account, so
   `DepositPaymentPanel` and the email ask for a photo of the receipt at
   `bankDeposit.receiptEmail` (`lib/registrationInfo.ts`, also the single source
-  of the account details). Staff match it before **Mark registration paid**.
+  of the account details). Staff find the registration by searching the
+  reference on `/admin/check-in`, then press **Mark registration paid**.
 - **Deploy order:** apply migration `0030_checkin_awaiting_deposit.sql` first.
   Without it a deposit registration is saved in the sheet only and is missing
   from the check-in page.
 - **To undo:** remove the choice from `PaymentMethodChoice.tsx` and keep the
   rest, so people who already chose it keep a working link and a Mark paid button.
 
-Pinned by `node scripts/check-zelle-registration.mjs` and
-`node scripts/check-register-route.mjs`.
+Pinned by `check-zelle-registration.mjs`, `check-zelle-ui.mjs`,
+`check-checkin-admin.mjs` and `check-register-route.mjs` in `scripts/`.
 
 ## Serve at the Convention (`/serve`)
 

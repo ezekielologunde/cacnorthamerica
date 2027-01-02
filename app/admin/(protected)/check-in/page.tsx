@@ -9,6 +9,7 @@ import {
   checkinCategoryLabel,
   mergeCheckinResults,
   parseCheckinQuery,
+  paymentReferenceQuery,
   resolveCheckinYear,
   sharedCodes,
 } from "@/lib/checkinSearch";
@@ -112,7 +113,7 @@ function PersonCard({ person, q, year, codeShared, care }: { person: PersonRow; 
             Payment not received yet
             {byDeposit && (
               <span style={{ display: "block", fontSize: 14, fontWeight: 500, marginTop: 2 }}>
-                Receipts are emailed to {bankDeposit.receiptEmail}. Match the reference, name and amount before marking it paid.
+                Receipts are emailed to {bankDeposit.receiptEmail}. Search the reference on the receipt, then match the name and amount before marking it paid.
               </span>
             )}
           </span>
@@ -199,6 +200,8 @@ export default async function CheckInPage({
   if (search.q) {
     const lookups = [];
     if (search.code) lookups.push(base().eq("code", search.code).order("full_name").limit(CHECKIN_RESULT_LIMIT + 1));
+    const reference = paymentReferenceQuery(search.q);
+    if (reference) lookups.push(base().eq("zelle_ref", reference).order("full_name").limit(CHECKIN_RESULT_LIMIT + 1));
     if (search.pattern) {
       lookups.push(base().ilike("full_name", search.pattern).order("full_name").limit(CHECKIN_RESULT_LIMIT + 1));
       lookups.push(base().ilike("contact_name", search.pattern).order("full_name").limit(CHECKIN_RESULT_LIMIT + 1));
@@ -274,8 +277,8 @@ export default async function CheckInPage({
           type="search"
           name="q"
           defaultValue={search.q}
-          aria-label="Name or check-in code"
-          placeholder="Name or 4-character code"
+          aria-label="Name, check-in code or payment reference"
+          placeholder="Name, code or payment reference"
           maxLength={MAX_CHECKIN_QUERY_LENGTH}
           autoFocus={!search.q}
           autoCapitalize="off"
@@ -306,7 +309,7 @@ export default async function CheckInPage({
         </div>
       ) : !search.q ? (
         <div style={{ background: "white", borderRadius: 12, padding: "32px", textAlign: "center", color: "var(--ink-soft)", boxShadow: "0 1px 4px rgba(0,0,0,0.07)" }}>
-          <p style={{ fontSize: 16, margin: "0 0 8px" }}>Type a name or a 4-character check-in code.</p>
+          <p style={{ fontSize: 16, margin: "0 0 8px" }}>Type a name, a 4-character check-in code or a payment reference (ZEL- or DEP-).</p>
           {counts && (
             <p style={{ fontSize: 20, fontWeight: 700, color: "var(--ink)", margin: 0 }}>
               {counts.checkedIn} of {counts.total} checked in

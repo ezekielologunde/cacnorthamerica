@@ -94,6 +94,10 @@ check("empty / non-string query searches nothing",
   eq(s.parseCheckinQuery(undefined), { q: "", code: null, pattern: null }));
 check("a name is trimmed and searched as %name%, with no code",
   eq(s.parseCheckinQuery("  Ada Young "), { q: "Ada Young", code: null, pattern: "%Ada Young%" }));
+check("a payment reference is found however it is typed, and nothing else passes for one",
+  ["DEP-7K3Q9XPD", "dep 7k3q9xpd", "DEP7K3Q9XPD"].every((q) => s.paymentReferenceQuery(q) === "DEP-7K3Q9XPD") && s.paymentReferenceQuery("zel-OIL00000") === "ZEL-01100000" &&
+  ["Depo Smith", "DEP-7K3Q", "DEP-7K3Q9XPU", "7K3Q9XPD", ""].every((q) => s.paymentReferenceQuery(q) === null) &&
+  /if \(reference\) lookups\.push\(base\(\)\.eq\("zelle_ref", reference\)/.test(page));
 check("a 4-character code is normalised (case, O->0, I/L->1) and still searched as a name",
   eq(s.parseCheckinQuery(" 7k3q "), { q: "7k3q", code: "7K3Q", pattern: "%7k3q%" }) &&
   s.parseCheckinQuery("IL0o").code === "1100" && s.parseCheckinQuery("John").code === "J0HN");

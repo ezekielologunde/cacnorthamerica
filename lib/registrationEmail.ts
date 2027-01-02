@@ -62,7 +62,7 @@ function buildHtml(summary: RegistrationSummary, confirmationUrl: string, isPaid
     : `${label("Send to")}
         ${value(escapeHtml(zelle?.copyValue ?? zelle?.detail ?? ""))}`;
   const nextStep = byDeposit
-    ? `Write this reference on the deposit slip or check, then <strong>reply to this email with a photo of the receipt</strong> and the date, amount and branch of the deposit. We can't confirm your payment without it. Your spot is held and your check-in codes above work now.`
+    ? `Write this reference on the deposit slip or check, then <strong>reply to this email with a photo of the receipt</strong>, the name you registered, and the date, amount and branch of the deposit. We can't confirm your payment without it. Your spot is held and your check-in codes above work now.`
     : "Put this reference in the Zelle memo exactly as shown: we match payments to the reference. Your spot is held and your check-in codes above work now; staff confirm your payment when the Zelle arrives.";
   const transferBlock = transfer
     ? `<div style="padding-top:20px">
