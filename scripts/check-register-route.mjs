@@ -20,7 +20,7 @@ const FAKE_SUPABASE_MODULE = "data:text/javascript,export const createServiceCli
 const NEXT_SERVER_URL = pathToFileURL(path.join(root, "node_modules/next/server.js")).href;
 const FAKE_NEXT_SERVER = `data:text/javascript,import next from "${NEXT_SERVER_URL}"; export const NextResponse = next.NextResponse; export const after = (task) => globalThis.__after(task);`;
 const afterWork = [];
-globalThis.__after = (task) => { afterWork.push(Promise.resolve().then(task)); };
+globalThis.__after = (task) => { afterWork.push(new Promise((r) => setTimeout(r, 0)).then(task)); };
 registerHooks({
   resolve(specifier, context, next) {
     if (specifier === "next/server" && context.parentURL?.endsWith("/api/register/route.ts")) return { url: FAKE_NEXT_SERVER, shortCircuit: true };
@@ -98,7 +98,7 @@ globalThis.__fakeStripe = {
 const rows = [];
 const emails = []; // every Resend send attempt, failed ones included
 let resendFailure = null; // null | "error" (Resend answers 500) | "throw" (network failure)
-// "ok" | "slow" (answers after 60ms) | "refuse" (HTTP 200, ok: false) | "half" (refuses Kid Age22) | "hang" (only an abort ends it)
+// "ok" | "slow" (answers after 60ms) | "refuse" (HTTP 200, ok: false) | "half" (refuses Kid Age22) | "hang" (only an abort ends it) | "late" (saves the row, then the connection drops)
 let sheetMode = "ok";
 let turnstileCodes = null; // Cloudflare's error codes for a refused token
 const realFetchDelay = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -116,6 +116,7 @@ globalThis.fetch = async (url, init = {}) => {
     }
     if (sheetMode === "refuse" || (sheetMode === "half" && row.Name === "Kid Age22")) return Response.json({ ok: false, error: "fake refusal" });
     rows.push(row);
+    if (sheetMode === "late" && !/^NOT REGISTERED/.test(row.Status)) throw new Error("fake dropped connection");
     return Response.json({ ok: true });
   }
   if (url.startsWith("https://challenges.cloudflare.com/")) return Response.json({ success: false, "error-codes": turnstileCodes });
@@ -626,12 +627,12 @@ for (const p of PATHS) {
   const send = () => post(p.body(`save-${++n}@example.com`));
   // Sheet rows: one per person on the youth track, one per registration on the adult track.
   const confirmed = (r) => r.status === 200 && /confirmation\?t=/.test(r.body.checkoutUrl ?? "");
-  const refused = (r) => r.status === 503 && /not registered/.test(r.body.error ?? "") && emails.length === 0 &&
+  const refused = async (r) => { await Promise.all(afterWork); return r.status === 503 && /not registered/.test(r.body.error ?? "") && emails.length === 0 &&
     registerLogs().includes("[register] rejected: not saved") &&
     // A check-in insert that landed after its time limit is removed too.
     dbDeletes.filter((d) => d.table === "checkin_people" && d.col === "ref" && d.val).length === 1 &&
     dbDeletes.length === (p.care ? 2 : 1) &&
-    (!p.care || dbDeletes.every((d) => d.val === careRowsWritten()[0]?.ref));
+    (!p.care || dbDeletes.every((d) => d.val === careRowsWritten()[0]?.ref)); };
 
   reset(); sheetMode = "slow";
   const slow = await send();
@@ -655,19 +656,30 @@ for (const p of PATHS) {
     confirmed(noCheckin) && rows.length === p.people && emails.length === p.emailed && dbDeletes.length === 0);
 
   reset(); sheetMode = "refuse";
-  check(`${p.name}: with both down, 503, no email${p.care ? ", care details deleted" : ""}`, refused(await send()));
+  check(`${p.name}: with both down, 503, no email${p.care ? ", care details deleted" : ""}`, await refused(await send()));
 
   reset(); sheetMode = "ok"; delete process.env.SHEETS_WEBHOOK;
-  check(`${p.name}: no sheet configured and check-in down is a 503 too`, refused(await send()));
+  check(`${p.name}: no sheet configured and check-in down is a 503 too`, await refused(await send()));
   process.env.SHEETS_WEBHOOK = SHEETS_URL;
 
   reset(); sheetMode = "hang";
   const waits = [];
   AbortSignal.timeout = (ms) => { waits.push(ms); return realTimeout(Math.min(ms, 30)); };
   const hung = await send();
+  const answeredFirst = waits.length;
+  await Promise.all(afterWork);
   AbortSignal.timeout = realTimeout;
   check(`${p.name}: a sheet that never answers is given up on (within 30s), then 503`,
-    refused(hung) && Math.max(...waits) <= 30_000 && logs.some((l) => /TimeoutError/.test(l)));
+    (await refused(hung)) && Math.max(...waits) <= 30_000 && logs.some((l) => /TimeoutError/.test(l)));
+
+  check(`${p.name}: rows that may still land late are cancelled, after the visitor has the answer`, answeredFirst < waits.length && afterWork.length === 1);
+
+  reset(); sheetMode = "late";
+  await refused(await send());
+  const live = rows.filter((r) => !/^NOT REGISTERED/.test(r.Status));
+  const notes = rows.filter((r) => /^NOT REGISTERED/.test(r.Status));
+  check(`${p.name}: a row the sheet saved without answering is marked not registered`,
+    live.length === p.people && live.every((r) => notes.some((c) => c["Check-in Code"] === r["Check-in Code"])));
 
   dbFailTable = null; sheetMode = "ok";
   tiers2027.forEach((t, i) => { t.priceCents = adultPrices[i]; });
@@ -675,7 +687,7 @@ for (const p of PATHS) {
 dbFailTable = "checkin_people"; sheetMode = "half"; reset();
 const half = await post(youth([kid(6), kid(22)], { contactEmail: "half@example.com", paymentMethod: "zelle" }));
 check("with check-in down, a family with one person's sheet row lost is refused, not confirmed",
-  half.status === 503 && emails.length === 0 && dbDeletes.length === 2);
+  half.status === 503 && emails.length === 0 && (await Promise.all(afterWork), dbDeletes.length === 2));
 const [landed, note] = rows;
 const noteHas = Object.entries(note ?? {}).filter(([k, v]) => v && k !== "formName").map(([k]) => k).sort().join();
 check("the row that did land is followed by one saying to ignore it, without care details, meals or amounts",

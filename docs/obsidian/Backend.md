@@ -61,7 +61,7 @@ error code only.
   response waits for the sheet. If both fail, or only some of a family's sheet
   rows landed, the answer is 503 "not registered yet", with no email and the
   care and check-in rows deleted. The sheet can only be added to, so each row
-  that did land gets another with the same check-in code and the status
+  that landed, or still may, gets another (in `after()`, once the visitor has the answer) with the same check-in code and the status
   "NOT REGISTERED".
 - Every turned-away request logs one line, `[register] rejected: <reason>`,
   from a fixed list. Nothing typed, no IP; Stripe errors by type and code only.

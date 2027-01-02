@@ -42,8 +42,15 @@ export function logToSheet(formName: string, fields: Record<string, string>): vo
  *  doesn't mean the row landed. Never throws. With `timeoutMs`, a webhook
  *  that hasn't answered by then counts as failed. */
 export async function logToSheetChecked(formName: string, fields: Record<string, string>, timeoutMs?: number): Promise<boolean> {
+  return (await writeToSheet(formName, fields, timeoutMs)) === "saved";
+}
+
+/** logToSheetChecked, telling apart the two ways to fail: "refused" is the
+ *  script saying it wrote nothing; "unknown" is no usable answer, so the row may
+ *  still land (giving up on the request does not stop the script). */
+export async function writeToSheet(formName: string, fields: Record<string, string>, timeoutMs?: number): Promise<"saved" | "refused" | "unknown"> {
   const hook = process.env.SHEETS_WEBHOOK;
-  if (!hook) return true;
+  if (!hook) return "saved";
 
   try {
     const res = await fetch(hook, {
@@ -52,23 +59,23 @@ export async function logToSheetChecked(formName: string, fields: Record<string,
     });
     if (!res.ok) {
       console.error(`[${formName}] Sheets webhook returned ${res.status}`);
-      return false;
+      return "unknown";
     }
     let reply: unknown;
     try {
       reply = await res.json();
     } catch {
       console.error(`[${formName}] Sheets webhook returned a non-JSON body`);
-      return false;
+      return "unknown";
     }
     if ((reply as { ok?: unknown } | null)?.ok !== true) {
       console.error(`[${formName}] Sheets webhook rejected the row:`, (reply as { error?: unknown } | null)?.error);
-      return false;
+      return "refused";
     }
-    return true;
+    return "saved";
   } catch (e) {
     console.error(`[${formName}] Sheets webhook failed:`, e);
-    return false;
+    return "unknown";
   }
 }
 

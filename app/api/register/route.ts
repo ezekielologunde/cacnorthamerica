@@ -1,7 +1,7 @@
 import { NextResponse, after } from "next/server";
 import { getStripeClient } from "@/lib/stripe";
 import { checkoutModeParams, checkoutResponseBody } from "@/lib/stripeEmbed";
-import { logToSheetChecked } from "@/lib/sheetsWebhook";
+import { writeToSheet } from "@/lib/sheetsWebhook";
 import { clientIp, rateLimit, refundRateLimit } from "@/lib/rateLimit";
 import { SITE_URL } from "@/lib/site";
 import { currentOrNextConvention, activePricing, priceForCategory, type RegistrantCategory } from "@/lib/conventions";
@@ -56,7 +56,6 @@ const dollars = (cents: number) => `$${(cents / 100).toFixed(2)}`;
 /** How long a sheet row may take. The Apps Script writes one row at a time, so
  *  a 30-person registration needs most of this. */
 const SHEET_TIMEOUT_MS = 20_000;
-const SHEET_CANCEL_TIMEOUT_MS = 8_000;
 /** Sheet Status for a Zelle registration until staff mark it paid. */
 const ZELLE_STATUS = "awaiting Zelle (unverified email)";
 
@@ -85,7 +84,7 @@ function stripeErrorLabel(err: unknown): string {
 type SheetWrite = {
   /** True only when a sheet is configured and every row landed. Never rejects. */
   saved: Promise<boolean>;
-  /** The registration is being refused: says so below each row that landed. */
+  /** The registration is being refused: says so below each row that landed, or still may. */
   cancel: () => Promise<void>;
 };
 
@@ -98,22 +97,22 @@ const CANCELLED_STATUS = "NOT REGISTERED: the site could not save this in full a
  *  to, so a row that has to be taken back gets another one saying so. */
 function writeSheetRows(ref: string, formName: string, rows: Record<string, string>[]): SheetWrite {
   if (!process.env.SHEETS_WEBHOOK) return { saved: Promise.resolve(false), cancel: async () => {} };
-  const results = Promise.all(rows.map((row) => logToSheetChecked(formName, row, SHEET_TIMEOUT_MS)));
+  const results = Promise.all(rows.map((row) => writeToSheet(formName, row, SHEET_TIMEOUT_MS)));
   return {
-    saved: results.then((oks) => {
-      const lost = oks.filter((ok) => !ok).length;
+    saved: results.then((outcomes) => {
+      const lost = outcomes.filter((o) => o !== "saved").length;
       if (lost > 0) console.error(`[register] ${lost} of ${rows.length} sheet rows failed for ref ${ref}`);
       return lost === 0;
     }),
     cancel: async () => {
-      const oks = await results;
+      const outcomes = await results;
       const cancelled = await Promise.all(
-        rows.filter((_, i) => oks[i]).map((row) => {
+        rows.filter((_, i) => outcomes[i] !== "refused").map((row) => {
           const note = Object.fromEntries(Object.entries(row).map(([k, v]) => [k, CANCEL_KEEPS.has(k) ? v : ""]));
-          return logToSheetChecked(formName, { ...note, Status: CANCELLED_STATUS }, SHEET_CANCEL_TIMEOUT_MS);
+          return writeToSheet(formName, { ...note, Status: CANCELLED_STATUS }, SHEET_TIMEOUT_MS);
         })
       );
-      if (cancelled.includes(false)) console.error(`[register] refused ref ${ref} still has sheet rows that do not say so`);
+      if (cancelled.some((o) => o !== "saved")) console.error(`[register] refused ref ${ref} may have sheet rows that do not say so`);
     },
   };
 }
@@ -122,14 +121,15 @@ function writeSheetRows(ref: string, formName: string, rows: Record<string, stri
  *  visitor need not wait for the sheet: after() keeps the function alive until
  *  the rows are written. Otherwise the sheet is the only record, so wait. When
  *  neither does, whatever did land is taken back: the visitor is told they are
- *  not registered, and their next try starts over. */
+ *  not registered, and their next try starts over. That happens in after(), so
+ *  the form gets its answer before it gives up waiting. */
 async function isRecorded(ref: string, inCheckin: boolean, sheet: SheetWrite): Promise<boolean> {
   if (inCheckin) {
     after(() => sheet.saved);
     return true;
   }
   if (await sheet.saved) return true;
-  await Promise.all([deleteCheckinPeople(ref), sheet.cancel()]);
+  after(() => Promise.all([deleteCheckinPeople(ref), sheet.cancel()]));
   return false;
 }
 
