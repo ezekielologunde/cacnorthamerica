@@ -39,13 +39,17 @@ export function logToSheet(formName: string, fields: Record<string, string>): vo
  *  body other than {ok: true}. The Apps Script
  *  (docs/google-apps-script/sheets-webhook.gs) answers HTTP 200 with
  *  {ok: false, error} on a bad secret or a script error, so the status alone
- *  doesn't mean the row landed. Never throws. */
-export async function logToSheetChecked(formName: string, fields: Record<string, string>): Promise<boolean> {
+ *  doesn't mean the row landed. Never throws. With `timeoutMs`, a webhook
+ *  that hasn't answered by then counts as failed. */
+export async function logToSheetChecked(formName: string, fields: Record<string, string>, timeoutMs?: number): Promise<boolean> {
   const hook = process.env.SHEETS_WEBHOOK;
   if (!hook) return true;
 
   try {
-    const res = await fetch(hook, sheetRequest(formName, fields));
+    const res = await fetch(hook, {
+      ...sheetRequest(formName, fields),
+      ...(timeoutMs ? { signal: AbortSignal.timeout(timeoutMs) } : {}),
+    });
     if (!res.ok) {
       console.error(`[${formName}] Sheets webhook returned ${res.status}`);
       return false;

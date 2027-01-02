@@ -10,6 +10,10 @@ tags: [project/cacnorthamerica]
 
 Related: [[Project]] · [[Decisions]] · [[Features]] · [[Payments]] · [[Security]]
 
+## 2027-01-01: Convention registrations are not lost silently
+- Free and Zelle registrations now make sure the staff sheet row is written. If neither the sheet nor the check-in list could save one, the visitor is told they are not registered yet and no email goes out.
+- 10 tries a minute per connection (was 5), so families on one church wifi are not refused. Each refusal logs its reason, never what was typed.
+
 ## 2027-01-01: Pilgrimage registration form recovers from failures
 - Typed answers and the sent reference stay in the browser tab (sessionStorage) across a reload. The dietary/medical box, robot-check token and honeypot are never stored, and "Not you? Clear these answers" removes the rest.
 - The form explains a robot check that fails or stalls, a timeout, a lost connection and too many tries, with the team's contacts. It warns when a registration may already have arrived.

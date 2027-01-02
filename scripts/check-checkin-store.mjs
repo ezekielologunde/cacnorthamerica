@@ -129,7 +129,8 @@ const adultGroup = {
 };
 
 process.env.SUPABASE_SERVICE_ROLE_KEY = "service-check-script-only";
-await recordCheckinPeople(youth, { paymentStatus: "free" });
+const stored = await recordCheckinPeople(youth, { paymentStatus: "free" });
+check("resolves true when the rows are stored", stored === true);
 const youthCall = calls[0];
 const codes = checkinCodesFor(youth);
 check("writes one row per registrant to checkin_people with onConflict ref,idx / ignoreDuplicates",
@@ -155,36 +156,40 @@ check("paid adult group row: Stripe email and session, adult DCC, no age / meals
 logs.length = 0;
 mode = "error";
 let threw = false;
-try { await recordCheckinPeople(youth, { paymentStatus: "free" }); } catch { threw = true; }
+let saved;
+try { saved = await recordCheckinPeople(youth, { paymentStatus: "free" }); } catch { threw = true; }
 check("a database error is logged with the ref and error code only (no message), and swallowed",
-  !threw && logs.length === 1 && logs[0].startsWith("[checkin]") && logs[0].includes("ref-store-youth") &&
+  !threw && saved === false && logs.length === 1 && logs[0].startsWith("[checkin]") && logs[0].includes("ref-store-youth") &&
   logs[0].includes("42P01") && !/relation|Ada|@/.test(logs[0]));
 
 logs.length = 0;
 mode = "hang";
 threw = false;
+saved = undefined;
 const t0 = Date.now();
-try { await recordCheckinPeople(youth, { paymentStatus: "free" }); } catch { threw = true; }
+try { saved = await recordCheckinPeople(youth, { paymentStatus: "free" }); } catch { threw = true; }
 const elapsed = Date.now() - t0;
 const mine = logs.filter((l) => l.startsWith("[checkin]")); // Node may log its own warnings via console.error
 check("a stalled database call is aborted after ~3s: resolves without throwing, logged by ref",
-  !threw && elapsed < 4500 && mine.length === 1 && mine[0].includes("ref-store-youth") && !/Ada|@/.test(mine[0]));
+  !threw && saved === false && elapsed < 4500 && mine.length === 1 && mine[0].includes("ref-store-youth") && !/Ada|@/.test(mine[0]));
 
 logs.length = 0;
 mode = "throw";
 threw = false;
-try { await recordCheckinPeople(youth, { paymentStatus: "free" }); } catch { threw = true; }
+saved = undefined;
+try { saved = await recordCheckinPeople(youth, { paymentStatus: "free" }); } catch { threw = true; }
 check("a thrown error is logged and swallowed, without names or emails in the log",
-  !threw && logs.length === 1 && logs[0].includes("ref-store-youth") && !/Ada|@/.test(logs.join(" ")));
+  !threw && saved === false && logs.length === 1 && logs[0].includes("ref-store-youth") && !/Ada|@/.test(logs.join(" ")));
 
 logs.length = 0;
 mode = "ok";
 const before = calls.length;
 delete process.env.SUPABASE_SERVICE_ROLE_KEY;
 threw = false;
-try { await recordCheckinPeople(youth, { paymentStatus: "free" }); } catch { threw = true; }
+saved = undefined;
+try { saved = await recordCheckinPeople(youth, { paymentStatus: "free" }); } catch { threw = true; }
 check("without SUPABASE_SERVICE_ROLE_KEY it writes nothing, logs the ref and returns",
-  !threw && calls.length === before && logs.length === 1 && logs[0].includes("ref-store-youth"));
+  !threw && saved === false && calls.length === before && logs.length === 1 && logs[0].includes("ref-store-youth"));
 
 process.stdout.write(failures ? `\n${failures} check(s) FAILED\n` : "\nAll checks passed\n");
 process.exit(failures ? 1 : 0);

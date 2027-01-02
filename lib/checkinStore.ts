@@ -12,8 +12,10 @@ import type { RegistrationSummary } from "@/lib/checkoutSummary";
 //
 // Best effort: a missing service-role key, a database error or anything
 // thrown (including the 3s timeout) is logged (ref and error code only, never
-// names or emails) and swallowed, so this
-// never fails a registration or a Stripe webhook. Idempotent: rows are keyed
+// names or emails) and swallowed, so this never throws. It resolves to whether
+// the rows are stored: the register route refuses a registration that neither
+// this table nor the sheet holds; the Stripe webhook ignores the result.
+// Idempotent: rows are keyed
 // by (ref, idx) and inserted with on-conflict-do-nothing, so webhook retries
 // and duplicates never add rows or overwrite checked_in_at.
 
@@ -82,17 +84,17 @@ function checkinRows(summary: RegistrationSummary, opts: CheckinOpts): CheckinPe
   });
 }
 
-export async function recordCheckinPeople(summary: RegistrationSummary, opts: CheckinOpts): Promise<void> {
+export async function recordCheckinPeople(summary: RegistrationSummary, opts: CheckinOpts): Promise<boolean> {
   const ref = typeof summary?.ref === "string" ? summary.ref.slice(0, 100) : "?";
   try {
     // createServiceClient() would fall back to the anon key, which RLS
     // refuses anyway: skip outright instead.
     if (!process.env.SUPABASE_SERVICE_ROLE_KEY) {
       console.error(`[checkin] SUPABASE_SERVICE_ROLE_KEY not set; check-in rows not stored for ref ${ref}`);
-      return;
+      return false;
     }
     const rows = checkinRows(summary, opts);
-    if (rows.length === 0) return;
+    if (rows.length === 0) return true;
     const db = createServiceClient();
     const { error } = await db
       .from("checkin_people")
@@ -101,8 +103,13 @@ export async function recordCheckinPeople(summary: RegistrationSummary, opts: Ch
       // route: the abort throws, and the catch below logs it.
       .abortSignal(AbortSignal.timeout(3000));
     // The code only: error.message can echo row values (names, emails).
-    if (error) console.error(`[checkin] insert failed for ref ${ref}: ${error.code ?? "unknown"}`);
+    if (error) {
+      console.error(`[checkin] insert failed for ref ${ref}: ${error.code ?? "unknown"}`);
+      return false;
+    }
+    return true;
   } catch (err) {
     console.error(`[checkin] failed for ref ${ref}: ${err instanceof Error ? err.name : "error"}`);
+    return false;
   }
 }
