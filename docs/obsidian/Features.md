@@ -2,7 +2,7 @@
 project: cacnorthamerica
 type: features
 status: active
-last_updated: 2026-12-24
+last_updated: 2027-01-02
 tags: [project/cacnorthamerica]
 ---
 
@@ -22,6 +22,8 @@ Related: [[Project]] · [[Architecture]] · [[Changelog]]
   Women, Ministers' Wives, Youth & Young Adult, Business Group)
 - Leadership — current leaders + Past Leaders (Secretaries, Treasurers,
   Superintendents) with real photos, clickable/viewable site-wide
+- Leader stories: past leaders' profiles carry a story with its sources, and the
+  Past Leaders page has a North America Pioneers group (stories are `leaders.bio`)
 - Zone Directory / "Find a Church Near You" — geolocation-based nearest-
   church search over the `churches` table, with an honest coverage-gap
   message when the closest church is far away. Churches in
