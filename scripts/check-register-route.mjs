@@ -430,8 +430,12 @@ check("email escapes names and allergy notes",
 const paidCodes = checkinCodesFor(emailSummary);
 check("paid email shows each person's check-in code for this ref next to their name",
   codeBesideName(paidHtml, "Kid &lt;i&gt;One&lt;/i&gt;", paidCodes[0]) && codeBesideName(paidHtml, "Kid Two", paidCodes[1]));
-check("email shows Payment Options only when the total is over $0",
-  paidHtml?.includes("Payment Options") && freeHtml !== undefined && !freeHtml.includes("Payment Options"));
+check("a paid email says nothing more to send, with no Payment Options",
+  paidHtml?.includes("There is nothing more to send") && !paidHtml.includes("Payment Options"));
+emails.length = 0;
+await sendRegistrationConfirmationEmail(emailSummary, "https://example.invalid/c", false);
+check("email shows Payment Options only when money is still owed",
+  emails[0]?.html.includes("Payment Options") && freeHtml !== undefined && !freeHtml.includes("Payment Options") && !freeHtml.includes("nothing more to send"));
 emails.length = 0;
 await sendRegistrationConfirmationEmail(emailSummary, "https://example.invalid/c", true, undefined, 330);
 const feeHtml = emails[0]?.html ?? "";

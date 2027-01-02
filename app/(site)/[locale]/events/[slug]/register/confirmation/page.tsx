@@ -161,9 +161,15 @@ export default async function RegisterConfirmationPage({
           </div>
         </div>
 
-        {/* Nothing to pay on a $0 registration, so no payment options; a Zelle
+        {isPaid && summary.totalAmountCents > 0 && (
+          <p style={{ fontSize: 14.5, color: "rgba(245,246,250,.75)", maxWidth: 460, margin: "20px auto 0", lineHeight: 1.7 }}>
+            Your payment is received. There is nothing more to send.
+          </p>
+        )}
+
+        {/* Nothing to pay once paid or on a $0 registration, so no payment options; a Zelle
             registration has its own panel above. */}
-        {summary.totalAmountCents > 0 && !awaitingZelle && (
+        {summary.totalAmountCents > 0 && !awaitingZelle && !isPaid && (
           <div style={{ maxWidth: 460, margin: "24px auto 0", textAlign: "left" }}>
             <h2 style={{ fontSize: 12, fontWeight: 700, letterSpacing: "1.5px", textTransform: "uppercase", color: "var(--gold)", margin: "0 0 14px" }}>
               Payment Options
