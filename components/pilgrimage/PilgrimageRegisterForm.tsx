@@ -19,7 +19,7 @@ import {
   type PilgrimageField,
 } from "@/lib/pilgrimageRegistration";
 import { EMPTY_DRAFT, clearDone, loadDone, loadDraft, markSending, mayHaveArrived, resizeCompanions, saveDone, saveDraft, type PilgrimageDraft } from "@/lib/pilgrimageDraft";
-import { EARLIER_MAYBE_ARRIVED, PilgrimageSubmitError, outcomeUnknown, robotMessage } from "@/lib/pilgrimageSubmit";
+import { EARLIER_MAYBE_ARRIVED, PilgrimageSubmitError, outcomeUnknown, repeatMessage, robotMessage } from "@/lib/pilgrimageSubmit";
 import { getEdition, groupDeposit } from "@/lib/pilgrimages";
 
 // Styles: app/(site)/[locale]/pilgrimage/[year]/register/register.css (pr-*),
@@ -77,6 +77,8 @@ export function PilgrimageRegisterForm({ edition }: { edition: number }) {
   const [errMsg, setErrMsg] = useState("");
   const [errField, setErrField] = useState<PilgrimageField | null>(null);
   const [errContact, setErrContact] = useState(false);
+  /** People the server says are already registered with this email. */
+  const [repeats, setRepeats] = useState<string[]>([]);
   /** Storage has been read; before that, saving would overwrite it. */
   const [restored, setRestored] = useState(false);
   /** What the visitor sees came from storage, not from this page view. */
@@ -138,6 +140,7 @@ export function PilgrimageRegisterForm({ edition }: { edition: number }) {
     setHoneypot("");
     setErrMsg("");
     setErrField(null);
+    setRepeats([]);
     setFromEarlier(false);
     setMaybeSent(false);
     titleRef.current?.focus(); // the button that was pressed goes away
@@ -173,9 +176,8 @@ export function PilgrimageRegisterForm({ edition }: { edition: number }) {
       </p>
     ) : null;
 
-  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const form = e.currentTarget;
+  /** anyway: the visitor saw the "already registered" question and chose to go on. */
+  async function send(form: HTMLFormElement, anyway: boolean) {
     const invalid = (msg: string, field?: PilgrimageField, contact = false) => {
       setErrMsg(msg);
       setErrField(field ?? null);
@@ -191,6 +193,7 @@ export function PilgrimageRegisterForm({ edition }: { edition: number }) {
       room, shareWith: room === "share" ? shareWith : "", passport, citizenship, church,
       emergencyName, emergencyPhone, needs, depositAck, consent, edition,
       [HONEYPOT_FIELD]: honeypot,
+      ...(anyway && { registerAnyway: repeats }),
     };
     const check = validatePilgrimageRegistration(payload);
     if (!check.ok && !check.spam) return invalid(check.error, check.field);
@@ -204,6 +207,7 @@ export function PilgrimageRegisterForm({ edition }: { edition: number }) {
     }
 
     setStatus("loading");
+    setRepeats([]);
     const earlierUnknown = mayHaveArrived(edition);
     markSending(edition, true);
     try {
@@ -223,6 +227,7 @@ export function PilgrimageRegisterForm({ edition }: { edition: number }) {
       const problem = err instanceof PilgrimageSubmitError ? err : new PilgrimageSubmitError("server");
       // A definite "no" settles this try, not an earlier one that got no answer.
       if (!outcomeUnknown(problem.kind)) markSending(edition, earlierUnknown);
+      if (problem.kind === "repeat") return setRepeats(problem.names);
       invalid(problem.message, problem.field, problem.kind !== "validation" || problem.field === "edition");
     }
   }
@@ -296,7 +301,7 @@ export function PilgrimageRegisterForm({ edition }: { edition: number }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="pr-form" aria-busy={status === "loading" || undefined}>
+    <form onSubmit={(e) => { e.preventDefault(); void send(e.currentTarget, false); }} noValidate className="pr-form" aria-busy={status === "loading" || undefined}>
       {/* Honeypot: bots fill every input, people never see this one. */}
       <input type="text" name={HONEYPOT_FIELD} value={honeypot} onChange={(e) => setHoneypot(e.target.value)} tabIndex={-1} autoComplete="off" data-1p-ignore="" data-lpignore="true" aria-hidden="true" style={{ position: "absolute", left: "-9999px", width: 1, height: 1, opacity: 0 }} />
       <h2 ref={titleRef} tabIndex={-1} className="pr-form__title">The registration form</h2>
@@ -478,6 +483,19 @@ export function PilgrimageRegisterForm({ edition }: { edition: number }) {
       )}
 
       <div aria-live="assertive" className="pr-live">
+        {repeats.length > 0 && (
+          <div role="alert" className="pr-error pr-error--form">
+            <AlertCircle size={18} strokeWidth={2.4} aria-hidden />
+            <div>
+              {repeatMessage(repeats)}
+              <p className="pr-repeat__other">Is this a different person with the same name?</p>
+              {/* type="button": Enter in a field must never press this one. */}
+              <button type="button" className="pr-copy press" onClick={(e) => { if (e.currentTarget.form) void send(e.currentTarget.form, true); }}>
+                Register anyway
+              </button>
+            </div>
+          </div>
+        )}
         {errMsg && (
           errField && errField !== "edition" ? (
             <p className="sr-only">{errMsg}</p>

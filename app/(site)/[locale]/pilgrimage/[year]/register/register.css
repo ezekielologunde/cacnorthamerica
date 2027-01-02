@@ -78,6 +78,7 @@
 .pr-error { display: flex; gap: 8px; align-items: flex-start; margin: 8px 0 0; font-size: 14.5px; font-weight: 700; line-height: 1.5; color: var(--pr-err); }
 .pr-error svg { flex-shrink: 0; margin-top: 2px; }
 .pr-error--form { margin: 0 0 16px; padding: 12px 14px; border-radius: 14px; border: 2px solid var(--pr-err); background: #FFF6F7; }
+.pr-repeat__other { margin: 10px 0 8px; color: var(--ink); }
 
 .pr-help { list-style: none; margin: 4px 0 0; padding: 0; font-size: 14.5px; font-weight: 500; line-height: 1.5; color: var(--ink); }
 .pr-help a { display: inline-block; padding: 10px 2px; color: var(--red); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }

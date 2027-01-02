@@ -2,6 +2,7 @@ import { NextResponse, after } from "next/server";
 import { Resend } from "resend";
 import { createServiceClient } from "@/lib/supabase/server";
 import { clientIp, rateLimit } from "@/lib/rateLimit";
+import { ilikeExact, repeatedNames } from "@/lib/repeatRegistration";
 import { FORM_HEADER } from "@/lib/spam";
 import { TURNSTILE_ERROR, checkTurnstile } from "@/lib/turnstile";
 import { logToSheetChecked } from "@/lib/sheetsWebhook";
@@ -77,11 +78,29 @@ async function mayConfirm(email: string): Promise<boolean> {
     const { count, error } = await supabase
       .from("pilgrimage_registrations")
       .select("id", { count: "exact", head: true })
-      .ilike("email", email.replace(/[\\%_]/g, "\\$&"))
+      .ilike("email", ilikeExact(email))
       .gte("created_at", new Date(Date.now() - DAY_MS).toISOString());
     return !error && mayConfirmAgain(count);
   } catch {
     return false;
+  }
+}
+
+/** Everyone already registered for this edition with this email address. Empty
+ *  if the lookup fails: a missed warning costs less than a lost registration. */
+async function alreadyRegistered(email: string, edition: number): Promise<string[]> {
+  try {
+    const { data, error } = await createServiceClient()
+      .from("pilgrimage_registrations")
+      .select("full_name, companions")
+      .eq("edition", edition)
+      .ilike("email", ilikeExact(email))
+      .abortSignal(AbortSignal.timeout(3000));
+    if (error) throw new Error(error.code);
+    return (data as { full_name: string; companions: { name: string }[] }[]).flatMap((row) => [row.full_name, ...row.companions.map((c) => c.name)]);
+  } catch (e) {
+    console.error("[pilgrimage] repeat check failed:", e instanceof Error ? e.message : "error");
+    return [];
   }
 }
 
@@ -127,6 +146,14 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: result.error, field: result.field }, { status: 400 });
   }
   const r = result.registration;
+
+  // The same person again? Ask once; the form sends the names back to go ahead.
+  const repeats = repeatedNames([r.fullName, ...r.companions.map((c) => c.name)], await alreadyRegistered(r.email, r.edition), body.registerAnyway);
+  if (repeats.length > 0) {
+    logRejected("asked about a repeat");
+    return NextResponse.json({ error: "Already registered", reason: "repeat", names: repeats }, { status: 409 });
+  }
+
   const reference = newPilgrimageReference();
 
   const fields: Record<string, string> = {

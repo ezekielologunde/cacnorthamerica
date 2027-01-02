@@ -10,6 +10,9 @@ tags: [project/cacnorthamerica]
 
 Related: [[Project]] · [[Decisions]] · [[Features]] · [[Payments]] · [[Security]]
 
+## 2027-01-02: Ask before registering the same person twice
+- If someone on a pilgrimage registration is already registered for that edition with the same email address, the form says so before anything is saved and offers "Register anyway" (`lib/repeatRegistration.ts`). If the lookup fails, the registration goes ahead.
+
 ## 2027-01-01: Pilgrimage registration form recovers from failures
 - Typed answers and the sent reference stay in the browser tab (sessionStorage) across a reload. The dietary/medical box, robot-check token and honeypot are never stored, and "Not you? Clear these answers" removes the rest.
 - The form explains a robot check that fails or stalls, a timeout, a lost connection and too many tries, with the team's contacts. It warns when a registration may already have arrived.
