@@ -20,7 +20,7 @@ import {
 } from "@/lib/pilgrimageRegistration";
 import { EMPTY_DRAFT, clearDone, loadDone, loadDraft, resizeCompanions, saveDone, saveDraft, type PilgrimageDraft } from "@/lib/pilgrimageDraft";
 import { PilgrimageSubmitError, robotMessage } from "@/lib/pilgrimageSubmit";
-import { getEdition } from "@/lib/pilgrimages";
+import { getEdition, groupDeposit } from "@/lib/pilgrimages";
 
 // Styles: app/(site)/[locale]/pilgrimage/[year]/register/register.css (pr-*),
 // on top of the site's registration field classes (.reg-input, .reg-check) in
@@ -72,6 +72,8 @@ export function PilgrimageRegisterForm({ edition }: { edition: number }) {
   const [honeypot, setHoneypot] = useState("");
   const [status, setStatus] = useState<"idle" | "loading" | "sent" | "mailto">("idle");
   const [reference, setReference] = useState("");
+  /** Travelers on the registration just sent; undefined if an older saved one didn't keep it. */
+  const [sentTravelers, setSentTravelers] = useState<number>();
   const [errMsg, setErrMsg] = useState("");
   const [errField, setErrField] = useState<PilgrimageField | null>(null);
   const [errContact, setErrContact] = useState(false);
@@ -102,6 +104,7 @@ export function PilgrimageRegisterForm({ edition }: { edition: number }) {
       const typed = earlier ? null : loadDraft(edition);
       if (earlier) {
         setReference(earlier.reference);
+        setSentTravelers(earlier.travelers);
         setStatus(earlier.status);
       }
       if (typed) setDraft(typed);
@@ -191,8 +194,9 @@ export function PilgrimageRegisterForm({ edition }: { edition: number }) {
     setStatus("loading");
     try {
       const result = await submitPilgrimageRegistration(payload, turnstileToken);
-      saveDone(edition, result);
+      saveDone(edition, { ...result, travelers });
       setReference(result.reference);
+      setSentTravelers(travelers);
       setFromEarlier(false);
       moveFocus.current = true;
       setStatus(result.status);
@@ -207,6 +211,7 @@ export function PilgrimageRegisterForm({ edition }: { edition: number }) {
   }
 
   if (done) {
+    const deposit = sentTravelers ? groupDeposit(edition, sentTravelers) : undefined;
     return (
       <div role="status" className="pr-done">
         <span className="pr-done__icon" aria-hidden><CheckCircle2 size={32} strokeWidth={2.2} /></span>
@@ -227,6 +232,10 @@ export function PilgrimageRegisterForm({ edition }: { edition: number }) {
           <p className="pr-ref__code pj-nums">{reference}</p>
           <CopyLine dark label="Copy reference" isCopied={copied === "ref"} onCopy={() => copy("ref", reference)} />
         </div>
+        <p className="pr-done__keep">
+          <strong>Take a screenshot of this reference now.</strong>{" "}
+          {status === "sent" && "Then check your email for our confirmation, and look in your spam folder too. If no email comes, this reference is still all you need for the Zelle memo."}
+        </p>
 
         <dl className="pr-zelle">
           <div className="pr-zelle__row">
@@ -239,7 +248,16 @@ export function PilgrimageRegisterForm({ edition }: { edition: number }) {
           <div className="pr-zelle__row">
             <dt>Amount</dt>
             <dd>
-              <span className="pr-zelle__amount pj-nums">{PILGRIMAGE_DEPOSIT}</span> per person
+              {deposit ? (
+                <>
+                  <span className="pr-zelle__amount pj-nums">{deposit.total}</span>
+                  <span className="pj-nums">{deposit.summary}</span>
+                </>
+              ) : (
+                <>
+                  <span className="pr-zelle__amount pj-nums">{PILGRIMAGE_DEPOSIT}</span> per person
+                </>
+              )}
             </dd>
           </div>
           <div className="pr-zelle__row">

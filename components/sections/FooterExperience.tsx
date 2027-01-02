@@ -3,6 +3,7 @@
 import RegionName from '@/components/ui/RegionName';
 import Link from 'next/link';
 import Image from 'next/image';
+import { usePathname } from 'next/navigation';
 import { useSyncExternalStore, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { Reveal } from '@/components/ui/Reveal';
@@ -12,6 +13,7 @@ import { Phone, Mail, MapPin, ArrowUp, ArrowRight } from 'lucide-react';
 import { NewsletterForm } from '@/components/sections/NewsletterForm';
 import { navGroups, linksFor, navText, isExternalHref, conventionCtaHref, nextConvention, FOOTER_LEGAL, type NavText } from '@/lib/nav';
 import { dateRangeLabel } from '@/lib/conventions';
+import { pilgrimageCta } from '@/lib/pilgrimages';
 import { SITE } from '@/lib/site';
 import { CACNA_X_URL, youthSocialLinks, type SocialPlatform } from '@/lib/youthSocials';
 import '@/components/navigation/chrome-mobile.css';
@@ -75,8 +77,11 @@ export function FooterExperience() {
 
   const say = (text: NavText) => navText(tNav, text);
 
+  // On /pilgrimage pages the Register button is for the open pilgrimage.
+  const trip = pilgrimageCta(usePathname());
+  const registerHref = trip?.href ?? conventionCtaHref;
   const registerCta = (
-    <>{t('registerNowCta')} <ArrowRight size={14} strokeWidth={2.5} aria-hidden /></>
+    <>{trip ? t('registerPilgrimageCta', { year: trip.year }) : t('registerNowCta')} <ArrowRight size={14} strokeWidth={2.5} aria-hidden /></>
   );
 
   return (
@@ -98,10 +103,10 @@ export function FooterExperience() {
               <p className="ft-blurb">{t('blurb')}</p>
 
               <div className="ft-cta-row">
-                {isExternalHref(conventionCtaHref) ? (
-                  <a href={conventionCtaHref} target="_blank" rel="noopener noreferrer" onClick={() => haptic('medium')} className="press ft-cta ft-cta-gold">{registerCta}</a>
+                {isExternalHref(registerHref) ? (
+                  <a href={registerHref} target="_blank" rel="noopener noreferrer" onClick={() => haptic('medium')} className="press ft-cta ft-cta-gold">{registerCta}</a>
                 ) : (
-                  <Link href={conventionCtaHref} onClick={() => haptic('medium')} className="press ft-cta ft-cta-gold">{registerCta}</Link>
+                  <Link href={registerHref} onClick={() => haptic('medium')} className="press ft-cta ft-cta-gold">{registerCta}</Link>
                 )}
                 <Link href="/contact#convention-committee" className="press ft-cta ft-cta-ghost">
                   {t('contactConventionCommittee')}

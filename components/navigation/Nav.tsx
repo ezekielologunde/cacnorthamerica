@@ -9,6 +9,7 @@ import { useTranslations } from 'next-intl';
 import { Search, CalendarDays } from 'lucide-react';
 import { haptic } from '@/lib/haptics';
 import { isConventionPast } from '@/lib/conventions';
+import { pilgrimageCta } from '@/lib/pilgrimages';
 import {
   navGroups, linksFor, navText, isExternalHref,
   nextConvention, conventionCtaHref, NAV_CONTACT, NAV_STORE, NAV_GIVE,
@@ -46,7 +47,6 @@ export function Nav({ dark = false, heroDark = false }: NavProps) {
   const pathname = usePathname();
   const t = useTranslations('Nav');
   const say = (text: NavText) => navText(t, text);
-  const conventionCtaLabel = t('conventionCta', { year: nextConvention.year });
   const activeId = activeGroupId(pathname, groups);
   const contactActive = isWithin(pathname, NAV_CONTACT.href);
   const storeActive = isWithin(pathname, NAV_STORE.href);
@@ -64,6 +64,13 @@ export function Nav({ dark = false, heroDark = false }: NavProps) {
     () => !isConventionPast(nextConvention),
     () => true,
   );
+  // On /pilgrimage pages the same button registers for the open pilgrimage.
+  const trip = pilgrimageCta(pathname);
+  const cta = trip
+    ? { href: trip.href, label: t('pilgrimageCta', { year: trip.year }) }
+    : conventionOpen
+    ? { href: conventionCtaHref, label: t('conventionCta', { year: nextConvention.year }) }
+    : null;
 
   useEffect(() => {
     const nav = navRef.current;
@@ -203,18 +210,18 @@ export function Nav({ dark = false, heroDark = false }: NavProps) {
   // underline, which only makes sense once there's a bar to underline.
   const hasSolidBg = open || scrolled || !heroDark;
 
-  // One quiet secondary action (Give) beside the one strong CTA (Convention);
+  // One quiet secondary action (Give) beside the one strong CTA (Register);
   // Store and the rest live in the Get Involved menu.
   const giveLabel = say(NAV_GIVE.label);
   const giveCurrent = isCurrentPage(pathname, NAV_GIVE.href);
   const ctaGradient = 'linear-gradient(135deg,var(--red-deep),var(--gold))';
-  // Convention CTA: same props/content whether the href is internal (Link) or external (<a>).
+  // Register CTA: same props/content whether the href is internal (Link) or external (<a>).
   const deskCtaProps = {
     onClick: () => haptic('medium'),
     className: 'btn-sheen press',
     style: { display: 'inline-flex', alignItems: 'center', gap: 7, minHeight: 44, background: ctaGradient, color: '#fff', fontWeight: 800, fontSize: 14, padding: '10px 18px', borderRadius: 999, textDecoration: 'none', whiteSpace: 'nowrap', boxShadow: '0 8px 22px rgba(122,17,40,.45)' } satisfies CSSProperties,
   };
-  const deskCtaContent = <><CalendarDays size={14} strokeWidth={2.5} aria-hidden />{conventionCtaLabel} →</>;
+  const deskCtaContent = <><CalendarDays size={14} strokeWidth={2.5} aria-hidden />{cta?.label} →</>;
   // Compact bar CTA for tablet widths where the desktop row is collapsed but
   // there is still room beside the logo (shown by CSS only, see chrome-mobile.css).
   const barCtaProps = {
@@ -227,7 +234,7 @@ export function Nav({ dark = false, heroDark = false }: NavProps) {
     className: 'press',
     style: { display: 'flex', order: 1, alignItems: 'center', justifyContent: 'center', gap: 8, background: ctaGradient, color: '#fff', fontWeight: 800, fontSize: 17, padding: '14px 24px', minHeight: 52, borderRadius: 999, textDecoration: 'none', boxShadow: '0 10px 24px rgba(122,17,40,.35)' } satisfies CSSProperties,
   };
-  const mobileCtaContent = <><CalendarDays size={17} strokeWidth={2.5} aria-hidden />{conventionCtaLabel} →</>;
+  const mobileCtaContent = <><CalendarDays size={17} strokeWidth={2.5} aria-hidden />{cta?.label} →</>;
 
   const topLinkStyle = (active: boolean): CSSProperties => ({
     display: 'flex', alignItems: 'center', minHeight: 44,
@@ -436,22 +443,22 @@ export function Nav({ dark = false, heroDark = false }: NavProps) {
             >
               {giveLabel}
             </Link>
-            {conventionOpen && (
-              isExternalHref(conventionCtaHref) ? (
-                <a href={conventionCtaHref} target="_blank" rel="noopener noreferrer" {...deskCtaProps}>{deskCtaContent}</a>
+            {cta && (
+              isExternalHref(cta.href) ? (
+                <a href={cta.href} target="_blank" rel="noopener noreferrer" {...deskCtaProps}>{deskCtaContent}</a>
               ) : (
-                <Link href={conventionCtaHref} {...deskCtaProps}>{deskCtaContent}</Link>
+                <Link href={cta.href} {...deskCtaProps}>{deskCtaContent}</Link>
               )
             )}
           </li>
         </ul>
 
         {/* Tablet bar CTA (CSS-gated) */}
-        {conventionOpen && (
-          isExternalHref(conventionCtaHref) ? (
-            <a href={conventionCtaHref} target="_blank" rel="noopener noreferrer" {...barCtaProps}><CalendarDays size={14} strokeWidth={2.5} aria-hidden />{conventionCtaLabel}</a>
+        {cta && (
+          isExternalHref(cta.href) ? (
+            <a href={cta.href} target="_blank" rel="noopener noreferrer" {...barCtaProps}><CalendarDays size={14} strokeWidth={2.5} aria-hidden />{cta.label}</a>
           ) : (
-            <Link href={conventionCtaHref} {...barCtaProps}><CalendarDays size={14} strokeWidth={2.5} aria-hidden />{conventionCtaLabel}</Link>
+            <Link href={cta.href} {...barCtaProps}><CalendarDays size={14} strokeWidth={2.5} aria-hidden />{cta.label}</Link>
           )
         )}
 
@@ -582,11 +589,11 @@ export function Nav({ dark = false, heroDark = false }: NavProps) {
             >
               {giveLabel}
             </Link>
-            {conventionOpen && (
-              isExternalHref(conventionCtaHref) ? (
-                <a href={conventionCtaHref} target="_blank" rel="noopener noreferrer" {...mobileCtaProps}>{mobileCtaContent}</a>
+            {cta && (
+              isExternalHref(cta.href) ? (
+                <a href={cta.href} target="_blank" rel="noopener noreferrer" {...mobileCtaProps}>{mobileCtaContent}</a>
               ) : (
-                <Link href={conventionCtaHref} {...mobileCtaProps}>{mobileCtaContent}</Link>
+                <Link href={cta.href} {...mobileCtaProps}>{mobileCtaContent}</Link>
               )
             )}
             <p style={{ fontSize: 12.5, color: dark ? 'rgba(245,246,250,.65)' : 'var(--ink-soft)', textAlign: 'center', margin: '0', order: 3 }}>

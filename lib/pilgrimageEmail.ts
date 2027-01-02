@@ -3,7 +3,7 @@ import { emailCard, emailShell, sender } from "@/lib/email";
 import { escapeHtml } from "@/lib/html";
 import { SITE_URL } from "@/lib/site";
 import { PILGRIMAGE_INBOX } from "@/lib/pilgrimageRegistration";
-import { editionPath, formatUsd, getEdition } from "@/lib/pilgrimages";
+import { editionPath, getEdition, groupDeposit } from "@/lib/pilgrimages";
 
 // Emails for the Holy Land Pilgrimage registration
 // (app/api/pilgrimage/register/route.ts). Both go out from the general
@@ -28,7 +28,8 @@ export function pilgrimageNoticeHtml(reference: string, rows: [string, string][]
  *  the number of travelers. */
 export function pilgrimageConfirmationHtml(reference: string, travelers: number, edition: number): string {
   const e = getEdition(edition);
-  const deposit = e?.deposit ? formatUsd(e.deposit) : "";
+  const deposit = groupDeposit(edition, travelers);
+  const amount = deposit ? `${deposit.total} deposit` : "deposit";
   const zelle = e?.zelle ?? PILGRIMAGE_INBOX;
   const ref = escapeHtml(reference);
   const who = travelers === 1 ? "1 traveler" : `${travelers} travelers`;
@@ -37,8 +38,8 @@ export function pilgrimageConfirmationHtml(reference: string, travelers: number,
     <p style="margin:6px 0 0;font-size:28px;font-weight:800;color:#12141E;font-family:monospace;letter-spacing:2px">${ref}</p>
     <p style="margin:10px 0 0;font-size:14px;color:#5f5e5a;line-height:1.7">Registration for ${escapeHtml(who)}.</p>
   </div>
-  ${emailCard("Send the deposit by Zelle", `Send the ${escapeHtml(deposit)} deposit by Zelle to <strong style="color:#12141E;font-family:monospace;font-size:18px">${escapeHtml(zelle)}</strong> and put <strong style="color:#12141E;font-family:monospace">${ref}</strong> in the Zelle memo.`)}
-  <p style="margin:14px 0 0;font-size:14px;color:#5f5e5a;line-height:1.7">The ${escapeHtml(deposit)} deposit by Zelle holds your place. The pilgrimage team will confirm when your payment is matched to this registration.</p>
+  ${emailCard("Send the deposit by Zelle", `Send your ${escapeHtml(amount)} by Zelle to <strong style="color:#12141E;font-family:monospace;font-size:18px">${escapeHtml(zelle)}</strong> and put <strong style="color:#12141E;font-family:monospace">${ref}</strong> in the Zelle memo.${deposit ? ` The deposit is ${escapeHtml(deposit.summary)}.` : ""}`)}
+  <p style="margin:14px 0 0;font-size:14px;color:#5f5e5a;line-height:1.7">The ${escapeHtml(amount)} by Zelle holds ${travelers === 1 ? "your place" : `the places for all ${travelers} travelers`}. The pilgrimage team will confirm when your payment is matched to this registration.</p>
   <p style="margin:12px 0 0;font-size:14px;color:#5f5e5a;line-height:1.7">Can't use Zelle? <a href="${SITE_URL}${editionPath(edition)}/register#pr-pay-title" style="color:#C81E3A;font-weight:700">See the bank transfer details</a> on cacna.org and include <strong style="color:#12141E;font-family:monospace">${ref}</strong> with your payment.</p>
   <p style="margin:12px 0 0;font-size:14px;color:#5f5e5a;line-height:1.7">We never ask for passport numbers online. The team will collect passport details from you privately later.</p>
   <p style="margin:12px 0 0;font-size:13px;color:#8a8983;line-height:1.7">If you didn't register on cacna.org, you can safely ignore this email.</p>`;

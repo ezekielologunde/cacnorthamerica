@@ -32,6 +32,8 @@ export type PilgrimageDraft = Record<(typeof TEXT_KEYS)[number], string> & {
 export interface PilgrimageDone {
   status: "sent" | "mailto";
   reference: string;
+  /** For the group's deposit total; missing on a registration saved before it was kept. */
+  travelers?: number;
 }
 
 export const EMPTY_DRAFT: PilgrimageDraft = {
@@ -44,14 +46,14 @@ export const resizeCompanions = (companions: Companion[], travelers: number): Co
   Array.from({ length: travelers - 1 }, (_, i) => companions[i] ?? { name: "", relationship: "" });
 
 const isRecord = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
+const isTravelerCount = (v: unknown): v is number => typeof v === "number" && Number.isInteger(v) && v >= 1 && v <= PILGRIMAGE_MAX_TRAVELERS;
 const text = (v: unknown, max: number): string => (typeof v === "string" ? v.slice(0, max) : "");
 const oneOf = (v: unknown, options: readonly { id: string }[]): string => options.find((o) => o.id === v)?.id ?? "";
 
 /** Exactly the storable answers from `value`, whatever else it carries. */
 export function packDraft(value: unknown): PilgrimageDraft {
   const v = isRecord(value) ? value : {};
-  const n = v.travelers;
-  const travelers = typeof n === "number" && Number.isInteger(n) && n >= 1 && n <= PILGRIMAGE_MAX_TRAVELERS ? n : 1;
+  const travelers = isTravelerCount(v.travelers) ? v.travelers : 1;
   const companions = (Array.isArray(v.companions) ? v.companions : []).map((c: unknown) => {
     const o = isRecord(c) ? c : {};
     return { name: text(o.name, COMPANION_LIMITS.name), relationship: text(o.relationship, COMPANION_LIMITS.relationship) };
@@ -106,13 +108,13 @@ export function loadDone(edition: number): PilgrimageDone | null {
   const v = read(doneKey(edition));
   if (!isRecord(v) || (v.status !== "sent" && v.status !== "mailto")) return null;
   if (typeof v.reference !== "string" || !REFERENCE_RE.test(v.reference)) return null;
-  return { status: v.status, reference: v.reference };
+  return { status: v.status, reference: v.reference, ...(isTravelerCount(v.travelers) && { travelers: v.travelers }) };
 }
 
-/** The registration went through: keep its reference, drop the typed answers. */
+/** The registration went through: keep its reference and number of travelers, drop the typed answers. */
 export function saveDone(edition: number, done: PilgrimageDone): void {
   write(draftKey(edition), null);
-  write(doneKey(edition), { status: done.status, reference: done.reference });
+  write(doneKey(edition), { status: done.status, reference: done.reference, travelers: done.travelers });
 }
 
 /** "Register someone else": forget the last registration. */

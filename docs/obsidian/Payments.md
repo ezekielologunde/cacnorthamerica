@@ -75,13 +75,16 @@ also shows a bank wire/transfer option (hard-coded in the page, not in
 1. The registrant fills in `PilgrimageRegisterForm`. `/api/pilgrimage/register`
    validates it (`lib/pilgrimageRegistration.ts`) and issues a reference
    `PIL-XXXXXX` (6 Crockford base-32 characters, `REFERENCE_RE`), shown on screen
-   with the Zelle address (cacnapilgrimage@gmail.com) and the amount.
+   with the Zelle address (cacnapilgrimage@gmail.com) and the group total
+   (deposit x travelers, `groupDeposit` in `lib/pilgrimages.ts`; the
+   confirmation email shows the same). One form covers up to 6 travelers.
 2. The registrant sends $500 per person by Zelle with the reference in the memo.
    The site takes no payment and never sees the Zelle.
 3. The team matches each Zelle to its registration **by the reference code** in
    the Google Sheet (`Holy Land Pilgrimage Registration` tab; every row starts
    with `Payment: Awaiting $500 Zelle deposit`) and confirms the place by hand.
-   There is no automated reconciliation.
+   There is no automated reconciliation. For a bank transfer, the registrant
+   sends the payment confirmation to the leaders with the PIL- reference.
 
 The team notice email goes to cacnapilgrimage@gmail.com (mailto fallback when
 Resend is not configured or fails). Migration

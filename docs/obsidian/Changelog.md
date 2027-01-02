@@ -10,6 +10,10 @@ tags: [project/cacnorthamerica]
 
 Related: [[Project]] · [[Decisions]] · [[Features]] · [[Payments]] · [[Security]]
 
+## 2027-01-01: Pilgrimage payment wording and Register buttons
+- The registration success screen and confirmation email show the group's deposit total. Every pilgrimage page now says one form covers up to 6 travellers and that Zelle is matched by the PIL- reference.
+- On `/pilgrimage` pages the header and footer Register buttons go to the open pilgrimage (`pilgrimageCta` in `lib/pilgrimages.ts`); with registration closed they stay on the convention.
+
 ## 2026-12-30: Bible studies 41-43
 - Added the blog posts for Studies 41 (Balaam's Blessings), 42 (Leadership Transition and Inheritance) and 43 (Offerings for the Festivals), as published on the Salvation Center site. Study 41's closing paragraph was written for the website, not taken from the manual.
 

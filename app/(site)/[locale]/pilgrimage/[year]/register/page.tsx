@@ -11,7 +11,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, Check, Phone, ShieldCheck, X } from "lucide-react";
 import { SITE_URL, breadcrumbJsonLd } from "@/lib/site";
-import { PILGRIMAGE_INBOX } from "@/lib/pilgrimageRegistration";
+import { PILGRIMAGE_INBOX, PILGRIMAGE_MAX_TRAVELERS } from "@/lib/pilgrimageRegistration";
 import { currentEdition, editionPath, editionWithFacts, formatUsd, getEdition, openEdition } from "@/lib/pilgrimages";
 import { notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
@@ -165,7 +165,7 @@ export default async function PilgrimageRegisterPage({
               <span className="pr-step__n" aria-hidden>1</span>
               <div>
                 <h3>Fill in the form</h3>
-                <p>Tell us who is travelling, your room preference and an emergency contact. You get a reference code as soon as you send it.</p>
+                <p>One form covers up to {PILGRIMAGE_MAX_TRAVELERS} travelers. Tell us who is travelling, your room preference and an emergency contact. You get a reference code as soon as you send it.</p>
               </div>
             </li>
             <li className="pr-step">
@@ -217,7 +217,7 @@ export default async function PilgrimageRegisterPage({
                   <dt>Account</dt>
                   <dd className="pj-nums">{WIRE.account}</dd>
                 </dl>
-                <p>Send all payment confirmations to {contactNames}.</p>
+                <p>After your transfer, send your payment confirmation to {contactNames}, and include your reference code (it starts with PIL-).</p>
               </div>
             </Reveal>
           </div>
