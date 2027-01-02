@@ -2,6 +2,7 @@ import { FORM_HEADER } from "@/lib/spam";
 import { SERVE_FORM_NAME, SERVE_INBOX } from "@/lib/serveSignup";
 import { serveTeamNames } from "@/lib/serveTeams";
 import { PILGRIMAGE_FORM_NAME, PILGRIMAGE_INBOX, passportLabel, roomLabel } from "@/lib/pilgrimageRegistration";
+import { postPilgrimageRegistration } from "@/lib/pilgrimageSubmit";
 import { STORY_FORM_NAME, STORY_YEAR_UNSURE } from "@/lib/pilgrimageStory";
 
 export type LeadData = Record<string, string>;
@@ -86,8 +87,8 @@ export async function submitServeSignup(
 
 /** Holy Land Pilgrimage registration (/pilgrimage/register).
  *  Returns the server-made reference for the Zelle memo, and whether the
- *  team notice was sent or handed to the visitor's email app. `reference` is
- *  empty only when the server quietly dropped the post as spam. */
+ *  team notice was sent or handed to the visitor's email app. Throws a
+ *  PilgrimageSubmitError with a message ready to show. */
 export async function submitPilgrimageRegistration(
   data: {
     fullName: string; email: string; phone: string; cityState: string; travelers: number;
@@ -97,16 +98,9 @@ export async function submitPilgrimageRegistration(
   } & Record<string, unknown>,
   turnstileToken = "",
 ): Promise<{ status: "sent" | "mailto"; reference: string }> {
-  const res = await fetch("/api/pilgrimage/register", {
-    method: "POST",
-    headers: { "Content-Type": "application/json", [FORM_HEADER]: "1" },
-    body: JSON.stringify({ ...data, turnstileToken }),
-  });
-  const json: { success?: boolean; method?: string; reference?: string; error?: string; field?: string } = await res.json().catch(() => ({}));
-  if (!res.ok) throw Object.assign(new Error(json.error ?? ""), { field: json.field });
-  const reference = typeof json.reference === "string" ? json.reference : "";
+  const { status, reference } = await postPilgrimageRegistration({ ...data, turnstileToken });
 
-  if (json.method === "mailto") {
+  if (status === "mailto") {
     const lines = [
       `Reference: ${reference}`,
       `Edition: ${String(data.edition ?? "")}`,
@@ -126,10 +120,9 @@ export async function submitPilgrimageRegistration(
     ].filter(Boolean);
     const subject = encodeURIComponent(`${PILGRIMAGE_FORM_NAME} ${reference} — CACNA`);
     window.location.href = `mailto:${PILGRIMAGE_INBOX}?subject=${subject}&body=${encodeURIComponent(lines.join("\n"))}`;
-    return { status: "mailto", reference };
   }
 
-  return { status: "sent", reference };
+  return { status, reference };
 }
 
 /** "Share your story" from /pilgrimage/stories (same contract as
