@@ -3,6 +3,7 @@
 // under plain `node --test` with a stubbed fetch.
 
 import { REFERENCE_RE, type PilgrimageField } from "./pilgrimageRegistration.ts";
+import { listNames } from "./repeatRegistration.ts";
 import { FORM_HEADER } from "./spam.ts";
 
 export const SUBMIT_TIMEOUT_MS = 30_000;
@@ -10,6 +11,8 @@ export const SUBMIT_TIMEOUT_MS = 30_000;
 export type SubmitErrorKind =
   /** The server named a field to fix; its own message is shown. */
   | "validation"
+  /** Someone on the form is already registered: the visitor decides. */
+  | "repeat"
   | "turnstile"
   | "rate-limit"
   /** No answer, so the registration may or may not have arrived. */
@@ -28,7 +31,10 @@ const MAYBE_ARRIVED =
 export const EARLIER_MAYBE_ARRIVED =
   "You pressed the button before, but this page never got the answer, so your registration may already have arrived. Before you send it again, check your email for a confirmation from us, or ask the pilgrimage team:";
 
-const MESSAGES: Record<Exclude<SubmitErrorKind, "validation">, string> = {
+export const repeatMessage = (names: readonly string[]): string =>
+  `${listNames(names)} ${names.length > 1 ? "are" : "is"} already registered for this trip with this email address, so nothing was sent this time. To add someone new, list only the new person. If a deposit is still owed, use the reference from the first registration. If you don't have it, contact the pilgrimage team:`;
+
+const MESSAGES: Record<Exclude<SubmitErrorKind, "validation" | "repeat">, string> = {
   turnstile: "The robot check didn't accept this try, so your registration was not sent. Wait for the check to finish, then press the button again. If it keeps happening, contact the pilgrimage team:",
   "rate-limit": "There were too many tries from your internet connection, so this one was not sent. Wait one minute, then press the button again. If it keeps happening, contact the pilgrimage team:",
   timeout: `Our website took too long to answer, ${MAYBE_ARRIVED}`,
@@ -44,22 +50,30 @@ export const outcomeUnknown = (kind: SubmitErrorKind): boolean => kind === "time
 export class PilgrimageSubmitError extends Error {
   readonly kind: SubmitErrorKind;
   readonly field?: PilgrimageField;
-  constructor(kind: Exclude<SubmitErrorKind, "validation">);
+  /** kind "repeat": who is already registered. */
+  readonly names: string[];
+  constructor(kind: Exclude<SubmitErrorKind, "validation" | "repeat">);
   constructor(kind: "validation", message: string, field: PilgrimageField);
-  constructor(kind: SubmitErrorKind, message?: string, field?: PilgrimageField) {
-    super(kind === "validation" ? message : MESSAGES[kind]);
+  constructor(kind: "repeat", message: string, field: undefined, names: string[]);
+  constructor(kind: SubmitErrorKind, message?: string, field?: PilgrimageField, names: string[] = []) {
+    super(kind === "validation" || kind === "repeat" ? message : MESSAGES[kind]);
     this.kind = kind;
     this.field = field;
+    this.names = names;
   }
 }
 
-type Reply = { method?: unknown; reference?: unknown; error?: unknown; field?: unknown; reason?: unknown };
+type Reply = { method?: unknown; reference?: unknown; error?: unknown; field?: unknown; reason?: unknown; names?: unknown };
 
 /** What the server's answer means: the reference, or a thrown PilgrimageSubmitError. */
 function readReply(status: number, json: Reply): { status: "sent" | "mailto"; reference: string } {
   if (status < 200 || status >= 300) {
     if (status === 429) throw new PilgrimageSubmitError("rate-limit");
     if (status >= 500) throw new PilgrimageSubmitError("server");
+    if (json.reason === "repeat" && Array.isArray(json.names)) {
+      const names = json.names.filter((n): n is string => typeof n === "string");
+      if (names.length > 0) throw new PilgrimageSubmitError("repeat", repeatMessage(names), undefined, names);
+    }
     if (json.reason === "turnstile") throw new PilgrimageSubmitError("turnstile");
     if (typeof json.error === "string" && json.error && typeof json.field === "string") {
       throw new PilgrimageSubmitError("validation", json.error, json.field as PilgrimageField);
@@ -101,11 +115,12 @@ export async function postPilgrimageRegistration(
 }
 
 /** The line beside the robot check, or "" when there is nothing to say.
- *  asked: the visitor pressed the button before the check had finished. */
-export function robotMessage(status: "loading" | "ready" | "failed" | "expired", asked: boolean): string {
+ *  asked: the visitor pressed the button before the check had finished.
+ *  button: the one to press next, as the message names it. */
+export function robotMessage(status: "loading" | "ready" | "failed" | "expired", asked: boolean, button = "the button below"): string {
   if (status === "failed") return "The robot check didn't load, so this form can't be sent yet. Your answers are still here. Try the check again, or contact the pilgrimage team:";
   if (!asked) return "";
-  if (status === "ready") return "The robot check is finished. Press the button below to register.";
-  if (status === "expired") return "The robot check timed out. If it shows a box, tick it, then press the button below again. If it keeps happening, contact the pilgrimage team:";
-  return "Your registration has not been sent yet: the robot check is still running. If it shows a box, tick it, then press the button below again. If it doesn't finish, contact the pilgrimage team:";
+  if (status === "ready") return `The robot check is finished. Press ${button} to register.`;
+  if (status === "expired") return `The robot check timed out. If it shows a box, tick it, then press ${button} again. If it keeps happening, contact the pilgrimage team:`;
+  return `Your registration has not been sent yet: the robot check is still running. If it shows a box, tick it, then press ${button} again. If it doesn't finish, contact the pilgrimage team:`;
 }
