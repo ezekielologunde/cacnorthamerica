@@ -125,12 +125,15 @@ export function PilgrimageRegisterForm({ edition }: { edition: number }) {
 
   function set<K extends keyof PilgrimageDraft>(key: K, value: PilgrimageDraft[K]) {
     setDraft((prev) => ({ ...prev, [key]: value }));
+    if (key === "fullName" || key === "email") setRepeats([]); // the question was about the old answer
   }
   function changeTravelers(n: number) {
     setDraft((prev) => ({ ...prev, travelers: n, companions: resizeCompanions(prev.companions, n) }));
+    setRepeats([]);
   }
   function setCompanion(i: number, key: "name" | "relationship", value: string) {
     setDraft((prev) => ({ ...prev, companions: prev.companions.map((c, j) => (j === i ? { ...c, [key]: value } : c)) }));
+    if (key === "name") setRepeats([]);
   }
 
   function clearAnswers() {
@@ -178,12 +181,16 @@ export function PilgrimageRegisterForm({ edition }: { edition: number }) {
 
   /** anyway: the visitor saw the "already registered" question and chose to go on. */
   async function send(form: HTMLFormElement, anyway: boolean) {
+    // "Register anyway" goes away when pressed: move focus to what replaces it.
+    const focusNext = (id: string) => { if (anyway) requestAnimationFrame(() => document.getElementById(id)?.focus()); };
     const invalid = (msg: string, field?: PilgrimageField, contact = false) => {
       setErrMsg(msg);
       setErrField(field ?? null);
       setErrContact(contact);
       if (field) document.getElementById(fieldId(field))?.focus();
+      else focusNext("p-error");
     };
+    if (!anyway) setRepeats([]);
     setErrMsg("");
     setErrField(null);
     setRobotAsked(false);
@@ -227,7 +234,10 @@ export function PilgrimageRegisterForm({ edition }: { edition: number }) {
       const problem = err instanceof PilgrimageSubmitError ? err : new PilgrimageSubmitError("server");
       // A definite "no" settles this try, not an earlier one that got no answer.
       if (!outcomeUnknown(problem.kind)) markSending(edition, earlierUnknown);
-      if (problem.kind === "repeat") return setRepeats(problem.names);
+      if (problem.kind === "repeat") {
+        setRepeats(problem.names);
+        return focusNext("p-repeat");
+      }
       invalid(problem.message, problem.field, problem.kind !== "validation" || problem.field === "edition");
     }
   }
@@ -470,7 +480,7 @@ export function PilgrimageRegisterForm({ edition }: { edition: number }) {
       {TURNSTILE_ENABLED && (
         <div id="p-robot" tabIndex={-1} role="group" aria-label="Robot check" className="pr-robot">
           <TurnstileField key={robotTry} onStatus={setRobot} />
-          <p role="status" className={robot === "ready" ? "pr-robot__note" : "pr-robot__note pr-robot__note--wait"}>{robotMessage(robot, robotAsked)}</p>
+          <p role="status" className={robot === "ready" ? "pr-robot__note" : "pr-robot__note pr-robot__note--wait"}>{robotMessage(robot, robotAsked, repeats.length > 0 ? "“Register anyway”" : undefined)}</p>
           {(robot === "failed" || (robotAsked && robot !== "ready")) && (
             <>
               <ContactHelp edition={edition} />
@@ -484,10 +494,11 @@ export function PilgrimageRegisterForm({ edition }: { edition: number }) {
 
       <div aria-live="assertive" className="pr-live">
         {repeats.length > 0 && (
-          <div role="alert" className="pr-error pr-error--form">
+          <div id="p-repeat" tabIndex={-1} role="alert" className="pr-error pr-error--form">
             <AlertCircle size={18} strokeWidth={2.4} aria-hidden />
             <div>
               {repeatMessage(repeats)}
+              <ContactHelp edition={edition} />
               <p className="pr-repeat__other">Is this a different person with the same name?</p>
               {/* type="button": Enter in a field must never press this one. */}
               <button type="button" className="pr-copy press" onClick={(e) => { if (e.currentTarget.form) void send(e.currentTarget.form, true); }}>
@@ -500,7 +511,7 @@ export function PilgrimageRegisterForm({ edition }: { edition: number }) {
           errField && errField !== "edition" ? (
             <p className="sr-only">{errMsg}</p>
           ) : (
-            <div id="p-error" role="alert" className="pr-error pr-error--form">
+            <div id="p-error" tabIndex={-1} role="alert" className="pr-error pr-error--form">
               <AlertCircle size={18} strokeWidth={2.4} aria-hidden />
               <div>
                 {errMsg}

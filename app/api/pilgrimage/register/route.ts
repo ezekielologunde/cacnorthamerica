@@ -2,7 +2,7 @@ import { NextResponse, after } from "next/server";
 import { Resend } from "resend";
 import { createServiceClient } from "@/lib/supabase/server";
 import { clientIp, rateLimit } from "@/lib/rateLimit";
-import { ilikeExact, repeatedNames } from "@/lib/repeatRegistration";
+import { ilikeExact, repeatedNames, sameEmail } from "@/lib/repeatRegistration";
 import { FORM_HEADER } from "@/lib/spam";
 import { TURNSTILE_ERROR, checkTurnstile } from "@/lib/turnstile";
 import { logToSheetChecked } from "@/lib/sheetsWebhook";
@@ -92,12 +92,15 @@ async function alreadyRegistered(email: string, edition: number): Promise<string
   try {
     const { data, error } = await createServiceClient()
       .from("pilgrimage_registrations")
-      .select("full_name, companions")
+      .select("email, full_name, companions")
       .eq("edition", edition)
       .ilike("email", ilikeExact(email))
       .abortSignal(AbortSignal.timeout(3000));
     if (error) throw new Error(error.code);
-    return (data as { full_name: string; companions: { name: string }[] }[]).flatMap((row) => [row.full_name, ...row.companions.map((c) => c.name)]);
+    return (data as { email: string; full_name: string; companions: { name: string }[] }[])
+      .filter((row) => sameEmail(row.email, email))
+      .flatMap((row) => [row.full_name, ...row.companions.map((c) => c.name)])
+      .filter((name) => typeof name === "string");
   } catch (e) {
     console.error("[pilgrimage] repeat check failed:", e instanceof Error ? e.message : "error");
     return [];

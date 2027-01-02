@@ -32,7 +32,7 @@ export const EARLIER_MAYBE_ARRIVED =
   "You pressed the button before, but this page never got the answer, so your registration may already have arrived. Before you send it again, check your email for a confirmation from us, or ask the pilgrimage team:";
 
 export const repeatMessage = (names: readonly string[]): string =>
-  `${listNames(names)} ${names.length > 1 ? "are" : "is"} already registered for this trip with this email address, so nothing was sent this time. To add someone new, list only the new person. If a deposit is still owed, use the reference from the first registration.`;
+  `${listNames(names)} ${names.length > 1 ? "are" : "is"} already registered for this trip with this email address, so nothing was sent this time. To add someone new, list only the new person. If a deposit is still owed, use the reference from the first registration. If you don't have it, contact the pilgrimage team:`;
 
 const MESSAGES: Record<Exclude<SubmitErrorKind, "validation" | "repeat">, string> = {
   turnstile: "The robot check didn't accept this try, so your registration was not sent. Wait for the check to finish, then press the button again. If it keeps happening, contact the pilgrimage team:",
@@ -115,11 +115,12 @@ export async function postPilgrimageRegistration(
 }
 
 /** The line beside the robot check, or "" when there is nothing to say.
- *  asked: the visitor pressed the button before the check had finished. */
-export function robotMessage(status: "loading" | "ready" | "failed" | "expired", asked: boolean): string {
+ *  asked: the visitor pressed the button before the check had finished.
+ *  button: the one to press next, as the message names it. */
+export function robotMessage(status: "loading" | "ready" | "failed" | "expired", asked: boolean, button = "the button below"): string {
   if (status === "failed") return "The robot check didn't load, so this form can't be sent yet. Your answers are still here. Try the check again, or contact the pilgrimage team:";
   if (!asked) return "";
-  if (status === "ready") return "The robot check is finished. Press the button below to register.";
-  if (status === "expired") return "The robot check timed out. If it shows a box, tick it, then press the button below again. If it keeps happening, contact the pilgrimage team:";
-  return "Your registration has not been sent yet: the robot check is still running. If it shows a box, tick it, then press the button below again. If it doesn't finish, contact the pilgrimage team:";
+  if (status === "ready") return `The robot check is finished. Press ${button} to register.`;
+  if (status === "expired") return `The robot check timed out. If it shows a box, tick it, then press ${button} again. If it keeps happening, contact the pilgrimage team:`;
+  return `Your registration has not been sent yet: the robot check is still running. If it shows a box, tick it, then press ${button} again. If it doesn't finish, contact the pilgrimage team:`;
 }

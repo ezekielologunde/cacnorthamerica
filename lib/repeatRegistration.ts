@@ -22,5 +22,9 @@ export function repeatedNames(typed: readonly string[], registered: readonly str
 export const listNames = (names: readonly string[]): string =>
   names.length < 2 ? (names[0] ?? "") : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
 
-/** An exact, case-insensitive match for PostgREST's ilike. */
-export const ilikeExact = (value: string): string => value.replace(/[\\%_]/g, "\\$&");
+/** Narrows PostgREST's ilike to `value`, ignoring case. PostgREST also reads * as
+ *  "anything" and has no escape for it, so a * becomes "any one character":
+ *  before showing anything from a row, compare its value with sameEmail too. */
+export const ilikeExact = (value: string): string => value.replace(/[\\%_]/g, "\\$&").replace(/\*/g, "_");
+
+export const sameEmail = (a: string, b: string): boolean => a.trim().toLowerCase() === b.trim().toLowerCase();
