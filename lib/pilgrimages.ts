@@ -132,6 +132,35 @@ export function editionPath(year: number, sub?: "itinerary" | "register" | "trav
   return sub ? `/pilgrimage/${year}/${sub}` : `/pilgrimage/${year}`;
 }
 
+/** What a registration owes now: "$500 per person, $1,500 for 3 travelers".
+ *  Undefined when the edition has no deposit recorded. */
+export function groupDeposit(year: number | string, travelers: number): { total: string; summary: string } | undefined {
+  const deposit = getEdition(year)?.deposit;
+  if (!deposit) return undefined;
+  const total = formatUsd(deposit * travelers);
+  return { total, summary: travelers === 1 ? `${total} for 1 traveler` : `${formatUsd(deposit)} per person, ${total} for ${travelers} travelers` };
+}
+
+/** The team's Payment line (notice email and sheet row): what to expect for
+ *  the whole group, "Awaiting $1,500 Zelle deposit ($500 x 3)". */
+export function awaitingDeposit(year: number | string, travelers: number): string {
+  const group = groupDeposit(year, travelers);
+  if (!group) return "Awaiting Zelle deposit";
+  const each = travelers === 1 ? "" : ` (${formatUsd(getEdition(year)!.deposit!)} x ${travelers})`;
+  return `Awaiting ${group.total} Zelle deposit${each}`;
+}
+
+/** Where the site header's and footer's Register buttons go on a /pilgrimage
+ *  page while registration is open; undefined means keep the convention's.
+ *  A prerendered page sees its internal path (/en/pilgrimage) and the browser
+ *  the public one (/pilgrimage), so both must give the same answer. */
+export function pilgrimageCta(pathname: string): { href: string; year: number } | undefined {
+  if (!/^(?:\/en)?\/pilgrimage(?:\/|$)/.test(pathname)) return undefined;
+  const current = currentEdition();
+  const open = current && openEdition(current.year);
+  return open && { href: editionPath(open.year, "register"), year: open.year };
+}
+
 /** An edition with every trip fact recorded: what the edition pages need. */
 export type EditionWithFacts = PilgrimageEdition &
   Required<Pick<PilgrimageEdition, "dates" | "destination" | "departure" | "price" | "deposit" | "zelle" | "contacts" | "ministers" | "flyer" | "hero">>;

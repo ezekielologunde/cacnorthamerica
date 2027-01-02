@@ -11,6 +11,7 @@ import Link from "next/link";
 import { ArrowLeft, ArrowRight, MapPin } from "lucide-react";
 import { currentEdition, editionPath, editionWithFacts, formatUsd, openEdition } from "@/lib/pilgrimages";
 
+import { PILGRIMAGE_MAX_TRAVELERS } from "@/lib/pilgrimageRegistration";
 import { SITE_URL, breadcrumbJsonLd } from "@/lib/site";
 import { setRequestLocale } from "next-intl/server";
 import type { Metadata } from "next";
@@ -216,7 +217,7 @@ export default async function PilgrimageGalleryPage({
             {facts && (
               <p className="pj-lead">
                 The next pilgrimage is {facts.dates.label}, from {facts.departure}.{" "}
-                {isOpen ? `Register each traveller online; a ${formatUsd(facts.deposit)} deposit holds your place.` : "Registration is not open yet."}
+                {isOpen ? `One online form registers up to ${PILGRIMAGE_MAX_TRAVELERS} travellers; a ${formatUsd(facts.deposit)} deposit per person holds your place.` : "Registration is not open yet."}
               </p>
             )}
             {edition && (

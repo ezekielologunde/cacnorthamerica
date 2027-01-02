@@ -17,6 +17,7 @@ import Link from "next/link";
 import { ArrowLeft, Check, Download, ExternalLink, Flag, Info, MapPin, Phone, X } from "lucide-react";
 import { specialEvents, PILGRIMAGE_EVENT_ID } from "@/lib/events";
 import { currentEdition, editionPath, editionWithFacts, formatUsd, getEdition, openEdition } from "@/lib/pilgrimages";
+import { PILGRIMAGE_MAX_TRAVELERS } from "@/lib/pilgrimageRegistration";
 import { notFound } from "next/navigation";
 import { SITE, SITE_URL, breadcrumbJsonLd } from "@/lib/site";
 import { setRequestLocale } from "next-intl/server";
@@ -262,7 +263,7 @@ export default async function PilgrimageEditionPage({
               {isOpen ? (
                 <>
                   <h3 className="pj-h3">Your seat on the road</h3>
-                  <p>A {deposit} deposit by Zelle holds your seat on the {e.dates.label} pilgrimage. Register each traveller, then send the deposit.</p>
+                  <p>A {deposit} deposit per person, by Zelle, holds your seat on the {e.dates.label} pilgrimage. One form registers up to {PILGRIMAGE_MAX_TRAVELERS} travellers; then send the deposit.</p>
                   <Link href={reg} className="pj-btn pj-btn--gold btn-sheen press">Register</Link>
                 </>
               ) : (
@@ -307,12 +308,12 @@ export default async function PilgrimageEditionPage({
           <div className="pj-wrap">
             <Reveal>
               <h2 id="pj-how-title" className="pj-h2">How to <em>register.</em></h2>
-              <p className="pj-lead">Three steps for each traveller. {price} per person; the {deposit} deposit is due now.</p>
+              <p className="pj-lead">Three steps, one form for up to {PILGRIMAGE_MAX_TRAVELERS} travellers. {price} per person; the {deposit} deposit per person is due now.</p>
             </Reveal>
             <ol className="pjc-reg-steps">
-              <li><strong>Fill in the form</strong>Fill in the registration form for each traveller.</li>
-              <li><strong>Send the deposit</strong>Send the {deposit} deposit by Zelle to {e.zelle}.</li>
-              <li><strong>Send your confirmation</strong>Send your payment confirmation to {contactNames}.</li>
+              <li><strong>Fill in the form</strong>One form covers up to {PILGRIMAGE_MAX_TRAVELERS} travellers. You get a reference code that starts with PIL-.</li>
+              <li><strong>Send the deposit</strong>Zelle {deposit} per person to {e.zelle}, with your PIL- reference in the memo.</li>
+              <li><strong>The team confirms</strong>The team matches your Zelle to your registration by that reference, then gets in touch to confirm your place.</li>
             </ol>
             <div className="pjc-reg-actions">
               <Link href={reg} className="pj-btn pj-btn--gold btn-sheen press">Register</Link>
@@ -359,9 +360,9 @@ export default async function PilgrimageEditionPage({
               <div className="pj-box" style={{ height: "100%" }}>
                 <h3 className="pj-h3">Paying</h3>
                 <ol className="pj-steps">
-                  <li>Fill in the registration form for each traveller.</li>
-                  <li>Send the <strong>{deposit} deposit by Zelle</strong> to {e.zelle}.</li>
-                  <li>Send your payment confirmation to {contactNames}.</li>
+                  <li>Fill in one registration form for up to {PILGRIMAGE_MAX_TRAVELERS} travellers. You get a reference code that starts with PIL-.</li>
+                  <li>Send the <strong>{deposit} deposit per person by Zelle</strong> to {e.zelle}, with your PIL- reference in the memo.</li>
+                  <li>The team matches your Zelle by that reference and gets in touch to confirm your place.</li>
                 </ol>
               </div>
             </Reveal>
@@ -376,7 +377,7 @@ export default async function PilgrimageEditionPage({
                     <dd className="pj-nums">1210006673307</dd>
                   </dl>
                 </div>
-                <p className="pj-pay__part" style={{ margin: 0, fontSize: 14.5, color: "var(--ink-soft)" }}>Send all payment confirmations to {contactNames}.</p>
+                <p className="pj-pay__part" style={{ margin: 0, fontSize: 14.5, color: "var(--ink-soft)" }}>Paying by bank transfer? Send your payment confirmation to {contactNames}, and include your PIL- reference.</p>
               </div>
             </Reveal>
           </div>

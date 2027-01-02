@@ -162,11 +162,11 @@ export default async function PilgrimageTravelTipsPage({
     },
     {
       q: "How do I pay the deposit?",
-      text: `By Zelle or bank transfer. The registration page walks you through sending the deposit by Zelle, and the Zelle and bank transfer details are on the ${e.year} pilgrimage page. After you pay, send your payment confirmation to L/Evang. Bola Mustapha or Pastor Dr. H.O. Ilufoye.`,
+      text: `By Zelle or bank transfer. The registration page walks you through sending the deposit by Zelle, and the Zelle and bank transfer details are on the ${e.year} pilgrimage page. For Zelle, put your PIL- reference from the registration form in the memo; the team matches your payment by it. For a bank transfer, send your payment confirmation to L/Evang. Bola Mustapha or Pastor Dr. H.O. Ilufoye, with your PIL- reference.`,
       body: (
         <>
           By Zelle or bank transfer. The <Link href={reg} className="tt-inline">registration page</Link> walks you through sending the deposit by Zelle, and the Zelle and bank transfer details are on the{" "}
-          <Link href={beforeYouGo} className="tt-inline">{e.year} pilgrimage page</Link>. After you pay, send your payment confirmation to L/Evang. Bola Mustapha or Pastor Dr. H.O. Ilufoye.
+          <Link href={beforeYouGo} className="tt-inline">{e.year} pilgrimage page</Link>. For Zelle, put your PIL- reference from the registration form in the memo; the team matches your payment by it. For a bank transfer, send your payment confirmation to L/Evang. Bola Mustapha or Pastor Dr. H.O. Ilufoye, with your PIL- reference.
         </>
       ),
     },

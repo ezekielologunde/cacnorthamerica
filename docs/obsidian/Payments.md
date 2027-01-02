@@ -75,20 +75,23 @@ also shows a bank wire/transfer option (hard-coded in the page, not in
 1. The registrant fills in `PilgrimageRegisterForm`. `/api/pilgrimage/register`
    validates it (`lib/pilgrimageRegistration.ts`) and issues a reference
    `PIL-XXXXXX` (6 Crockford base-32 characters, `REFERENCE_RE`), shown on screen
-   with the Zelle address (cacnapilgrimage@gmail.com) and the amount.
+   with the Zelle address (cacnapilgrimage@gmail.com) and the group total
+   (deposit x travelers, `groupDeposit` in `lib/pilgrimages.ts`; the
+   confirmation email shows the same). One form covers up to 6 travelers.
 2. The registrant sends $500 per person by Zelle with the reference in the memo.
    The site takes no payment and never sees the Zelle.
 3. The team matches each Zelle to its registration **by the reference code** in
    the Google Sheet (`Holy Land Pilgrimage Registration` tab; every row starts
-   with `Payment: Awaiting $500 Zelle deposit`) and confirms the place by hand.
-   There is no automated reconciliation.
+   with the group total as `Payment`, for example
+   `Awaiting $1,500 Zelle deposit ($500 x 3)`) and confirms the place by hand.
+   There is no automated reconciliation. For a bank transfer, the registrant
+   sends the payment confirmation to the leaders with the PIL- reference.
 
 The team notice email goes to cacnapilgrimage@gmail.com (mailto fallback when
-Resend is not configured or fails). Migration
-`0029_pilgrimage_registrations.sql` is **not applied**: until it is, the
-Supabase save fails (logged) and the registrant confirmation email is not sent,
-because its once-per-address-per-day check reads that table. The team email and
-Sheet row do not depend on it. Passport numbers and dates of birth are never
+Resend is not configured or fails). Registrations are saved in
+`cacna.pilgrimage_registrations` (migration 0029, applied). Each address gets
+at most 3 confirmation emails a day; if the check against that table fails, no
+confirmation is sent. The team email and Sheet row do not depend on it. Passport numbers and dates of birth are never
 collected online.
 
 ## Logging
