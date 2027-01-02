@@ -1,13 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type FormEvent } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from "react";
 import { Check } from "lucide-react";
 import { EmbeddedCheckoutScreen } from "@/components/checkout/EmbeddedStripeCheckout";
-import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { FORM_HEADER, HONEYPOT_FIELD, TURNSTILE_FIELD } from "@/lib/spam";
-import { TurnstileField, resetTurnstile } from "@/components/TurnstileField";
+import { FORM_HEADER, HONEYPOT_FIELD } from "@/lib/spam";
+import { ProblemMessage, RobotCheck, useRegistrationSend } from "@/components/register/registrationSend";
 import { FeeBreakdown } from "@/components/checkout/FeeBreakdown";
 import { WhoSwitch } from "@/components/register/WhoSwitch";
 import { GiftChoice } from "@/components/register/GiftChoice";
@@ -101,15 +100,20 @@ export function YouthRegisterForm({
   year,
   startIso,
   youngAdultPriceCents,
+  contactHelp,
 }: {
   year: number;
   startIso: string;
   /** Today's young-adult (20-29) rate; ages 1-19 are always free. */
   youngAdultPriceCents?: number;
+  /** Our email and phone (ContactHelp), for when the form can't be sent. */
+  contactHelp: ReactNode;
 }) {
   const t = useTranslations("YouthRegister");
   const tc = useTranslations("ChildCare");
-  const router = useRouter();
+  // No year passed: this form writes nothing to browser storage (owner decision).
+  const sending = useRegistrationSend();
+  const { loading, problem, setProblem } = sending;
   const uid = useId();
   const nextKey = useRef(1);
   const [people, setPeople] = useState<PersonRow[]>([emptyPerson(0)]);
@@ -121,10 +125,6 @@ export function YouthRegisterForm({
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>(DEFAULT_PAYMENT_METHOD);
   const [giftCents, setGiftCents] = useState(0);
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [status, setStatus] = useState<"idle" | "loading" | "error">("idle");
-  const [clientSecret, setClientSecret] = useState<string | null>(null);
-  const [serverError, setServerError] = useState<string | null>(null);
-  const serverErrorRef = useRef<HTMLParagraphElement | null>(null);
   const focusKey = useRef<number | null>(null);
 
   /** DOM id for a logical field name, unique per form instance. */
@@ -138,10 +138,6 @@ export function YouthRegisterForm({
       focusKey.current = null;
     }
   }, [people.length, uid]);
-
-  useEffect(() => {
-    if (serverError) serverErrorRef.current?.scrollIntoView({ block: "center", behavior: "smooth" });
-  }, [serverError]);
 
   const ages = people.map((p) => parseAge(p.age));
   const anyMinor = ages.some((a) => isValidYouthAge(a) && a < ADULT_AGE);
@@ -238,8 +234,7 @@ export function YouthRegisterForm({
     setErrors(found);
     const first = Object.keys(found)[0];
     if (first) {
-      setStatus("idle");
-      setServerError(null);
+      setProblem(null);
       // A choice group (meals, yes / no, severity) has no element of its own:
       // send focus to its first option.
       const el = document.getElementById(fid(first)) ?? document.getElementById(fid(`${first}-0`));
@@ -248,20 +243,17 @@ export function YouthRegisterForm({
       return;
     }
 
-    setStatus("loading");
-    setServerError(null);
     const form = event.currentTarget;
-    const formData = new FormData(form);
-    const honeypot = formData.get(HONEYPOT_FIELD);
-    const turnstileToken = formData.get(TURNSTILE_FIELD);
+    const honeypot = new FormData(form).get(HONEYPOT_FIELD);
 
-    try {
-      const response = await fetch("/api/register", {
+    await sending.send(form, total > 0 && paymentMethod === "card", (turnstileToken, signal) =>
+      fetch("/api/register", {
         method: "POST",
         headers: { "Content-Type": "application/json", [FORM_HEADER]: "1" },
+        signal,
         body: JSON.stringify({
           [HONEYPOT_FIELD]: typeof honeypot === "string" ? honeypot : "",
-          turnstileToken: typeof turnstileToken === "string" ? turnstileToken : "",
+          turnstileToken,
           track: "youth",
           paymentMethod,
           donationCents: gift,
@@ -287,31 +279,8 @@ export function YouthRegisterForm({
           }),
           ...(anyChild ? { childCare: familyCarePayload(family) } : {}),
         }),
-      });
-
-      const data = await response.json().catch(() => null);
-      if (response.ok && typeof data?.clientSecret === "string") {
-        setClientSecret(data.clientSecret);
-        setStatus("idle");
-        return;
-      }
-      if (!response.ok || !data?.checkoutUrl) {
-        setServerError(typeof data?.error === "string" ? data.error : t("errGeneric"));
-        resetTurnstile(form);
-        setStatus("error");
-        return;
-      }
-
-      if (data.checkoutUrl.startsWith("http")) {
-        window.location.href = data.checkoutUrl;
-      } else {
-        router.push(data.checkoutUrl);
-      }
-    } catch {
-      resetTurnstile(form);
-      setServerError(t("errGeneric"));
-      setStatus("error");
-    }
+      })
+    );
   }
 
   /** aria wiring for a field: invalid flag plus its error (and hint) ids. */
@@ -344,16 +313,16 @@ export function YouthRegisterForm({
   ];
 
   const submitLabel =
-    status === "loading" ? t("submitting") : total > 0 ? paidSubmitLabel(paymentMethod) : `${t("submitFree")} — CACNA ${year}`;
+    loading ? t("submitting") : total > 0 ? paidSubmitLabel(paymentMethod) : `${t("submitFree")} — CACNA ${year}`;
 
-  if (clientSecret) {
-    return <EmbeddedCheckoutScreen clientSecret={clientSecret} onBack={() => setClientSecret(null)} backLabel="← Back to my registration" />;
+  if (sending.clientSecret) {
+    return <EmbeddedCheckoutScreen clientSecret={sending.clientSecret} onBack={sending.closeCheckout} backLabel="← Back to my registration" />;
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate>
+    <form onSubmit={handleSubmit} noValidate aria-busy={loading || undefined}>
       <WhoSwitch year={year} current="youth" />
-      <input type="text" name={HONEYPOT_FIELD} tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: "absolute", left: "-9999px", width: 1, height: 1, opacity: 0 }} />
+      <input type="text" name={HONEYPOT_FIELD} tabIndex={-1} autoComplete="off" data-1p-ignore="" data-lpignore="true" aria-hidden="true" style={{ position: "absolute", left: "-9999px", width: 1, height: 1, opacity: 0 }} />
 
       {/* Progress: one pill per step, ticked once that step has nothing missing. */}
       <nav aria-label={t("progressLabel")}>
@@ -586,11 +555,7 @@ export function YouthRegisterForm({
         <GiftChoice giftCents={giftCents} onChange={setGiftCents} cardSelected={paymentMethod === "card"} legendStyle={labelStyle} />
       )}
 
-      {status === "error" && serverError && (
-        <p ref={serverErrorRef} role="alert" style={{ color: "var(--red)", fontWeight: 700, fontSize: 14.5, margin: "4px 0 12px", padding: "12px 14px", borderRadius: 12, background: "rgba(200,30,58,.08)" }}>
-          {serverError}
-        </p>
-      )}
+      {problem && <ProblemMessage problem={problem} contactHelp={contactHelp} />}
 
       {/* Same total + submit bar as RegisterForm, including the
           disclosed processing fee whenever a card payment is owed. */}
@@ -610,16 +575,16 @@ export function YouthRegisterForm({
             {paymentMethod === "zelle" ? <ZelleTotal subtotalCents={total} /> : <FeeBreakdown subtotalCents={total} extraLabel={GIFT_LINE_LABEL} extraCents={gift} />}
           </div>
         )}
-        <TurnstileField />
+        <RobotCheck robot={sending.robot} contactHelp={contactHelp} />
         <button
           type="submit"
-          disabled={status === "loading"}
+          disabled={loading}
           className="press"
           style={{
             width: "100%", minHeight: 54, padding: "0 24px", borderRadius: 999,
-            background: status === "loading" ? "var(--line)" : "var(--red)",
-            color: "#fff", fontWeight: 800, fontSize: 16, border: "none",
-            cursor: status === "loading" ? "not-allowed" : "pointer",
+            background: loading ? "var(--line)" : "var(--red)",
+            color: loading ? "var(--ink)" : "#fff", fontWeight: 800, fontSize: 16, border: "none",
+            cursor: loading ? "not-allowed" : "pointer",
           }}
         >
           {submitLabel}

@@ -9,6 +9,7 @@ import { getStripeClient } from "@/lib/stripe";
 import { resolveRegistrationConfirmation } from "@/lib/registrationConfirmation";
 import { GIFT_LINE_LABEL, giftOf } from "@/lib/registrationGift";
 import { PaymentOptions } from "@/components/register/PaymentOptions";
+import { ClearPaidDraft } from "@/components/register/ClearPaidDraft";
 import { RegistrantCheckinList } from "@/components/register/RegistrantCheckinList";
 import { ZellePaymentPanel } from "@/components/register/ZellePaymentPanel";
 import { conventionYears, type ConventionYear } from "@/lib/conventions";
@@ -96,6 +97,8 @@ export default async function RegisterConfirmationPage({
 
   return (
     <main id="main-content">
+      {/* Only the adult form keeps a draft; a youth registration must not clear it. */}
+      {isPaid && !summary.youth && <ClearPaidDraft year={cy.year} />}
       <Nav heroDark />
       <section style={{ background: "var(--ink)", padding: "150px clamp(20px,5vw,64px) 100px", textAlign: "center" }}>
         {awaitingZelle ? (

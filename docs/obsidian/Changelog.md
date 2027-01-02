@@ -10,6 +10,13 @@ tags: [project/cacnorthamerica]
 
 Related: [[Project]] · [[Decisions]] · [[Features]] · [[Payments]] · [[Security]]
 
+## 2027-01-01: Convention registration forms recover from failures
+- The adult form keeps typed answers in the browser tab (sessionStorage) across a reload, the Back button and a cancelled card payment. Allergy notes, the robot-check token and the honeypot are never stored. A Zelle or free registration clears them when it succeeds; a card payment clears them on its paid confirmation page. "Not you? Clear these answers" removes them at once.
+- The Youth & Child form still stores nothing (owner decision, [[Decisions]]).
+- Both forms explain a robot check that fails or stalls, a timeout (30 seconds), a lost connection, too many tries and a server problem, with our email and phone. They say when a Zelle or free registration may already have arrived, and that a failed card try charged nothing. Back no longer leaves the button on "Submitting".
+- The register page says the form takes Zelle or card, and to contact us first to pay by bank deposit or check. Quick help's Zelle answer now fits both pages.
+- Code: `lib/registrationDraft.ts`, `lib/registrationSubmit.ts`, `components/register/registrationSend.tsx`.
+
 ## 2027-01-01: Convention registrations are not lost silently
 - Free and Zelle registrations now make sure the staff sheet row is written. If neither the sheet nor the check-in list could save one, the visitor is told they are not registered yet and no email goes out.
 - 10 tries a minute per connection (was 5), so families on one church wifi are not refused. Each refusal logs its reason, never what was typed.
