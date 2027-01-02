@@ -113,18 +113,24 @@ export function mayHaveArrived(year: number): boolean {
   return read(sendingKey(year)) === true;
 }
 
-/** The card payment page was opened for these answers. They are kept until it is paid. */
-export function markCardPage(year: number): void {
-  write(cardKey(year), true);
+/** The card payment page was opened for these answers, as this Stripe session.
+ *  They are kept until it is paid. */
+export function markCardPage(year: number, session: string): void {
+  write(cardKey(year), { session });
 }
+
+const cardPage = (year: number) => {
+  const page = read(cardKey(year));
+  return isRecord(page) ? page : null;
+};
 
 export function cardPageShown(year: number): boolean {
-  return read(cardKey(year)) === true;
+  return cardPage(year) !== null;
 }
 
-/** The paid confirmation page is showing: drop the answers that were paid for.
- *  Going back to that page later must not clear the next person's answers,
- *  which have not been to the card payment page. */
-export function clearPaidDraft(year: number): void {
-  if (cardPageShown(year)) clearDraft(year);
+/** The confirmation page of this paid session is showing: drop the answers that
+ *  were paid for. Going back to an earlier confirmation must not clear the next
+ *  person's answers, or the warning that their card page was opened. */
+export function clearPaidDraft(year: number, session: string): void {
+  if (cardPage(year)?.session === session) clearDraft(year);
 }

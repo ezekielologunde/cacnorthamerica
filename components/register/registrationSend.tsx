@@ -91,7 +91,7 @@ export function useRegistrationSend(draftYear?: number) {
     if (card) {
       // Not finished until it is paid, so the draft stays.
       setCardOpened(true);
-      if (draftYear !== undefined) markCardPage(draftYear);
+      if (draftYear !== undefined) markCardPage(draftYear, reply.sessionId ?? "");
     } else {
       setRegistered(true);
       if (draftYear !== undefined) clearDraft(draftYear);

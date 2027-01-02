@@ -56,6 +56,7 @@ const dollars = (cents: number) => `$${(cents / 100).toFixed(2)}`;
 /** How long a sheet row may take. The Apps Script writes one row at a time, so
  *  a 30-person registration needs most of this. */
 const SHEET_TIMEOUT_MS = 20_000;
+const SHEET_CANCEL_TIMEOUT_MS = 8_000;
 /** Sheet Status for a Zelle registration until staff mark it paid. */
 const ZELLE_STATUS = "awaiting Zelle (unverified email)";
 
@@ -81,28 +82,54 @@ function stripeErrorLabel(err: unknown): string {
   return label || (err instanceof Error ? err.name : "unknown");
 }
 
-/** Writes a registration's sheet rows in parallel. True only when a sheet is
- *  configured and every row landed. Never throws. */
-async function writeSheetRows(ref: string, formName: string, rows: Record<string, string>[]): Promise<boolean> {
-  if (!process.env.SHEETS_WEBHOOK) return false;
-  const saved = await Promise.all(rows.map((row) => logToSheetChecked(formName, row, SHEET_TIMEOUT_MS)));
-  const lost = saved.filter((ok) => !ok).length;
-  if (lost > 0) console.error(`[register] ${lost} of ${rows.length} sheet rows failed for ref ${ref}`);
-  return lost === 0;
+type SheetWrite = {
+  /** True only when a sheet is configured and every row landed. Never rejects. */
+  saved: Promise<boolean>;
+  /** The registration is being refused: says so below each row that landed. */
+  cancel: () => Promise<void>;
+};
+
+// What a cancelling row repeats, so staff can tell which row it is about. The
+// rest stays blank: no second copy of anyone's details, no amount to add up.
+const CANCEL_KEEPS = new Set(["Ref", "Name", "Registrants", "Contact Name", "Contact Email", "Zelle Reference", "Check-in Code"]);
+const CANCELLED_STATUS = "NOT REGISTERED: the site could not save this in full and asked them to try again. Ignore the row with this check-in code.";
+
+/** Writes a registration's sheet rows in parallel. The sheet can only be added
+ *  to, so a row that has to be taken back gets another one saying so. */
+function writeSheetRows(ref: string, formName: string, rows: Record<string, string>[]): SheetWrite {
+  if (!process.env.SHEETS_WEBHOOK) return { saved: Promise.resolve(false), cancel: async () => {} };
+  const results = Promise.all(rows.map((row) => logToSheetChecked(formName, row, SHEET_TIMEOUT_MS)));
+  return {
+    saved: results.then((oks) => {
+      const lost = oks.filter((ok) => !ok).length;
+      if (lost > 0) console.error(`[register] ${lost} of ${rows.length} sheet rows failed for ref ${ref}`);
+      return lost === 0;
+    }),
+    cancel: async () => {
+      const oks = await results;
+      const cancelled = await Promise.all(
+        rows.filter((_, i) => oks[i]).map((row) => {
+          const note = Object.fromEntries(Object.entries(row).map(([k, v]) => [k, CANCEL_KEEPS.has(k) ? v : ""]));
+          return logToSheetChecked(formName, { ...note, Status: CANCELLED_STATUS }, SHEET_CANCEL_TIMEOUT_MS);
+        })
+      );
+      if (cancelled.includes(false)) console.error(`[register] refused ref ${ref} still has sheet rows that do not say so`);
+    },
+  };
 }
 
 /** Whether anything holds this registration. When checkin_people does, the
  *  visitor need not wait for the sheet: after() keeps the function alive until
  *  the rows are written. Otherwise the sheet is the only record, so wait. When
- *  neither does, a check-in insert that landed late is removed: the visitor is
- *  told they are not registered, and their next try must not find it. */
-async function isRecorded(ref: string, inCheckin: boolean, sheetRows: Promise<boolean>): Promise<boolean> {
+ *  neither does, whatever did land is taken back: the visitor is told they are
+ *  not registered, and their next try starts over. */
+async function isRecorded(ref: string, inCheckin: boolean, sheet: SheetWrite): Promise<boolean> {
   if (inCheckin) {
-    after(() => sheetRows);
+    after(() => sheet.saved);
     return true;
   }
-  if (await sheetRows) return true;
-  await deleteCheckinPeople(ref);
+  if (await sheet.saved) return true;
+  await Promise.all([deleteCheckinPeople(ref), sheet.cancel()]);
   return false;
 }
 
@@ -142,12 +169,11 @@ function parsePaymentMethod(body: unknown): PaymentMethod | null {
 // so the page can show what to send and the memo to use. Nobody has proven
 // they own contactEmail, the same risk as the free youth path, so the same
 // per-address daily cap (own key) decides whether `emailed` is sealed.
-// `logRows` writes the track's own sheet row(s) with the reference and resolves
-// to whether they landed.
+// `logRows` writes the track's own sheet row(s) with the reference.
 async function confirmByZelle(
   summary: RegistrationSummary,
   sealedRegistrants: RegistrationSummary["registrants"],
-  logRows: (zelleRef: string) => Promise<boolean>
+  logRows: (zelleRef: string) => SheetWrite
 ): Promise<Response> {
   const capKey = confirmCapKey("zelle-confirm", summary.contactEmail);
   const emailed = !!process.env.RESEND_API_KEY && rateLimit(capKey, YOUTH_CONFIRM_MAX, DAY_MS);
@@ -530,7 +556,7 @@ export async function POST(request: Request) {
       },
     });
 
-    return NextResponse.json(checkoutResponseBody(session));
+    return NextResponse.json({ ...checkoutResponseBody(session), sessionId: session.id });
   } catch (err) {
     return turnAway(`Stripe session failed (${stripeErrorLabel(err)})`, 500, "Failed to create checkout session");
   }

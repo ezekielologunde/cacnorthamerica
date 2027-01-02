@@ -92,7 +92,7 @@ let stripeError = null; // what it throws, when set
 globalThis.__fakeStripe = {
   checkout: { sessions: { create: async (params) => {
     if (stripeDown) throw stripeError ?? new Error("fake Stripe outage");
-    created.push(params); return { url: "https://checkout.invalid/s" };
+    created.push(params); return { id: `cs_test_${created.length}`, url: "https://checkout.invalid/s" };
   } } },
 };
 const rows = [];
@@ -233,6 +233,8 @@ check("adult pricing and processing fee unchanged by the new fields",
   adultMeta?.totalAmountCents === 2 * adultParams.line_items[0].price_data.unit_amount &&
   adultParams.metadata.subtotal_cents === String(adultMeta.totalAmountCents) && adultParams.line_items.length === 3 &&
   adultParams.line_items.at(-1).price_data.product_data.name === "Processing fee");
+
+check("the adult card reply names the Stripe session, so only its own confirmation clears the kept answers", adultPaid.body.sessionId === "cs_test_1");
 
 // Group mode is names-only: meals / allergies sent anyway are ignored.
 created.length = 0;
@@ -673,7 +675,13 @@ for (const p of PATHS) {
 dbFailTable = "checkin_people"; sheetMode = "half"; reset();
 const half = await post(youth([kid(6), kid(22)], { contactEmail: "half@example.com", paymentMethod: "zelle" }));
 check("with check-in down, a family with one person's sheet row lost is refused, not confirmed",
-  half.status === 503 && rows.length === 1 && emails.length === 0 && dbDeletes.length === 2);
+  half.status === 503 && emails.length === 0 && dbDeletes.length === 2);
+const [landed, note] = rows;
+const noteHas = Object.entries(note ?? {}).filter(([k, v]) => v && k !== "formName").map(([k]) => k).sort().join();
+check("the row that did land is followed by one saying to ignore it, without care details, meals or amounts",
+  rows.length === 2 && landed.Name === "Kid Age6" && note.formName === landed.formName && /^NOT REGISTERED/.test(note.Status) &&
+  note["Check-in Code"] === landed["Check-in Code"] && Object.keys(note).join() === Object.keys(landed).join() &&
+  noteHas === "Check-in Code,Contact Email,Contact Name,Name,Ref,Status,Zelle Reference");
 
 // A save that failed sent no email, so it uses none of the address's daily ones.
 for (const p of PATHS.filter((x) => x.emailed)) {

@@ -99,7 +99,10 @@ export class RegisterSubmitError extends Error {
 }
 
 /** The next page: Stripe's embedded checkout, or a link to Stripe or the confirmation. */
-export type RegisterReply = { clientSecret: string } | { checkoutUrl: string };
+export type RegisterReply = ({ clientSecret: string } | { checkoutUrl: string }) & {
+  /** Adult card payments: the Stripe session these answers are paid with. */
+  sessionId?: string;
+};
 
 function readReply(status: number, json: Record<string, unknown>, paying: Paying): RegisterReply {
   const fail = (kind: Exclude<SubmitErrorKind, "answer" | "not-saved" | "repeat">) => new RegisterSubmitError(kind, messageFor(kind, paying));
@@ -117,8 +120,9 @@ function readReply(status: number, json: Record<string, unknown>, paying: Paying
     if (own) throw new RegisterSubmitError("answer", own);
     throw fail("refused");
   }
-  if (typeof json.clientSecret === "string" && json.clientSecret) return { clientSecret: json.clientSecret };
-  if (typeof json.checkoutUrl === "string" && json.checkoutUrl) return { checkoutUrl: json.checkoutUrl };
+  const session = typeof json.sessionId === "string" ? { sessionId: json.sessionId } : {};
+  if (typeof json.clientSecret === "string" && json.clientSecret) return { clientSecret: json.clientSecret, ...session };
+  if (typeof json.checkoutUrl === "string" && json.checkoutUrl) return { checkoutUrl: json.checkoutUrl, ...session };
   throw fail("no-link");
 }
 

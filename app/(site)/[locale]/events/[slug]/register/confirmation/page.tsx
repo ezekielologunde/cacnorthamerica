@@ -98,7 +98,7 @@ export default async function RegisterConfirmationPage({
   return (
     <main id="main-content">
       {/* Only the adult form keeps a draft; a youth registration must not clear it. */}
-      {isPaid && !summary.youth && <ClearPaidDraft year={cy.year} />}
+      {isPaid && payment === "card" && sessionId && !summary.youth && <ClearPaidDraft year={cy.year} session={sessionId} />}
       <Nav heroDark />
       <section style={{ background: "var(--ink)", padding: "150px clamp(20px,5vw,64px) 100px", textAlign: "center" }}>
         {awaitingZelle ? (
