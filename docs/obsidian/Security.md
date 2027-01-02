@@ -37,7 +37,7 @@ and are admin-read only. Details in [[Database]].
 - `lib/rateLimit.ts`, `lib/spam.ts`, honeypot (PR #46). `/api/serve` keeps the
   contact route's order: rate limit, form header, honeypot, Turnstile,
   validation ([[Architecture]]).
-- Per-address email caps: Zelle registration confirmation 3/day; serve
+- Per-address email caps: Zelle and bank deposit registration confirmations 3/day together; serve
   confirmation 1/day ([[Architecture]]).
 - Prices are recomputed server-side; the client never sets the charged amount
   (`lib/processingFee.ts`, [[Architecture]]).
