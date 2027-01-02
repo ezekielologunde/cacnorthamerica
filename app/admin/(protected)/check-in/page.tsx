@@ -1,5 +1,6 @@
+import { bankDeposit } from "@/lib/registrationInfo";
 import { requireAdmin } from "@/lib/supabase/require-admin";
-import { checkInPerson, markZellePaid, undoCheckIn } from "./actions";
+import { checkInPerson, markPaymentReceived, undoCheckIn } from "./actions";
 import Link from "next/link";
 import ActionButton from "@/components/admin/ActionButton";
 import {
@@ -67,7 +68,8 @@ function HiddenSearch({ q, year }: { q: string; year: string }) {
  *  be loaded, undefined for anyone older. */
 function PersonCard({ person, q, year, codeShared, care }: { person: PersonRow; q: string; year: string; codeShared: boolean; care?: ChildCareRecord | null | "error" }) {
   const paid = person.payment_status === "paid";
-  const awaitingZelle = person.payment_status === "awaiting_zelle";
+  const byDeposit = person.payment_status === "awaiting_deposit";
+  const awaiting = byDeposit || person.payment_status === "awaiting_zelle";
   const church = [person.church_name, person.dcc && `DCC: ${person.dcc}`].filter(Boolean).join(" · ");
 
   return (
@@ -95,19 +97,26 @@ function PersonCard({ person, q, year, codeShared, care }: { person: PersonRow; 
         <span>
           <span style={{
             display: "inline-block", borderRadius: 20, fontSize: 12, fontWeight: 700, padding: "2px 10px",
-            background: paid ? GREEN_BG : awaitingZelle ? AMBER_BG : "rgba(18,20,30,0.07)",
-            color: paid ? GREEN : awaitingZelle ? AMBER : "var(--ink-soft)",
+            background: paid ? GREEN_BG : awaiting ? AMBER_BG : "rgba(18,20,30,0.07)",
+            color: paid ? GREEN : awaiting ? AMBER : "var(--ink-soft)",
           }}>
-            {paid ? "Paid" : awaitingZelle ? "Awaiting Zelle payment" : "Free (email unverified)"}
+            {paid ? "Paid" : awaiting ? byDeposit ? "Awaiting bank deposit" : "Awaiting Zelle payment" : "Free (email unverified)"}
           </span>
         </span>
-        {person.zelle_ref && <span>Zelle reference: <strong>{person.zelle_ref}</strong></span>}
+        {person.zelle_ref && <span>{person.zelle_ref.startsWith("DEP-") ? "Deposit" : "Zelle"} reference: <strong>{person.zelle_ref}</strong></span>}
       </div>
 
-      {awaitingZelle && (
+      {awaiting && (
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap", background: AMBER_BG, borderRadius: 8, padding: "10px 14px", margin: "0 0 14px" }}>
-          <span style={{ fontSize: 15, fontWeight: 700, color: AMBER }}>Payment not received yet</span>
-          <form action={markZellePaid.bind(null, person.id)}>
+          <span style={{ fontSize: 15, fontWeight: 700, color: AMBER }}>
+            Payment not received yet
+            {byDeposit && (
+              <span style={{ display: "block", fontSize: 14, fontWeight: 500, marginTop: 2 }}>
+                Receipts are emailed to {bankDeposit.receiptEmail}. Match the reference, name and amount before marking it paid.
+              </span>
+            )}
+          </span>
+          <form action={markPaymentReceived.bind(null, person.id)}>
             <HiddenSearch q={q} year={year} />
             <ActionButton style={{
               background: "white", color: AMBER, border: "1px solid #f0c36d",

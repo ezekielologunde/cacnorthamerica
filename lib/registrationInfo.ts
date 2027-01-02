@@ -2,7 +2,7 @@
 // payment-options}.ts during the Phase G data merge (2026-09) -- purely
 // informational copy shown alongside the register form. Zelle is listed
 // first: it is the recommended way to pay (no card fee) and the forms'
-// default paymentMethod (app/api/register/route.ts, confirmByZelle). The
+// default paymentMethod (app/api/register/route.ts, confirmByTransfer). The
 // Zelle entry is the single source of the Zelle address for the forms, the
 // confirmation page and the email.
 
@@ -16,6 +16,21 @@ export const registrationGuidelines = {
   ],
   freeFoodNote: "Food during convention is free for all age groups.",
 };
+
+/** Where a bank deposit goes, and who gets the receipt: nobody running the site
+ *  can see the account, so the receipt is how a deposit is matched. */
+export const bankDeposit = {
+  bank: "Chase Bank",
+  accountName: "CACNA CONVENTION",
+  accountNumber: "823936908",
+  receiptEmail: "convention@cacna.org",
+};
+
+/** Opens the payer's email with the receipt message started. */
+export function depositReceiptMailto(reference: string, amountCents: number): string {
+  const body = `Deposit reference: ${reference}\nAmount: $${(amountCents / 100).toFixed(2)}\nDate of deposit: \nBranch: \n\nPlease attach a photo of your receipt.`;
+  return `mailto:${bankDeposit.receiptEmail}?subject=${encodeURIComponent(`Deposit receipt ${reference}`)}&body=${encodeURIComponent(body)}`;
+}
 
 // Distinct from the "Village Pay Off" giving account on /giving -- these
 // are the registration-specific accounts (verified against Convention's
@@ -31,5 +46,5 @@ export const paymentOptions: {
 }[] = [
   { kind: "zelle", name: "Zelle", detail: "Send to cacnaconvention@gmail.com.", copyValue: "cacnaconvention@gmail.com", copyLabel: "Copy Zelle email" },
   { kind: "card", name: "Credit / Debit Card", detail: "Pay by card during registration via Stripe." },
-  { kind: "check", name: "Check / bank deposit", detail: "Deposit directly to Chase Bank under \"CACNA CONVENTION,\" Account Number 823936908.", copyValue: "823936908", copyLabel: "Copy account number" },
+  { kind: "check", name: "Check / bank deposit", detail: `Deposit directly to ${bankDeposit.bank} under "${bankDeposit.accountName}," Account Number ${bankDeposit.accountNumber}.`, copyValue: bankDeposit.accountNumber, copyLabel: "Copy account number" },
 ];

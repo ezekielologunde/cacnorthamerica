@@ -10,6 +10,10 @@ tags: [project/cacnorthamerica]
 
 Related: [[Project]] · [[Decisions]] · [[Features]] · [[Payments]] · [[Security]]
 
+## 2027-01-02: Pay a convention registration by bank deposit
+- Both convention forms offer "Bank deposit" next to Zelle and card, with no fee. The next page and the email show the amount, the Chase account, a `DEP-` reference and a request to email a photo of the receipt ([[Architecture]]).
+- The check-in page shows "Awaiting bank deposit" with the same Mark registration paid button. Needs migration 0030 before the deploy.
+
 ## 2027-01-02: Ask before registering the same person twice
 - If someone on a pilgrimage registration is already registered for that edition with the same email address, the form says so before anything is saved and offers "Register anyway" (`lib/repeatRegistration.ts`). If the lookup fails, the registration goes ahead.
 - The two convention forms do the same, across both forms, before child care details are saved or a card payment page opens. A card registration counts once it is paid: the Stripe webhook now writes the check-in rows before the staff sheet, so a sheet outage no longer hides a paid person.

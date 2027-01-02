@@ -246,6 +246,12 @@ subtotal (2.9% + 30c); bank (ACH) fee likewise, capped. See [[Payments]].
 No card fee; forms default to Zelle; staff confirm receipt by memo reference
 on `/admin/check-in`. See [[Payments]].
 
+## Bank deposit is matched by receipt (2027-01-02)
+
+The owner cannot see the Chase account, so a deposit registration is matched by
+the emailed receipt and its `DEP-` reference. Chosen over online bank debit
+(Stripe ACH): no fee, and nothing that can fail days later.
+
 ## Recurring gifts ship dark (PRs #129-#133)
 
 Recurring code merged in five PRs but stays off until the server-only

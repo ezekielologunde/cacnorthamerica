@@ -58,10 +58,10 @@ const REGISTRATION: SearchItem[] = conventionYears.flatMap((cy) => {
   return [
     {
       title: `Register for CACNA ${cy.year}`,
-      desc: `Adult (30+) registration for the ${cy.year} Annual Convention, pay by Zelle or card`,
+      desc: `Adult (30+) registration for the ${cy.year} Annual Convention, pay by Zelle, card or bank deposit`,
       href: url,
       tag: "Event" as const,
-      keywords: `register registration sign up adult pay zelle card fee price rate ${cy.year} convention check-in code`,
+      keywords: `register registration sign up adult pay zelle card bank deposit check chase fee price rate ${cy.year} convention check-in code`,
     },
     {
       title: `Youth & Child Registration ${cy.year}`,

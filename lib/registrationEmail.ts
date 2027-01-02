@@ -2,7 +2,7 @@ import { GIFT_LINE_LABEL, giftOf } from "@/lib/registrationGift";
 import { Resend } from "resend";
 import { escapeHtml } from "@/lib/html";
 import { emailShell, emailCard, sender } from "@/lib/email";
-import { paymentOptions } from "@/lib/registrationInfo";
+import { bankDeposit, paymentOptions } from "@/lib/registrationInfo";
 import type { RegistrationSummary } from "@/lib/checkoutSummary";
 import { conventionYears, type RegistrantCategory } from "@/lib/conventions";
 import { describeMeals, describeYouthRegistrant } from "@/lib/youthRegistration";
@@ -14,8 +14,12 @@ const CATEGORY_LABEL: Record<RegistrantCategory, string> = {
   child: "Child",
 };
 
-function buildHtml(summary: RegistrationSummary, confirmationUrl: string, isPaid: boolean, processingFeeCents: number, zelleRef?: string): string {
-  const statusLabel = zelleRef ? "Awaiting payment" : summary.isComplimentary ? "Complimentary" : isPaid ? "Paid" : "Pending";
+/** A registration paid after it is made: how, and the reference to put on it. */
+type Transfer = { method: "zelle" | "deposit"; reference: string };
+
+function buildHtml(summary: RegistrationSummary, confirmationUrl: string, isPaid: boolean, processingFeeCents: number, transfer?: Transfer): string {
+  const byDeposit = transfer?.method === "deposit";
+  const statusLabel = transfer ? "Awaiting payment" : summary.isComplimentary ? "Complimentary" : isPaid ? "Paid" : "Pending";
   const dollars = (cents: number) => `$${(cents / 100).toFixed(2)}`;
   const gift = giftOf(summary);
   const totalLabel = dollars(summary.totalAmountCents + processingFeeCents + gift);
@@ -45,29 +49,37 @@ function buildHtml(summary: RegistrationSummary, confirmationUrl: string, isPaid
     })
     .join("");
 
-  // Registered by Zelle: what to send, where (paymentOptions' Zelle entry,
-  // never a second copy of the address) and the memo reference, instead of
-  // the generic options. No processing fee on Zelle, so the amount due is
-  // the subtotal.
+  // Registered by Zelle or bank deposit: what to send, where
+  // (lib/registrationInfo.ts, never a second copy of the details) and the
+  // reference, instead of the generic options. Neither has a processing fee,
+  // so the amount due is the subtotal.
   const zelle = paymentOptions.find((o) => o.kind === "zelle");
   const label = (text: string) => `<p style="margin:0 0 4px;font-size:10.5px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:#5f5e5a">${text}</p>`;
-  const zelleBlock = zelleRef && zelle
+  const value = (html: string) => `<p style="margin:0 0 14px;font-size:15px;font-weight:700;color:#12141E;word-break:break-word">${html}</p>`;
+  const sendTo = byDeposit
+    ? `${label(`Deposit it at a ${bankDeposit.bank} branch`)}
+        ${value(`Account name: ${escapeHtml(bankDeposit.accountName)}<br>Account number: ${escapeHtml(bankDeposit.accountNumber)}`)}`
+    : `${label("Send to")}
+        ${value(escapeHtml(zelle?.copyValue ?? zelle?.detail ?? ""))}`;
+  const nextStep = byDeposit
+    ? `Write this reference on the deposit slip or check, then <strong>reply to this email with a photo of the receipt</strong> and the date, amount and branch of the deposit. We can't confirm your payment without it. Your spot is held and your check-in codes above work now.`
+    : "Put this reference in the Zelle memo exactly as shown: we match payments to the reference. Your spot is held and your check-in codes above work now; staff confirm your payment when the Zelle arrives.";
+  const transferBlock = transfer
     ? `<div style="padding-top:20px">
-      <h2 style="font-size:14px;font-weight:800;color:#12141E;margin:0 0 12px;text-transform:uppercase;letter-spacing:1.2px">Send your payment by Zelle</h2>
+      <h2 style="font-size:14px;font-weight:800;color:#12141E;margin:0 0 12px;text-transform:uppercase;letter-spacing:1.2px">${byDeposit ? "Make your bank deposit" : "Send your payment by Zelle"}</h2>
       <div style="background:#fff;border:1px solid #ECE9E4;border-radius:16px;padding:20px 22px">
         ${label("Amount due")}
         <p style="margin:0 0 14px;font-size:22px;font-weight:800;color:#12141E">${dollars(summary.totalAmountCents)}</p>
-        ${label("Send to")}
-        <p style="margin:0 0 14px;font-size:15px;font-weight:700;color:#12141E;word-break:break-all">${escapeHtml(zelle.copyValue ?? zelle.detail)}</p>
-        ${label("Put this in the Zelle memo")}
-        <div style="display:inline-block;font-family:Consolas,Menlo,'Courier New',monospace;font-size:24px;line-height:1.2;font-weight:700;color:#12141E;letter-spacing:3px;padding:4px 10px;background:#FFF4DC;border:1px solid #F2D9A6;border-radius:8px;word-break:break-all">${escapeHtml(zelleRef)}</div>
-        <p style="margin:12px 0 0;font-size:13.5px;line-height:1.55;color:#5f5e5a">Put this reference in the Zelle memo exactly as shown: we match payments to the reference. Your spot is held and your check-in codes above work now; staff confirm your payment when the Zelle arrives.</p>
+        ${sendTo}
+        ${label(byDeposit ? "Your deposit reference" : "Put this in the Zelle memo")}
+        <div style="display:inline-block;font-family:Consolas,Menlo,'Courier New',monospace;font-size:24px;line-height:1.2;font-weight:700;color:#12141E;letter-spacing:3px;padding:4px 10px;background:#FFF4DC;border:1px solid #F2D9A6;border-radius:8px;word-break:break-all">${escapeHtml(transfer.reference)}</div>
+        <p style="margin:12px 0 0;font-size:13.5px;line-height:1.55;color:#5f5e5a">${nextStep}</p>
       </div>
     </div>`
     : "";
 
   // Nothing to pay once paid or on a $0 registration, so no payment options.
-  const paymentBlock = zelleBlock ? zelleBlock : isPaid && summary.totalAmountCents > 0
+  const paymentBlock = transferBlock ? transferBlock : isPaid && summary.totalAmountCents > 0
     ? `<p style="padding-top:20px;margin:0;font-size:14px;line-height:1.55;color:#12141E">Your payment is received. There is nothing more to send.</p>`
     : summary.totalAmountCents > 0
     ? `<div style="padding-top:20px">
@@ -93,9 +105,9 @@ function buildHtml(summary: RegistrationSummary, confirmationUrl: string, isPaid
     ${paymentBlock}`;
 
   return emailShell({
-    heading: zelleRef ? `Registration received for CACNA ${summary.year}` : `You're registered for CACNA ${summary.year}!`,
-    subheading: zelleRef
-      ? `Hi ${escapeHtml(summary.contactName)}, your spot is held. Now send your payment by Zelle with the reference below.`
+    heading: transfer ? `Registration received for CACNA ${summary.year}` : `You're registered for CACNA ${summary.year}!`,
+    subheading: transfer
+      ? `Hi ${escapeHtml(summary.contactName)}, your spot is held. Now ${byDeposit ? "make your bank deposit" : "send your payment by Zelle"} with the reference below.`
       : `Hi ${escapeHtml(summary.contactName)}, we've received your registration. Details are below.`,
     bodyHtml,
     ctaHref: confirmationUrl,
@@ -120,10 +132,10 @@ export async function sendRegistrationConfirmationEmail(
   idempotencyKey?: string,
   /** Processing fee charged on top of summary.totalAmountCents (the subtotal). */
   processingFeeCents = 0,
-  /** Set for a Zelle registration (POST /api/register, confirmByZelle):
-   *  status "Awaiting payment", amount due, the Zelle recipient and the memo
-   *  reference. Absent, the email is exactly as before. */
-  zelle?: { zelleRef: string }
+  /** Set for a Zelle or bank deposit registration (POST /api/register,
+   *  confirmByTransfer): status "Awaiting payment", amount due, where to send
+   *  it and the reference. */
+  transfer?: Transfer
 ): Promise<boolean> {
   const key = process.env.RESEND_API_KEY;
   if (!key) return true;
@@ -133,8 +145,8 @@ export async function sendRegistrationConfirmationEmail(
     const { error } = await resend.emails.send({
       ...sender("convention"),
       to: summary.contactEmail,
-      subject: zelle ? `Registration received for CACNA ${summary.year}: send your Zelle payment` : `You're registered for CACNA ${summary.year}!`,
-      html: buildHtml(summary, confirmationUrl, isPaid, processingFeeCents, zelle?.zelleRef),
+      subject: transfer ? `Registration received for CACNA ${summary.year}: ${transfer.method === "deposit" ? "make your bank deposit" : "send your Zelle payment"}` : `You're registered for CACNA ${summary.year}!`,
+      html: buildHtml(summary, confirmationUrl, isPaid, processingFeeCents, transfer),
     }, idempotencyKey ? { idempotencyKey } : undefined);
     if (error) {
       console.error("[registration email] Resend error:", error);

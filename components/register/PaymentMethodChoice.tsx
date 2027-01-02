@@ -6,18 +6,20 @@ import type { CSSProperties } from "react";
 // something is owed. Zelle is first and the default: it carries no card
 // processing fee. The value goes to POST /api/register as paymentMethod.
 
-export type PaymentMethod = "zelle" | "card";
+export type PaymentMethod = "zelle" | "card" | "deposit";
 
 export const DEFAULT_PAYMENT_METHOD: PaymentMethod = "zelle";
 
 const CHOICES: { value: PaymentMethod; title: string; body: string }[] = [
   { value: "zelle", title: "Zelle (recommended)", body: "No card fee. Send the amount to our Zelle after you register." },
   { value: "card", title: "Card", body: "Visa, Mastercard and others, with a small processing fee." },
+  { value: "deposit", title: "Bank deposit", body: "No card fee. After you register, deposit the amount at a Chase branch and email us the receipt." },
 ];
 
 /** Submit button text for a paid registration. */
 export function paidSubmitLabel(method: PaymentMethod): string {
-  return method === "zelle" ? "Register and pay by Zelle" : "Continue to card payment";
+  if (method === "card") return "Continue to card payment";
+  return method === "zelle" ? "Register and pay by Zelle" : "Register and pay by bank deposit";
 }
 
 export function PaymentMethodChoice({
@@ -57,15 +59,15 @@ export function PaymentMethodChoice({
   );
 }
 
-/** Sticky-bar total when paying by Zelle: the subtotal, with no fee line. */
-export function ZelleTotal({ subtotalCents }: { subtotalCents: number }) {
+/** Sticky-bar total when paying by Zelle or bank deposit: the subtotal, with no fee line. */
+export function NoFeeTotal({ subtotalCents, method }: { subtotalCents: number; method: PaymentMethod }) {
   return (
     <div aria-live="polite">
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
         <span style={{ fontSize: 13, fontWeight: 700, letterSpacing: "1px", textTransform: "uppercase", color: "var(--ink-soft)" }}>Total</span>
         <span style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: 20, color: "var(--ink)" }}>{`$${(subtotalCents / 100).toFixed(2)}`}</span>
       </div>
-      <p style={{ fontSize: 12.5, color: "var(--ink-soft)", margin: "6px 0 0" }}>No card fee with Zelle.</p>
+      <p style={{ fontSize: 12.5, color: "var(--ink-soft)", margin: "6px 0 0" }}>{`No card fee with ${method === "zelle" ? "Zelle" : "a bank deposit"}.`}</p>
     </div>
   );
 }

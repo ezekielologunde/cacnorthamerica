@@ -177,7 +177,7 @@ export default async function RegisterPage({ params }: { params: Promise<{ local
           <div>
             <h2 style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: "clamp(22px,3vw,30px)", color: "var(--ink)", margin: "0 0 16px" }}>{t("paymentOptionsHeading")}</h2>
             <p style={{ margin: "0 0 4px", fontSize: 14.5, lineHeight: 1.6, color: "var(--ink)" }}>
-              The form takes Zelle or card. To pay by bank deposit or check, contact us first:
+              Choose Zelle, card or bank deposit on the form. For Zelle or a deposit, register first: the next page gives you a reference to put on your payment. Questions about paying? Contact us:
             </p>
             <div style={{ marginBottom: 12 }}><ContactHelp /></div>
             <PaymentOptions />

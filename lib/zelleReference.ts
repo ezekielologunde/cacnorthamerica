@@ -48,6 +48,16 @@ export function zelleReferenceFor(ref: string): string {
   return `ZEL-${code}`;
 }
 
+/** The bank deposit reference for registration `ref`: the same code, "DEP-"
+ *  first, so staff can tell from it which account to look in. */
+export function depositReferenceFor(ref: string): string {
+  return zelleReferenceFor(ref).replace("ZEL-", "DEP-");
+}
+
+export function isWellFormedDepositReference(value: unknown): value is string {
+  return typeof value === "string" && value.startsWith("DEP-") && ZELLE_REFERENCE_RE.test(value.replace("DEP-", "ZEL-"));
+}
+
 /** Whether `value` is a Zelle reference in canonical form (as printed). */
 export function isWellFormedZelleReference(value: unknown): value is string {
   return typeof value === "string" && ZELLE_REFERENCE_RE.test(value);

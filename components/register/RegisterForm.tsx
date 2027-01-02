@@ -9,7 +9,7 @@ import { FeeBreakdown } from "@/components/checkout/FeeBreakdown";
 import { WhoSwitch } from "@/components/register/WhoSwitch";
 import { GiftChoice } from "@/components/register/GiftChoice";
 import { GIFT_LINE_LABEL } from "@/lib/registrationGift";
-import { DEFAULT_PAYMENT_METHOD, PaymentMethodChoice, ZelleTotal, paidSubmitLabel, type PaymentMethod } from "@/components/register/PaymentMethodChoice";
+import { DEFAULT_PAYMENT_METHOD, NoFeeTotal, PaymentMethodChoice, paidSubmitLabel, type PaymentMethod } from "@/components/register/PaymentMethodChoice";
 import { MAX_ALLERGIES_LENGTH, MEAL_SLOTS, mealSlotLabel, type MealSlot } from "@/lib/youthRegistration";
 import { EMPTY_DRAFT, cardPageShown, clearDraft, loadDraft, mayHaveArrived, saveDraft, type RegistrationDraft } from "@/lib/registrationDraft";
 import { EARLIER_MAYBE_ARRIVED } from "@/lib/registrationSubmit";
@@ -509,14 +509,14 @@ export function RegisterForm({
           .reg-sticky); on a phone it sits at the end of the form. The total is
           computed from the same tiers the server re-prices with, so what is
           shown here is what Stripe will charge, plus the disclosed processing
-          fee (or, paying by Zelle, the subtotal with no fee). */}
+          fee (or, by Zelle or bank deposit, the subtotal with no fee). */}
       <div className="reg-sticky">
         <span style={{ display: "block", fontSize: 13.5, fontWeight: 700, color: "var(--ink-soft)", marginBottom: 6 }} aria-live="polite">
           {registrants.length} {registrants.length === 1 ? "registrant" : "registrants"}
         </span>
         <div style={{ marginBottom: 10 }}>
-          {total > 0 && paymentMethod === "zelle" ? (
-            <ZelleTotal subtotalCents={total} />
+          {total > 0 && paymentMethod !== "card" ? (
+            <NoFeeTotal subtotalCents={total} method={paymentMethod} />
           ) : total > 0 ? (
             <FeeBreakdown subtotalCents={total} extraLabel={GIFT_LINE_LABEL} extraCents={gift} />
           ) : (

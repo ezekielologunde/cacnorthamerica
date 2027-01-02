@@ -10,7 +10,7 @@ import { sealRegistrationToken } from "@/lib/registrationToken";
 import { checkinCodesFor, checkinCodeSheetCell } from "@/lib/checkinCode";
 import { deleteCheckinPeople, recordCheckinPeople, registeredNames } from "@/lib/checkinStore";
 import { repeatedNames } from "@/lib/repeatRegistration";
-import { zelleReferenceFor } from "@/lib/zelleReference";
+import { depositReferenceFor, zelleReferenceFor } from "@/lib/zelleReference";
 import { sendRegistrationConfirmationEmail } from "@/lib/registrationEmail";
 import { FORM_HEADER, HONEYPOT_FIELD, looksLikeSpam } from "@/lib/spam";
 import { TURNSTILE_ERROR, checkTurnstile } from "@/lib/turnstile";
@@ -40,7 +40,7 @@ type RegisterRequestBody = {
   paymentMethod?: PaymentMethod;
 };
 
-type PaymentMethod = "zelle" | "card";
+type PaymentMethod = "zelle" | "card" | "deposit";
 
 const VALID_CATEGORIES: RegistrantCategory[] = ["adult", "young_adult", "child"];
 const VALID_REGISTRATION_TYPES: RegisterRequestBody["registrationType"][] = ["individual", "group"];
@@ -56,8 +56,13 @@ const dollars = (cents: number) => `$${(cents / 100).toFixed(2)}`;
 /** How long a sheet row may take. The Apps Script writes one row at a time, so
  *  a 30-person registration needs most of this. */
 const SHEET_TIMEOUT_MS = 20_000;
-/** Sheet Status for a Zelle registration until staff mark it paid. */
-const ZELLE_STATUS = "awaiting Zelle (unverified email)";
+/** The two ways to pay after registering. `status` is the sheet's until staff
+ *  mark the registration paid. */
+const TRANSFERS = {
+  zelle: { status: "awaiting Zelle (unverified email)", checkin: "awaiting_zelle", column: "Zelle Reference", referenceFor: zelleReferenceFor },
+  deposit: { status: "awaiting bank deposit (unverified email)", checkin: "awaiting_deposit", column: "Deposit Reference", referenceFor: depositReferenceFor },
+} as const;
+type TransferMethod = keyof typeof TRANSFERS;
 
 // Every turned-away request logs one line saying why, from a fixed list: never
 // anything the visitor typed (an error message can repeat it) and no IP.
@@ -90,7 +95,7 @@ type SheetWrite = {
 
 // What a cancelling row repeats, so staff can tell which row it is about. The
 // rest stays blank: no second copy of anyone's details, no amount to add up.
-const CANCEL_KEEPS = new Set(["Ref", "Name", "Registrants", "Contact Name", "Contact Email", "Zelle Reference", "Check-in Code"]);
+const CANCEL_KEEPS = new Set(["Ref", "Name", "Registrants", "Contact Name", "Contact Email", "Zelle Reference", "Deposit Reference", "Check-in Code"]);
 const CANCELLED_STATUS = "NOT REGISTERED: the site could not save this in full and asked them to try again. Ignore the row with this check-in code.";
 
 /** Writes a registration's sheet rows in parallel. The sheet can only be added
@@ -155,44 +160,48 @@ async function askAboutRepeats(summary: RegistrationSummary, body: unknown): Pro
   );
 }
 
+const PAYMENT_METHOD_ERROR = "paymentMethod must be 'zelle', 'card' or 'deposit'";
+
 /** The body's paymentMethod ("card" when absent), or null if it is invalid. */
 function parsePaymentMethod(body: unknown): PaymentMethod | null {
   const value = (body as Record<string, unknown>).paymentMethod;
   if (value === undefined) return "card";
-  return value === "zelle" || value === "card" ? value : null;
+  return value === "zelle" || value === "card" || value === "deposit" ? value : null;
 }
 
-// Zelle (either track, total > 0): no Stripe session and no processing fee,
+// Zelle or bank deposit (either track, total > 0): no Stripe session and no processing fee,
 // so the amount due is the subtotal. Like the free paths, the visitor goes
 // straight to a confirmation page carrying a sealed token, here with
-// pay: "zelle" and the registration's Zelle reference (lib/zelleReference.ts)
-// so the page can show what to send and the memo to use. Nobody has proven
+// pay and the registration's reference (lib/zelleReference.ts)
+// so the page can show what to send and the reference to put on it. Nobody has proven
 // they own contactEmail, the same risk as the free youth path, so the same
 // per-address daily cap (own key) decides whether `emailed` is sealed.
-// `logRows` writes the track's own sheet row(s) with the reference.
-async function confirmByZelle(
+// `logRows` writes the track's own sheet row(s) with the status and reference.
+async function confirmByTransfer(
+  method: TransferMethod,
   summary: RegistrationSummary,
   sealedRegistrants: RegistrationSummary["registrants"],
-  logRows: (zelleRef: string) => SheetWrite
+  logRows: (status: string, referenceColumn: Record<string, string>) => SheetWrite
 ): Promise<Response> {
-  const capKey = confirmCapKey("zelle-confirm", summary.contactEmail);
+  const transfer = TRANSFERS[method];
+  const capKey = confirmCapKey("transfer-confirm", summary.contactEmail);
   const emailed = !!process.env.RESEND_API_KEY && rateLimit(capKey, YOUTH_CONFIRM_MAX, DAY_MS);
-  let zelleRef: string;
+  let reference: string;
   let token: string;
   try {
-    zelleRef = zelleReferenceFor(summary.ref);
+    reference = transfer.referenceFor(summary.ref);
     token = sealRegistrationToken({
       ...summary,
       registrants: sealedRegistrants,
-      pay: "zelle",
-      zelleRef,
+      pay: method,
+      ...(method === "zelle" ? { zelleRef: reference } : { depositRef: reference }),
       ...(emailed ? { emailed: true } : {}),
     });
   } catch {
     return turnAway("confirmation link not sealed", 500, "Registration is temporarily unavailable");
   }
-  const sheetRows = logRows(zelleRef);
-  const inCheckin = await recordCheckinPeople(summary, { paymentStatus: "awaiting_zelle", zelleRef });
+  const sheetRows = logRows(transfer.status, { [transfer.column]: reference });
+  const inCheckin = await recordCheckinPeople(summary, { paymentStatus: transfer.checkin, zelleRef: reference });
   if (!(await isRecorded(summary.ref, inCheckin, sheetRows))) {
     if (emailed) refundRateLimit(capKey); // no email goes out
     return notSaved();
@@ -201,8 +210,8 @@ async function confirmByZelle(
   if (emailed) {
     // Awaited like the free youth path so the function cannot be suspended
     // mid-send. The helper never throws; a failed send is only logged.
-    const sent = await sendRegistrationConfirmationEmail(summary, checkoutUrl, false, undefined, 0, { zelleRef });
-    if (!sent) console.error(`[register] Zelle confirmation email failed for ref ${summary.ref}`);
+    const sent = await sendRegistrationConfirmationEmail(summary, checkoutUrl, false, undefined, 0, { method, reference });
+    if (!sent) console.error(`[register] ${method} confirmation email failed for ref ${summary.ref}`);
   }
   return NextResponse.json({ checkoutUrl });
 }
@@ -280,7 +289,7 @@ function validateRequestBody(body: unknown): string | null {
     return "isComplimentary must be a boolean";
   }
   if (parsePaymentMethod(b) === null) {
-    return "paymentMethod must be 'zelle' or 'card'";
+    return PAYMENT_METHOD_ERROR;
   }
   return null;
 }
@@ -484,11 +493,13 @@ export async function POST(request: Request) {
     return NextResponse.json({ checkoutUrl });
   }
 
-  if (parsePaymentMethod(body) === "zelle") {
-    return confirmByZelle(
+  const paymentMethod = parsePaymentMethod(body);
+  if (paymentMethod === "zelle" || paymentMethod === "deposit") {
+    return confirmByTransfer(
+      paymentMethod,
       summary,
       summary.registrants.map((r) => ({ n: r.n, c: r.c, ...(r.m !== undefined ? { m: r.m } : {}) })),
-      (zelleRef) => writeSheetRows(ref, `Registration — CACNA ${cy.year}`, [{
+      (status, referenceColumn) => writeSheetRows(ref, `Registration — CACNA ${cy.year}`, [{
         "Registration Type": body.registrationType,
         "Church Name": body.churchName ?? "",
         "Contact Name": body.contactName,
@@ -499,10 +510,10 @@ export async function POST(request: Request) {
         "Processing Fee": dollars(0),
         "Amount Charged": "",
         "Stripe Session": "",
-        "Status": ZELLE_STATUS,
+        "Status": status,
         ...adultSheetExtras(summary, cy.startIso),
         // New columns go before "Check-in Code" so it stays last.
-        "Zelle Reference": zelleRef,
+        ...referenceColumn,
         "Check-in Code": checkinCodeSheetCell(summary),
       }])
     );
@@ -576,7 +587,7 @@ async function registerYouth(rawBody: unknown): Promise<Response> {
   }
   const paymentMethod = parsePaymentMethod(rawBody);
   if (paymentMethod === null) {
-    return turnAway("validation: payment method", 400, "paymentMethod must be 'zelle' or 'card'");
+    return turnAway("validation: payment method", 400, PAYMENT_METHOD_ERROR);
   }
   const input = parsed.value;
   // Children's Ministry care details for everyone 12 and under
@@ -666,7 +677,7 @@ async function registerYouth(rawBody: unknown): Promise<Response> {
   // convention_year, subtotal_cents, processing_fee_cents). Checked before the
   // care details are saved, so this refusal leaves no care rows behind.
   const encoded = encodeSummary(summary);
-  if (totalAmountCents > 0 && paymentMethod !== "zelle" && !fitsStripeMetadata(encoded, 4)) {
+  if (totalAmountCents > 0 && paymentMethod === "card" && !fitsStripeMetadata(encoded, 4)) {
     return turnAway(
       "too many details for Stripe",
       400,
@@ -750,21 +761,22 @@ async function registerYouth(rawBody: unknown): Promise<Response> {
     return NextResponse.json({ checkoutUrl: confirmationUrl });
   }
 
-  if (paymentMethod === "zelle") {
-    const zelleResponse = await confirmByZelle(
+  if (paymentMethod !== "card") {
+    const transferResponse = await confirmByTransfer(
+      paymentMethod,
       summary,
       summary.registrants.map((r) => ({ n: r.n, c: r.c, a: r.a, m: r.m })),
-      (zelleRef) => writeSheetRows(summary.ref, youthSheetName(cy.year), youthSheetRows(summary, {
+      (status, referenceColumn) => writeSheetRows(summary.ref, youthSheetName(cy.year), youthSheetRows(summary, {
         stripeSession: "",
-        status: ZELLE_STATUS,
+        status,
         startIso: cy.startIso,
         feeColumns: { "Processing Fee": dollars(0), "Amount Charged": "" },
-        zelleReference: zelleRef,
+        referenceColumn,
         checkinCodes: checkinCodesFor(summary),
       }))
     );
-    if (!zelleResponse.ok) await discardCare();
-    return zelleResponse;
+    if (!transferResponse.ok) await discardCare();
+    return transferResponse;
   }
 
   // Card: the metadata fit was checked above, before the care details were saved.
