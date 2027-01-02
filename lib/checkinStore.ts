@@ -2,6 +2,7 @@ import "server-only";
 import { createServiceClient } from "@/lib/supabase/server";
 import { checkinCodesFor } from "@/lib/checkinCode";
 import { conventionYears } from "@/lib/conventions";
+import { ilikeExact, sameEmail } from "@/lib/repeatRegistration";
 import { describeMeals, MAX_ALLERGIES_LENGTH } from "@/lib/youthRegistration";
 import type { RegistrationSummary } from "@/lib/checkoutSummary";
 
@@ -82,6 +83,29 @@ function checkinRows(summary: RegistrationSummary, opts: CheckinOpts): CheckinPe
       ...(opts.zelleRef ? { zelle_ref: text(opts.zelleRef, 20) } : {}),
     };
   });
+}
+
+/** Everyone registered for `year` with this contact email, on either form. A card
+ *  registration is in the table only once it is paid. Empty if the lookup
+ *  fails: a missed warning costs less than a lost registration. */
+export async function registeredNames(year: number, email: string): Promise<string[]> {
+  try {
+    if (!process.env.SUPABASE_SERVICE_ROLE_KEY) return [];
+    const { data, error } = await createServiceClient()
+      .from("checkin_people")
+      .select("contact_email, full_name")
+      .eq("year", year)
+      .ilike("contact_email", ilikeExact(email))
+      .abortSignal(AbortSignal.timeout(3000));
+    if (error) {
+      console.error(`[checkin] repeat check failed: ${error.code ?? "unknown"}`);
+      return [];
+    }
+    return (data as { contact_email: string; full_name: string }[]).filter((p) => sameEmail(p.contact_email, email)).map((p) => p.full_name);
+  } catch (err) {
+    console.error(`[checkin] repeat check failed: ${err instanceof Error ? err.name : "error"}`);
+    return [];
+  }
 }
 
 export async function recordCheckinPeople(summary: RegistrationSummary, opts: CheckinOpts): Promise<boolean> {

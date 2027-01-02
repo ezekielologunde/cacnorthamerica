@@ -8,7 +8,8 @@ import { currentOrNextConvention, activePricing, priceForCategory, type Registra
 import { encodeSummary, chunkForMetadata, fitsStripeMetadata, type RegistrationSummary } from "@/lib/checkoutSummary";
 import { sealRegistrationToken } from "@/lib/registrationToken";
 import { checkinCodesFor, checkinCodeSheetCell } from "@/lib/checkinCode";
-import { recordCheckinPeople } from "@/lib/checkinStore";
+import { recordCheckinPeople, registeredNames } from "@/lib/checkinStore";
+import { repeatedNames } from "@/lib/repeatRegistration";
 import { zelleReferenceFor } from "@/lib/zelleReference";
 import { sendRegistrationConfirmationEmail } from "@/lib/registrationEmail";
 import { FORM_HEADER, HONEYPOT_FIELD, looksLikeSpam } from "@/lib/spam";
@@ -62,7 +63,7 @@ const ZELLE_STATUS = "awaiting Zelle (unverified email)";
 // anything the visitor typed (an error message can repeat it) and no IP.
 const logRejected = (reason: string) => console.warn(`[register] rejected: ${reason}`);
 
-function turnAway(reason: string, status: number, error: string, extra?: { reason: string }): Response {
+function turnAway(reason: string, status: number, error: string, extra?: { reason: string; names?: string[] }): Response {
   logRejected(reason);
   return NextResponse.json({ error, ...extra }, { status });
 }
@@ -101,6 +102,25 @@ async function isRecorded(inCheckin: boolean, sheetRows: Promise<boolean>): Prom
 
 const notSaved = () =>
   turnAway("not saved", 503, "We couldn't save your registration just now, so you are not registered yet. Please try again in a minute.");
+
+/** Someone on this registration is already registered with this email: ask
+ *  before anything is saved or a payment page opens. The form sends the names
+ *  back as registerAnyway to go ahead. Null when there is nothing to ask. */
+async function askAboutRepeats(summary: RegistrationSummary, body: unknown): Promise<Response | null> {
+  const names = repeatedNames(
+    summary.registrants.map((r) => r.n),
+    await registeredNames(summary.year, summary.contactEmail),
+    (body as Record<string, unknown>).registerAnyway
+  );
+  if (names.length === 0) return null;
+  // The text is for a page opened before the form could ask.
+  return turnAway(
+    "asked about a repeat",
+    409,
+    "Someone on this form is already registered with this email address, so nothing was sent and nothing was charged. Reload this page to see who, or to register them anyway.",
+    { reason: "repeat", names }
+  );
+}
 
 /** The body's paymentMethod ("card" when absent), or null if it is invalid. */
 function parsePaymentMethod(body: unknown): PaymentMethod | null {
@@ -386,6 +406,8 @@ export async function POST(request: Request) {
     isComplimentary,
     dcc: dccZone,
   };
+  const question = await askAboutRepeats(summary, rawBody);
+  if (question) return question;
   const encoded = encodeSummary(summary);
 
   // If every registrant is a child there's nothing for Stripe to charge --
@@ -600,6 +622,9 @@ async function registerYouth(rawBody: unknown): Promise<Response> {
     isComplimentary: false,
     youth: { leader: input.youthLeaderName, dcc: input.dccZone, guardian: input.guardianConfirmed },
   };
+  // Before the care details are saved, so a question leaves nothing behind.
+  const question = await askAboutRepeats(summary, rawBody);
+  if (question) return question;
 
   // The full summary (allergies included) rides in the card path's session
   // metadata for the webhook's sheet rows and email. Refuse up front if it

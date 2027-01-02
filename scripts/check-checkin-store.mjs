@@ -69,7 +69,7 @@ check("checkinStore wraps its work in try/catch and never rethrows",
 // ---------- Wiring ----------
 const register = tsCode(read("app/api/register/route.ts"));
 const webhook = tsCode(read("app/api/stripe/webhook/route.ts"));
-const imports = (src) => /import \{ recordCheckinPeople \} from "@\/lib\/checkinStore";/.test(src);
+const imports = (src) => /import \{ recordCheckinPeople(?:, \w+)* \} from "@\/lib\/checkinStore";/.test(src);
 check("register route imports recordCheckinPeople and awaits it on both free paths (adult, youth)",
   imports(register) && (register.match(/await recordCheckinPeople\(summary, \{ paymentStatus: "free" \}\);/g) ?? []).length === 2);
 check("webhook imports recordCheckinPeople and awaits it as paid, after the sheet step succeeds",

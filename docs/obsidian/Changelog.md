@@ -12,6 +12,7 @@ Related: [[Project]] · [[Decisions]] · [[Features]] · [[Payments]] · [[Secur
 
 ## 2027-01-02: Ask before registering the same person twice
 - If someone on a pilgrimage registration is already registered for that edition with the same email address, the form says so before anything is saved and offers "Register anyway" (`lib/repeatRegistration.ts`). If the lookup fails, the registration goes ahead.
+- The two convention forms do the same, across both forms, before child care details are saved or a card payment page opens. A card registration counts once it is paid.
 
 ## 2027-01-01: Convention registration forms recover from failures
 - The adult form keeps typed answers in the browser tab (sessionStorage) across a reload, the Back button and a cancelled card payment. Allergy notes, the robot-check token and the honeypot are never stored. A Zelle or free registration clears them when it succeeds; a card payment clears them on its paid confirmation page. "Not you? Clear these answers" removes them at once.

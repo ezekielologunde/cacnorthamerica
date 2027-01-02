@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type CSSProperties, type FormEvent, type R
 import { EmbeddedCheckoutScreen } from "@/components/checkout/EmbeddedStripeCheckout";
 import { useTranslations } from "next-intl";
 import { FORM_HEADER, HONEYPOT_FIELD } from "@/lib/spam";
-import { CardPageWarning, ProblemMessage, RobotCheck, useRegistrationSend } from "@/components/register/registrationSend";
+import { CardPageWarning, ProblemMessage, RepeatQuestion, RobotCheck, useRegistrationSend } from "@/components/register/registrationSend";
 import { FeeBreakdown } from "@/components/checkout/FeeBreakdown";
 import { WhoSwitch } from "@/components/register/WhoSwitch";
 import { GiftChoice } from "@/components/register/GiftChoice";
@@ -141,6 +141,7 @@ export function RegisterForm({
     clearDraft(year);
     fill(EMPTY_DRAFT);
     setProblem(null);
+    sending.forgetRepeats();
     setMaybeSent(false);
     sending.forgetCard();
     setKept("cleared");
@@ -160,10 +161,12 @@ export function RegisterForm({
   function addRegistrant() {
     focusRow.current = registrants.length;
     setRegistrants((current) => [...current, emptyRow()]);
+    sending.forgetRepeats();
   }
 
   function removeRegistrant(index: number) {
     setRegistrants((current) => current.filter((_, i) => i !== index));
+    sending.forgetRepeats();
   }
 
   // Pastes a block of names (one per line) into that many new registrant
@@ -185,6 +188,7 @@ export function RegisterForm({
       current.length === 1 && current[0].firstName.trim() === "" && current[0].lastName.trim() === "" ? newRows : [...current, ...newRows]
     );
     setBulkNames("");
+    sending.forgetRepeats();
   }
 
   function toggleMeal(index: number, slot: MealSlot) {
@@ -193,15 +197,15 @@ export function RegisterForm({
     updateRegistrant(index, { meals: r.meals.includes(slot) ? r.meals.filter((m) => m !== slot) : [...r.meals, slot], noMeals: false });
   }
 
-  async function handleSubmit(event: FormEvent) {
-    event.preventDefault();
+  /** registerAnyway: the names the visitor was asked about and chose to register again. */
+  async function submit(form: HTMLFormElement, registerAnyway: string[] = []) {
+    if (registerAnyway.length === 0) sending.forgetRepeats();
     // Same explicit-choice rule the server enforces (parseMealsAndAllergies).
     const missingMeals = mode === "individual" ? registrants.findIndex((r) => !r.noMeals && r.meals.length === 0) : -1;
     if (missingMeals !== -1) {
       setProblem({ message: `${registrants.length > 1 ? `Person ${missingMeals + 1}` : "This person"}: ${ty("errMeals")}` });
       return;
     }
-    const form = event.currentTarget as HTMLFormElement;
     const honeypot = new FormData(form).get(HONEYPOT_FIELD);
 
     await sending.send(form, total > 0 && paymentMethod === "card", (turnstileToken, signal) =>
@@ -213,6 +217,7 @@ export function RegisterForm({
           [HONEYPOT_FIELD]: typeof honeypot === "string" ? honeypot : "",
           turnstileToken,
           track: "adult",
+          registerAnyway,
           paymentMethod,
           donationCents: gift,
           registrationType: mode,
@@ -243,7 +248,7 @@ export function RegisterForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} aria-busy={loading || undefined}>
+    <form onSubmit={(e: FormEvent<HTMLFormElement>) => { e.preventDefault(); void submit(e.currentTarget); }} onInput={sending.forgetRepeats} aria-busy={loading || undefined}>
       <div ref={keptRef} tabIndex={-1} role="status" className="reg-kept">
         {kept === "back" && (
           <div className="reg-kept-box">
@@ -497,6 +502,7 @@ export function RegisterForm({
         <GiftChoice key={fillCount} giftCents={giftCents} onChange={setGiftCents} cardSelected={paymentMethod === "card"} legendStyle={labelStyle} />
       )}
 
+      {sending.repeats.length > 0 && <RepeatQuestion names={sending.repeats} contactHelp={contactHelp} onAnyway={(form) => void submit(form, sending.repeats)} />}
       {problem && <ProblemMessage problem={problem} contactHelp={contactHelp} />}
 
       {/* Running total and pay button. It floats only on roomy screens (see

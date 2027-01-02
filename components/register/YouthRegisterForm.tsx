@@ -6,7 +6,7 @@ import { Check } from "lucide-react";
 import { EmbeddedCheckoutScreen } from "@/components/checkout/EmbeddedStripeCheckout";
 import { useTranslations } from "next-intl";
 import { FORM_HEADER, HONEYPOT_FIELD } from "@/lib/spam";
-import { CardPageWarning, ProblemMessage, RobotCheck, useRegistrationSend } from "@/components/register/registrationSend";
+import { CardPageWarning, ProblemMessage, RepeatQuestion, RobotCheck, useRegistrationSend } from "@/components/register/registrationSend";
 import { FeeBreakdown } from "@/components/checkout/FeeBreakdown";
 import { WhoSwitch } from "@/components/register/WhoSwitch";
 import { GiftChoice } from "@/components/register/GiftChoice";
@@ -181,10 +181,12 @@ export function YouthRegisterForm({
     const key = nextKey.current++;
     focusKey.current = key;
     setPeople((current) => [...current, emptyPerson(key)]);
+    sending.forgetRepeats();
   }
 
   function removePerson(key: number) {
     setPeople((current) => current.filter((p) => p.key !== key));
+    sending.forgetRepeats();
   }
 
   function personLabel(index: number) {
@@ -228,8 +230,9 @@ export function YouthRegisterForm({
     ...(anyChild ? [{ title: t("stepCare"), done: Object.keys(familyErrors).length === 0 }] : []),
   ];
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  /** registerAnyway: the names the visitor was asked about and chose to register again. */
+  async function submit(form: HTMLFormElement, registerAnyway: string[] = []) {
+    if (registerAnyway.length === 0) sending.forgetRepeats();
     const found = { ...peopleErrors, ...contactErrors, ...familyErrors };
     setErrors(found);
     const first = Object.keys(found)[0];
@@ -243,7 +246,6 @@ export function YouthRegisterForm({
       return;
     }
 
-    const form = event.currentTarget;
     const honeypot = new FormData(form).get(HONEYPOT_FIELD);
 
     await sending.send(form, total > 0 && paymentMethod === "card", (turnstileToken, signal) =>
@@ -255,6 +257,7 @@ export function YouthRegisterForm({
           [HONEYPOT_FIELD]: typeof honeypot === "string" ? honeypot : "",
           turnstileToken,
           track: "youth",
+          registerAnyway,
           paymentMethod,
           donationCents: gift,
           contactName: shared.contactName.trim(),
@@ -320,7 +323,7 @@ export function YouthRegisterForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate aria-busy={loading || undefined}>
+    <form onSubmit={(e: FormEvent<HTMLFormElement>) => { e.preventDefault(); void submit(e.currentTarget); }} onInput={sending.forgetRepeats} noValidate aria-busy={loading || undefined}>
       <WhoSwitch year={year} current="youth" />
       <input type="text" name={HONEYPOT_FIELD} tabIndex={-1} autoComplete="off" data-1p-ignore="" data-lpignore="true" aria-hidden="true" style={{ position: "absolute", left: "-9999px", width: 1, height: 1, opacity: 0 }} />
 
@@ -555,6 +558,7 @@ export function YouthRegisterForm({
         <GiftChoice giftCents={giftCents} onChange={setGiftCents} cardSelected={paymentMethod === "card"} legendStyle={labelStyle} />
       )}
 
+      {sending.repeats.length > 0 && <RepeatQuestion names={sending.repeats} contactHelp={contactHelp} onAnyway={(form) => void submit(form, sending.repeats)} />}
       {problem && <ProblemMessage problem={problem} contactHelp={contactHelp} />}
 
       {/* Same total + submit bar as RegisterForm, including the

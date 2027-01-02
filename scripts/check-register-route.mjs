@@ -55,6 +55,9 @@ process.env.SUPABASE_SERVICE_ROLE_KEY = "check-script-only";
 const dbWrites = [];
 const dbDeletes = [];
 let dbFailTable = null;
+// What a read of checkin_people finds: rows, or an error code.
+let dbPeople = [];
+let dbReadError = null;
 globalThis.__fakeSupabase = () => ({
   from: (table) => {
     const write = (rows) => ({
@@ -67,7 +70,13 @@ globalThis.__fakeSupabase = () => ({
     const del = () => ({
       eq: (col, val) => ({ abortSignal: async () => { dbDeletes.push({ table, col, val }); return { error: null }; } }),
     });
-    return { insert: write, upsert: write, delete: del };
+    // Reads * the way PostgREST does: as "anything", like %.
+    const select = () => ({ eq: (_col, year) => ({ ilike: (col, pattern) => ({ abortSignal: async () => {
+      if (dbReadError) return { data: null, error: { code: dbReadError } };
+      const source = pattern.replace(/\\(.)|([*%])|(_)|([^])/g, (_m, esc, any, one, lit) => any ? ".*" : one ? "." : `\\u${(esc ?? lit).charCodeAt(0).toString(16).padStart(4, "0")}`);
+      return { data: dbPeople.filter((p) => p.year === year && new RegExp(`^${source}$`, "i").test(p[col])), error: null };
+    } }) }) });
+    return { insert: write, upsert: write, delete: del, select };
   },
 });
 const careRowsWritten = () => dbWrites.filter((w) => w.table === "child_care_details").flatMap((w) => w.rows);
@@ -658,6 +667,53 @@ const half = await post(youth([kid(6), kid(22)], { contactEmail: "half@example.c
 check("with check-in down, a family with one person's sheet row lost is refused, not confirmed",
   half.status === 503 && rows.length === 1 && emails.length === 0 && dbDeletes.length === 1);
 dbFailTable = null; sheetMode = "ok";
+
+// Someone already registered with the same email: asked once, nothing recorded.
+const person = (full_name, contact_email = "family@example.com", year = 2027) => ({ full_name, contact_email, year });
+const nothingRecorded = () => rows.length + emails.length + created.length + dbWrites.length + dbDeletes.length === 0;
+const asked = (r, ...names) => r.status === 409 && r.body.reason === "repeat" && r.body.names.join() === names.join() && nothingRecorded() &&
+  logs.length === 1 && logs[0] === "[register] rejected: asked about a repeat";
+const from = (email) => ({ contactEmail: email });
+const family = from("Family@Example.com");
+const REPEATS = [
+  ["adult by card", (extra) => adultBody([adultPerson(1)], { ...family, ...extra }), "Adult Person1"],
+  ["adult by Zelle", (extra) => adultBody([adultPerson(1)], { ...family, paymentMethod: "zelle", ...extra }), "Adult Person1"],
+  ["free child, care details included", (extra) => youth([kid(6)], { ...family, ...extra }), "Kid Age6"],
+  ["young adult by card", (extra) => youth([kid(22)], { ...family, ...extra }), "Kid Age22"],
+];
+for (const [label, body, name] of REPEATS) {
+  dbPeople = [person(name.toUpperCase().split(" ").reverse().join("  "))];
+  reset();
+  check(`${label}: a person already registered is asked about, and nothing is recorded or charged`, asked(await post(body()), name));
+  reset();
+  const anyway = await post(body({ registerAnyway: [name] }));
+  await settle();
+  check(`${label}: register anyway goes through`, anyway.status === 200 && !!anyway.body.checkoutUrl && !nothingRecorded());
+}
+dbPeople = [person("Adult Person1"), person("Adult Person2")];
+reset();
+check("register anyway covers only the names that were shown",
+  asked(await post(adultBody([adultPerson(1), adultPerson(2), adultPerson(3)], { ...family, registerAnyway: ["Adult Person1"] })), "Adult Person1", "Adult Person2"));
+for (const [label, body] of [
+  ["a new person with the same email", adultBody([adultPerson(3)], family)],
+  ["the same name with another email", adultBody([adultPerson(1)], from("other@example.com"))],
+  ["an email of wildcards", adultBody([adultPerson(1)], from("*@*.*"))],
+  ["part of the email and a wildcard", adultBody([adultPerson(1)], from("fam*@example.com"))],
+  ["an underscore in place of a letter", adultBody([adultPerson(1)], from("famil_@example.com"))],
+]) {
+  reset();
+  const r = await post(body);
+  check(`${label}: not asked, no names shown`, r.status === 200 && !r.body.names && created.length === 1);
+}
+dbPeople = [person("Adult Person1", "family@example.com", 2026)];
+reset();
+check("registered for another year: not asked", (await post(adultBody([adultPerson(1)], family))).status === 200);
+dbPeople = [person("Adult Person1")];
+dbReadError = "57014";
+reset();
+check("a failed lookup is logged and never stops a registration",
+  (await post(adultBody([adultPerson(1)], family))).status === 200 && logs.some((l) => l === "[checkin] repeat check failed: 57014"));
+dbReadError = null; dbPeople = [];
 Object.assign(console, realLog);
 
 console.log(failures ? `\n${failures} check(s) FAILED` : "\nAll checks passed");

@@ -368,6 +368,7 @@ a.reg-seg-btn { display: flex; align-items: center; justify-content: center; tex
 .reg-kept-box { margin: 0 0 16px; padding: 12px 14px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--cream); font-size: 14.5px; line-height: 1.55; color: var(--ink); }
 .reg-kept-box p { margin: 0 0 10px; }
 .reg-problem { margin: 4px 0 12px; padding: 12px 14px; border-radius: 12px; background: rgba(200,30,58,.08); color: var(--red); font-weight: 700; font-size: 14.5px; line-height: 1.5; }
+.reg-repeat-other { margin: 12px 0 8px; color: var(--ink); }
 .reg-robot-note { margin: 0; font-size: 14.5px; font-weight: 700; line-height: 1.5; color: #1C7A45; }
 .reg-robot-note.wait { color: var(--red); }
 .reg-robot-help { margin-bottom: 14px; }
